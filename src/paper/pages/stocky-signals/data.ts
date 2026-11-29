@@ -49,7 +49,7 @@ export const PLANS: Plan[] = [
     name: "Option selling",
     summary: "Selling options.",
     trades: "Selling options, often as spreads.",
-    holding: "From within a day to a few days. Nothing is held over a weekend.",
+    holding: "From within a day to a few days.",
     cadence: "Frequent. Most trading days can bring something.",
     need: "An account enabled for futures and options, and real margin to hold short options. Brokers can raise margin requirements at short notice.",
     risk: "A loss can be far larger than the premium you collect, and one bad day can undo many good ones.",
@@ -86,15 +86,15 @@ export const GUARDS: Guard[] = [
   },
   {
     title: "A kill switch",
-    body: "If the day's loss reaches its limit, the copier closes every position it copied and blocks new entries until the next day.",
+    body: "If the day's loss reaches its limit, the copier closes every position it copied and blocks new entries until the next day. It depends on live prices being available.",
   },
   {
     title: "Smaller when margin is short",
     body: "If the broker rejects an order for lack of margin, the copier retries at a smaller size instead of forcing the original one through.",
   },
   {
-    title: "No weekend carry",
-    body: "On Friday afternoon it squares everything off and takes no new entries, so nothing it copied is held over the weekend.",
+    title: "Protective leg first",
+    body: "On a spread, the copier buys the protective long leg before it sells the short. If the protective leg fails, it alerts me that the position is unhedged.",
   },
   {
     title: "A pause button",
