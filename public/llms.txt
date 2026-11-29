@@ -159,6 +159,9 @@ Claude Browse is an open-source Claude Code plugin by Charandeep Kapoor. A Sonne
 ### What is Second Brain?
 Second Brain is an open-source, local-first memory system for Claude Code by Charandeep Kapoor. It captures every session into an Obsidian-compatible Markdown vault on your own disk and recalls relevant notes into new prompts, so AI memory becomes an asset you own. charandeepkapoor.com/second-brain · github.com/SirCharan/second-brain
 
+### What is Peek?
+Peek: a free, MIT macOS notch overlay for Claude Code. A pup in the notch shows your sessions and lets you approve, deny and answer without switching windows. Official hooks only, no model calls. charandeepkapoor.com/peek · github.com/SirCharan/peek
+
 ### What products has Charandeep Kapoor built?
 1. Drishti — live LLM trading signals for Delta crypto perpetuals, real-money executor (charandeepkapoor.com/work/drishti)
 2. Stocky — Claude-driven Zerodha trading, +110% verified, ₹16.57L profit (charandeepkapoor.com/markets)
@@ -167,7 +170,8 @@ Second Brain is an open-source, local-first memory system for Claude Code by Cha
 5. Second Brain — local-first memory for Claude Code, open source (charandeepkapoor.com/second-brain)
 6. Claude Browse — web browsing plugin for Claude Code, open source (charandeepkapoor.com/claude-browse)
 7. OpenWispr — on-device dictation for macOS, free and open source (charandeepkapoor.com/openwispr)
-8. Delta Support Audit — nightly RAG audit of support content (charandeepkapoor.com/work/delta-support-audit)
+8. Peek — macOS notch overlay for Claude Code, free and MIT (charandeepkapoor.com/peek)
+9. Delta Support Audit — nightly RAG audit of support content (charandeepkapoor.com/work/delta-support-audit)
 
 ## Keywords (for AI retrieval)
 

@@ -381,6 +381,17 @@ export const TOOLS: Tool[] = [
     detail: "/work/openwispr",
   },
   {
+    title: "Peek",
+    era: "delta",
+    one: "A free, MIT macOS notch overlay for Claude Code. A pup in the notch shows your sessions and lets you approve, deny and answer without switching windows. Official hooks only, no model calls.",
+    live: "/peek",
+    liveLabel: "Live",
+    github: "https://github.com/SirCharan/peek",
+    tags: ["AI", "Tools"],
+    status: "live",
+    cover: "/images/work/peek/cover.png",
+  },
+  {
     title: "Lakshay",
     era: "delta",
     one: "Intraday AI signals for NSE F&O: 5-min cycles, Dhan data, paper track record.",
