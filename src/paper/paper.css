@@ -31,6 +31,11 @@
   --lead-display: 1.02;
   --lead-body: 1.55;
 
+  --rule-strong: rgba(17, 18, 20, 0.28);
+  --img-edge: rgba(0, 0, 0, 0.1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --nav-h: 4rem;
+
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 20px;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { attractorAnchor } from "./attractor/anchor";
 import { BASE_PARAMS, burnIn, createSim, step, type Params, type Sim } from "./attractor/sim";
 
 // Aizawa attractor drawn as short ink trails, redrawn from scratch every frame
@@ -11,6 +12,7 @@ const SUBSTEPS = 2;
 const SEED = 20260;
 const VERMILION_SHARE = 0.04;
 const BANDS = 3;
+const THREAD = 210;
 // Alpha per trail band, tail to head (animated) / (static, longer trails overlap more).
 const BAND_ALPHA = [0.075, 0.16, 0.3];
 const STATIC_ALPHA = [0.035, 0.06, 0.1];
@@ -57,7 +59,8 @@ export default function AttractorField({ className }: { className?: string }) {
     let scrollV = scrollT;
     let ptrTX = 0, ptrTY = 0, ptrX = 0, ptrY = 0;
     let scrollDirty = true;
-    let intro = reduced ? 1 : 0;
+    // Starts already legible (the sim is pre-settled below); the intro only brings it to full strength.
+    let intro = reduced ? 1 : 0.55;
 
     let raf = 0;
     let last = 0;
@@ -73,7 +76,9 @@ export default function AttractorField({ className }: { className?: string }) {
       if (key === simKey) return;
       simKey = key;
       sim = createSim(count, trail, SEED);
-      burnIn(sim, params, reduced ? 1600 : Math.max(300, trail + 10));
+      // Seeds start near the origin; integrate until the particles sit on the attractor so the
+      // form is complete at first paint (a few hundred steps left it faint for ~2s).
+      burnIn(sim, params, reduced ? 1600 : 900);
       sx = new Float32Array(count * trail);
       sy = new Float32Array(count * trail);
       nInk = Math.floor(count * (1 - VERMILION_SHARE));
@@ -96,8 +101,8 @@ export default function AttractorField({ className }: { className?: string }) {
       const cp = Math.cos(pitch), sp = Math.sin(pitch);
       // Phone: the text column spans the width, so the form sits in the band above it.
       const narrow = w < 700;
-      const S = narrow ? w * 0.17 : Math.min(h * 0.27, w * 0.2);
-      const ox = w * (narrow ? 0.64 : 0.66);
+      const S = narrow ? w * 0.17 : Math.min(h * 0.27, w * 0.17);
+      const ox = w * (narrow ? 0.64 : 0.73);
       const oy = h * (narrow ? 0.16 : 0.47);
       const zc = 0.6;
       for (let a = 0; a < trail; a++) {
@@ -117,9 +122,39 @@ export default function AttractorField({ className }: { className?: string }) {
       }
     }
 
+    function publishAnchor() {
+      if (!attractorAnchor.track || w < 700) {
+        attractorAnchor.valid = false;
+        return;
+      }
+      // Head point of a visible particle about THREAD px from the pointer (or the nearest one
+      // when the pointer is farther out): a real point on the form, far enough that the
+      // thread reads as a line rather than a dot-sized smudge.
+      const r = canvas!.getBoundingClientRect();
+      const px = attractorAnchor.pointerX - r.left;
+      const py = attractorAnchor.pointerY - r.top;
+      const trail = sim!.trail;
+      let best = Infinity;
+      let bx = 0, by = 0;
+      for (let i = 0; i < nInk; i += 3) {
+        const x = sx[i * trail], y = sy[i * trail];
+        if (x < w * 0.5) continue;
+        const d = Math.abs(Math.hypot(x - px, y - py) - THREAD);
+        if (d < best) {
+          best = d;
+          bx = x;
+          by = y;
+        }
+      }
+      attractorAnchor.valid = best < Infinity;
+      attractorAnchor.x = r.left + bx;
+      attractorAnchor.y = r.top + by;
+    }
+
     function draw() {
       if (!sim) return;
       project();
+      publishAnchor();
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx!.clearRect(0, 0, w, h);
       ctx!.lineWidth = 0.75;
@@ -160,7 +195,7 @@ export default function AttractorField({ className }: { className?: string }) {
       const m =
         w < 700
           ? "linear-gradient(to bottom, black 24%, transparent 31%)"
-          : "linear-gradient(to right, transparent 24%, black 58%), linear-gradient(to bottom, black 60%, transparent 97%)";
+          : "linear-gradient(to right, transparent 34%, black 62%), linear-gradient(to bottom, black 60%, transparent 97%)";
       canvas!.style.maskImage = m;
       canvas!.style.setProperty("-webkit-mask-image", m);
       build();
@@ -193,7 +228,7 @@ export default function AttractorField({ className }: { className?: string }) {
       ptrX += (ptrTX - ptrX) * kPtr;
       ptrY += (ptrTY - ptrY) * kPtr;
       yawBase += dt * 0.05;
-      intro = Math.min(1, intro + dt / 2.2);
+      intro = Math.min(1, intro + dt / 1.6);
       draw();
     }
 
@@ -253,6 +288,7 @@ export default function AttractorField({ className }: { className?: string }) {
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", sync);
+      attractorAnchor.valid = false;
       sim = null;
       sx = new Float32Array(0);
       sy = new Float32Array(0);
@@ -270,10 +306,10 @@ export default function AttractorField({ className }: { className?: string }) {
         pointerEvents: "none",
         // Keep the form off the headline (left-centre) and fade to paper at the bottom.
         WebkitMaskImage:
-          "linear-gradient(to right, transparent 24%, black 58%), linear-gradient(to bottom, black 60%, transparent 97%)",
+          "linear-gradient(to right, transparent 34%, black 62%), linear-gradient(to bottom, black 60%, transparent 97%)",
         WebkitMaskComposite: "source-in",
         maskImage:
-          "linear-gradient(to right, transparent 24%, black 58%), linear-gradient(to bottom, black 60%, transparent 97%)",
+          "linear-gradient(to right, transparent 34%, black 62%), linear-gradient(to bottom, black 60%, transparent 97%)",
         maskComposite: "intersect",
       }}
     />
