@@ -9,6 +9,9 @@ const ORDER = ["Drishti", "OpenWispr", "Claude Browse", "Second Brain"];
 // Stocky is retired, so its row goes to the live terminal instead of the /markets page.
 const STOCKY_TERMINAL = "https://stocky-terminal-six.vercel.app/";
 
+// The home Drishti row goes straight to the live app; the case page stays reachable from /work.
+const DRISHTI_APP = "https://drishtisignals.in/app";
+
 export default function WorkIndex({ drishti }: { drishti: DrishtiStats | null }) {
   const rows: IndexRow[] = ORDER.map((title) => {
     const s = PROOF.ships.find((x) => x.title === title)!;
@@ -16,14 +19,15 @@ export default function WorkIndex({ drishti }: { drishti: DrishtiStats | null })
       title === "Drishti" && drishti
         ? `Live now: ${drishti.winRate.toFixed(1)}% win rate over ${(drishti.wins + drishti.losses).toLocaleString("en-US")} resolved signals`
         : undefined;
+    const href = title === "Drishti" ? DRISHTI_APP : s.href;
     return {
       title: s.title,
       // proof.ts joins clauses with a middle dot; a comma reads plainer.
       line: s.line.replace(/ · /g, ", "),
-      href: s.href,
+      href,
       cover: s.cover,
       alt: s.alt,
-      plain: s.href.startsWith("http") || isRewritten(s.href),
+      plain: href.startsWith("http") || isRewritten(href),
       live,
     };
   });
