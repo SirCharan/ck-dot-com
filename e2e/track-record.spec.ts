@@ -42,17 +42,16 @@ test("clicking a trades-day on /dhan opens the per-trade table", async ({ page }
 
   await page.goto("/dhan", { waitUntil: "networkidle" });
 
-  // The calendar mounts client-only after hydration.
-  const calendar = page.getByRole("img", { name: /Daily P&L calendar/i });
+  // The calendar is a month grid; trade-days are real buttons labelled with date and net P&L.
+  const calendar = page.getByRole("table", { name: /\w+ \d{4}/ });
   await expect(calendar).toBeVisible();
-
-  // Trades-days are the clickable (cursor-pointer) cells; click the first.
-  const cell = page.locator("rect.cursor-pointer").first();
+  const cell = calendar.getByRole("button", { name: /net .*\. (Show|Hide) trades/ }).first();
   await expect(cell).toBeVisible();
   await cell.click();
+  await expect(cell).toHaveAttribute("aria-pressed", "true");
 
-  // The drill-down table appears with the mocked rows.
-  await expect(page.getByText(/Fig\. 3 — trades on/i)).toBeVisible();
+  // The drill-down opens under the calendar with the mocked rows.
+  await expect(page.getByRole("heading", { name: /Trades on/i })).toBeVisible();
   await expect(page.getByText("NIFTY 25000 CE").first()).toBeVisible();
   await expect(page.getByText(/Day total/i)).toBeVisible();
 });
