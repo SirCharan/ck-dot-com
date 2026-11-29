@@ -58,6 +58,7 @@ export function Nav({ stars }: { stars: number | null }) {
           {links.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}
         </ul>
         <div className="cb-nav-right">
+          <Link href="/" className="cb-home" aria-label="Back to charandeepkapoor.com">Main site</Link>
           <a href={REPO} className="cb-gh" aria-label={stars ? `Claude Browse on GitHub, ${fmt(stars)} stars` : "Claude Browse on GitHub"}>
             <GitHubIcon /><span>GitHub</span>
             {stars ? <span className="cb-stars">{fmt(stars)}</span> : null}

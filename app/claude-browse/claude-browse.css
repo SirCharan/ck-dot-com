@@ -401,8 +401,10 @@
   .cb-foot-in .cb-brand { flex-basis: 100%; }
 }
 
-/* Site header (PressShell, fixed, 3.75rem) sits above; the product bar sticks just under it. */
-.cb { padding-top: 3.75rem; }
-.cb-nav { top: 3.75rem; }
-.cb-sec, .cb-hero { scroll-margin-top: calc(3.75rem + 64px); }
-@media (max-width: 720px) { .cb-nav-in { height: 52px; } .cb-sec, .cb-hero { scroll-margin-top: calc(3.75rem + 52px); } }
+/* Standalone page: its own header only (no site shell). Small link back to the main site. */
+.cb-home { font-size: 14px; color: var(--cb-faint); text-decoration: none; white-space: nowrap; transition: color 0.15s var(--cb-ease); }
+.cb-home:hover { color: var(--cb-ink); }
+.cb-home:focus-visible { outline: 2px solid var(--cb-accent); outline-offset: 3px; border-radius: 2px; }
+@media (max-width: 1100px) { .cb-home { display: none; } }
+.cb-brand, .cb-nav-links a { white-space: nowrap; }
+@media (max-width: 720px) { .cb-nav-in { height: 52px; } .cb-sec { scroll-margin-top: 52px; } }

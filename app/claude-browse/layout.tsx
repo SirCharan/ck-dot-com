@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Fraunces, Inter, IBM_Plex_Mono } from "next/font/google";
-import { PressShell } from "@/press/components/PressShell";
 import "./claude-browse.css";
 
 const serif = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-cb-serif", display: "swap" });
@@ -9,8 +8,7 @@ const mono = IBM_Plex_Mono({ weight: ["400", "500"], subsets: ["latin"], variabl
 
 export default function ClaudeBrowseLayout({ children }: { children: ReactNode }) {
   return (
-    <PressShell bare>
-        <div className={`cb ${serif.variable} ${sans.variable} ${mono.variable}`}>{children}</div>
-      </PressShell>
+    // Standalone dark product page: no site nav/footer, no ph-root, so ShellMotion (Lenis + cursor) stays off.
+    <div className={`cb ${serif.variable} ${sans.variable} ${mono.variable}`}>{children}</div>
   );
 }
