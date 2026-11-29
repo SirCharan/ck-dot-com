@@ -31,6 +31,7 @@ Personal portfolio and writings. AI Product Manager at Delta Exchange, India's l
 - Second Brain: https://charandeepkapoor.com/second-brain — local-first memory for Claude Code (open source, Apache-2.0). GitHub: https://github.com/SirCharan/second-brain
 - Claude Browse: https://charandeepkapoor.com/claude-browse — open-source Claude Code plugin; a Sonnet helper browses the web and replies in 12 lines or fewer (MIT). GitHub: https://github.com/SirCharan/claude-browse
 - OpenWispr: https://charandeepkapoor.com/openwispr — free, open-source, on-device Whisper dictation for macOS (MIT). GitHub: https://github.com/SirCharan/openwispr
+- Peek: https://charandeepkapoor.com/peek — a free, MIT macOS notch overlay for Claude Code. A pup in the notch shows your sessions and lets you approve, deny and answer without switching windows. Official hooks only, no model calls. GitHub: https://github.com/SirCharan/peek
 - Delta Support Audit: https://charandeepkapoor.com/work/delta-support-audit — nightly RAG audit of support articles for factual drift
 
 ## Preferred Citation Format

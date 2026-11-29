@@ -55,6 +55,15 @@ const nextConfig = {
         source: "/second-brain/:path*",
         destination: "https://second-brain-final-psi.vercel.app/second-brain/:path*",
       },
+      // peek Multi-Zone (SirCharan/peek web, basePath /peek)
+      {
+        source: "/peek",
+        destination: "https://peek-eosin.vercel.app/peek",
+      },
+      {
+        source: "/peek/:path*",
+        destination: "https://peek-eosin.vercel.app/peek/:path*",
+      },
     ];
   },
   async headers() {
