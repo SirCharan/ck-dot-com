@@ -13,9 +13,10 @@ const section: CSSProperties = {
   paddingTop: "2.5rem",
 };
 const h2: CSSProperties = {
-  fontSize: "clamp(1.5rem, 3.2vw, 2.1rem)",
-  fontWeight: 700,
-  letterSpacing: "-0.03em",
+  fontFamily: "var(--font-display)",
+  fontSize: "clamp(1.9rem, 3.8vw, 2.6rem)",
+  fontWeight: 400,
+  letterSpacing: "var(--track-display)",
   lineHeight: 1.1,
   margin: "0 0 1rem",
 };
