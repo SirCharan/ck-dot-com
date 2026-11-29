@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PROOF } from "@/press/lib/proof";
 
 export default function PaperFooter() {
@@ -17,13 +18,13 @@ export default function PaperFooter() {
           </a>
         </div>
         <ul className="ph-footer-links">
-          <li><a className="ph-link" href="/dhan">Dhan</a></li>
-          <li><a className="ph-link" href="/resume">Resume</a></li>
+          <li><Link className="ph-link" href="/dhan">Dhan</Link></li>
+          <li><Link className="ph-link" href="/resume">Resume</Link></li>
           <li><a className="ph-link" href={PROOF.socials.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
         </ul>
       </div>
       <div className="ph-wrap ph-giant-box">
-        <p className="ph-giant">Charandeep Kapoor</p>
+        <p className="ph-giant" aria-hidden="true">Charandeep Kapoor</p>
       </div>
     </footer>
   );

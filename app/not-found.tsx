@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { PressShell } from "@/press/components/PressShell";
-import { pressSans, pressSerif, pressMono } from "@/press/fonts";
 
 export default function NotFound() {
   return (
-    <div className={`${pressSans.variable} ${pressSerif.variable} ${pressMono.variable}`}>
-      <PressShell>
+    <PressShell>
         <header className="press-frame">
           <p className="press-frame-k">404</p>
           <h1>Not found</h1>
@@ -20,6 +18,5 @@ export default function NotFound() {
           </div>
         </header>
       </PressShell>
-    </div>
   );
 }

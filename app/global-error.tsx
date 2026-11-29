@@ -11,8 +11,10 @@ export default function GlobalError({
     <html lang="en">
       <body
         style={{
-          background: "#030305",
-          color: "white",
+          // global-error replaces the root layout, so no stylesheet or token is loaded:
+          // these mirror the paper palette in src/press/tokens.css.
+          background: "#f8f9f9",
+          color: "#111214",
           minHeight: "100vh",
           display: "flex",
           flexDirection: "column",
@@ -28,8 +30,8 @@ export default function GlobalError({
           onClick={reset}
           style={{
             background: "none",
-            border: "1px solid rgba(168, 85, 247, 0.5)",
-            color: "#a855f7",
+            border: "1px solid #bf3210",
+            color: "#bf3210",
             padding: "0.5rem 1.5rem",
             cursor: "pointer",
             fontSize: "0.875rem",

@@ -1,25 +1,24 @@
 "use client";
 
+import { PressShell } from "@/press/components/PressShell";
+
 export default function Error({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
   return (
-    <div
-      className="min-h-screen flex flex-col items-center justify-center px-4"
-      style={{ background: "var(--deep-bg)", color: "white" }}
-    >
-      <h1 className="font-orbitron text-4xl font-bold mb-4">Error</h1>
-      <p className="text-gray-400 mb-6">Something went wrong.</p>
-      <button
-        onClick={reset}
-        className="font-orbitron text-sm uppercase tracking-wider text-[var(--neon-purple)] hover:text-[var(--neon-cyan)] transition-colors"
-      >
-        Try again
-      </button>
-    </div>
+    <PressShell>
+      <header className="press-frame">
+        <h1>Something went wrong</h1>
+        <p className="press-frame-lede press-serif">The page hit an error. Try again, and if it keeps failing, head home.</p>
+        <div style={{ marginTop: "1.25rem", display: "flex", gap: "0.65rem" }}>
+          <button type="button" onClick={reset} className="press-btn press-btn-go">
+            Try again
+          </button>
+        </div>
+      </header>
+    </PressShell>
   );
 }

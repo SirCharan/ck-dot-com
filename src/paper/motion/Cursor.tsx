@@ -15,7 +15,7 @@ const MAX_ALPHA = 0.5;
  * links and shows a short label over data-cursor="Label" elements.
  * Fine pointer, desktop width and motion allowed only. Native cursor stays on text inputs.
  */
-export default function Cursor() {
+export default function Cursor({ active = true }: { active?: boolean }) {
   const dotRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
   const lineRef = useRef<SVGLineElement>(null);
@@ -133,14 +133,14 @@ export default function Cursor() {
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", leave);
     };
-    const sync = () => (mq.matches ? enable() : disable());
+    const sync = () => (active && mq.matches ? enable() : disable());
     sync();
     mq.addEventListener("change", sync);
     return () => {
       mq.removeEventListener("change", sync);
       disable();
     };
-  }, []);
+  }, [active]);
 
   return (
     <div className="pc-root" aria-hidden="true">

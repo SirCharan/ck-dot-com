@@ -1,53 +1,126 @@
-/* PROOF PRESS — greenfield. Anti-slop. No neon cosplay. */
-.press {
-  --p-bg: #0a0b0d;
-  --p-elev: #12141a;
-  --p-ink: #f0eee6;
-  --p-mute: #8c877c;
-  /* #5c584f was 2.78:1 on --p-bg and 2.60:1 on --p-elev — a WCAG AA fail for the
-     10-12px labels it drives. #847e71 keeps the warm hue and clears 4.5:1 on both. */
-  --p-faint: #847e71;
-  --p-line: rgba(240, 238, 230, 0.1);
-  --p-go: #4ecf7a;
-  --p-go-dim: rgba(78, 207, 122, 0.12);
-  --p-metal: #c9923a;
-  --p-hdr: 3.75rem;
-  --p-max: 72rem;
+/* PROOF PRESS tokens — the single source of truth for the site-wide light "paper" look.
+   Colour is defined ONCE, as RGB triples (the legacy bridge, consumed by
+   rgb(var(--x)) in older components); every --p-* variable is derived from them.
+   .paper (src/paper/paper.css) only adds components, never colour.
+   Contrast on the ground (WCAG 2.x):
+     ink 17.77 | ink-2 12.74 | mute 6.00 | faint 4.94 | accent-text 5.41 (small text)
+     accent 4.11 (large text / UI, 3:1) | pos 5.55 | neg 6.13 | warn 6.17 */
+.press,
+body:has(.ph-root) {
+  /* ground and surfaces */
+  --bg: 248 249 249;
+  --panel: 255 255 255;
+  --raised: 243 244 244;
+  /* ink */
+  --ink: 17 18 20;
+  --ink-2: 44 47 52;
+  --mute: 91 96 104;
+  --faint: 104 109 117;
+  /* hairlines */
+  --rule: 221 223 225;
+  --line-hi: 200 203 207;
+  /* accent: vermilion. --accent is the small-text-safe shade; --vermilion is large text / UI only */
+  --accent: 191 50 16;
+  --vermilion: 224 61 22;
+  --on-accent: 255 255 255;
+  /* data: darkened so they pass 4.5:1 on the light ground */
+  --pos: 14 116 61;
+  --positive: 14 116 61;
+  --neg: 185 28 28;
+  --amber: 138 80 0;
+  --warn: 138 80 0;
+  /* legacy aliases of the light ink / ground */
+  --bone: var(--ink);
+  --bone-dim: var(--mute);
+  --ink-void: var(--bg);
+  --ink-void-2: var(--panel);
 
-  /* bridge legacy rgb(var(--x)) components used in track-record */
-  --bg: 10 11 13;
-  --panel: 18 20 26;
-  --raised: 22 24 30;
-  --ink: 240 238 230;
-  --mute: 140 135 124;
-  --faint: 92 88 79;
-  --rule: 36 38 44;
-  --line-hi: 48 50 56;
-  --accent: 78 207 122;
-  --amber: 201 146 58;
-  --warn: 201 146 58;
-  --pos: 78 207 122;
-  --positive: 78 207 122;
-  --neg: 220 110 100;
-  --bone: 240 238 230;
-  --bone-dim: 140 135 124;
-  --ink-void: 10 11 13;
-  --ink-void-2: 18 20 26;
+  --p-bg: rgb(var(--bg));
+  --p-elev: rgb(var(--panel));
+  --p-ink: rgb(var(--ink));
+  --p-ink-2: rgb(var(--ink-2));
+  --p-mute: rgb(var(--mute));
+  --p-faint: rgb(var(--faint));
+  --p-line: rgb(var(--ink) / 0.12);
+  --p-line-strong: rgb(var(--ink) / 0.28);
+  --p-img-edge: rgb(0 0 0 / 0.1);
+  --p-accent: rgb(var(--vermilion));
+  --p-accent-text: rgb(var(--accent));
+  --p-on-accent: rgb(var(--on-accent));
+  --p-accent-dim: rgb(var(--accent) / 0.08);
+  --p-go: var(--p-accent-text); /* legacy name: the general accent */
+  --p-go-dim: var(--p-accent-dim);
+  --p-metal: rgb(var(--amber));
+  --p-pos: rgb(var(--pos));
+  --p-neg: rgb(var(--neg));
+  --p-hdr: 4rem;
+  --p-max: 72rem;
   --mc-shell: 72rem;
-  --hdr: 3.75rem;
+  --hdr: 4rem;
+
+  /* type */
+  --font-display: var(--press-display), "Times New Roman", serif;
+  --font-body: var(--press-sans), Arial, sans-serif;
+  --font-mono: var(--press-mono), ui-monospace, monospace;
+  --text-display: 3rem;
+  --text-h2: 2.5rem;
+  --text-body: 1.125rem;
+  --text-small: 0.875rem;
+  --track-display: -0.02em;
+  --lead-display: 1.02;
+  --lead-body: 1.55;
+
+  /* motion, shape, space */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --nav-h: 4rem;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+  --gutter: 1rem;
+  --measure: 38rem;
 
   min-height: 100dvh;
   background: var(--p-bg);
   color: var(--p-ink);
-  font-family: var(--press-sans), system-ui, sans-serif;
+  font-family: var(--font-body);
   overflow-x: clip;
-  color-scheme: dark;
+  color-scheme: light;
+  caret-color: var(--p-accent);
   scroll-padding-top: calc(var(--p-hdr) + 0.5rem);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 768px) {
+  .press {
+    --text-display: 4.375rem;
+    --gutter: 2rem;
+  }
 }
 
 .press ::selection {
-  background: rgba(78, 207, 122, 0.25);
-  color: #fff;
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+}
+
+.press :focus-visible {
+  outline: 2px solid var(--p-accent-text);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.press {
+  scrollbar-color: var(--p-line-strong) transparent;
 }
 
 .press-mono {
@@ -55,85 +128,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Historic name: prose that used to be Newsreader. Instrument Serif is a condensed display
+   face and unreadable at paragraph sizes, so prose now sets in the body sans. */
 .press-serif {
-  font-family: var(--press-serif), Georgia, serif;
-}
-
-.press-grain {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
-}
-
-.press-atmos {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background:
-    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(78, 207, 122, 0.07), transparent 55%),
-    radial-gradient(ellipse 60% 40% at 100% 80%, rgba(201, 146, 58, 0.05), transparent 50%);
-}
-
-/* nav */
-.press-nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 50;
-  height: var(--p-hdr);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 clamp(1rem, 3vw, 2rem);
-  background: transparent;
-  transition: background 0.2s, border-color 0.2s;
-  border-bottom: 1px solid transparent;
-}
-
-.press-nav.is-solid {
-  background: rgba(10, 11, 13, 0.88);
-  backdrop-filter: blur(12px);
-  border-bottom-color: var(--p-line);
-}
-
-.press-brand {
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: var(--p-ink);
-  text-decoration: none;
-  font-size: 1.05rem;
-}
-
-.press-brand span {
-  color: var(--p-go);
-}
-
-.press-nav-links {
-  display: none;
-  gap: 1.75rem;
-}
-
-@media (min-width: 768px) {
-  .press-nav-links { display: flex; }
-}
-
-.press-nav-links a {
-  color: var(--p-mute);
-  text-decoration: none;
-  font-size: 0.88rem;
-  font-weight: 500;
-  transition: color 0.15s;
-}
-
-.press-nav-links a:hover,
-.press-nav-links a.is-active {
-  color: var(--p-ink);
+  font-family: var(--font-body);
 }
 
 .press-btn {
@@ -150,10 +148,10 @@
   transition: filter 0.15s, background 0.15s, border-color 0.15s;
 }
 
-.press-btn:hover { filter: brightness(1.08); }
+.press-btn:hover { filter: brightness(0.92); }
 .press-btn-go {
   background: var(--p-go);
-  color: #0a120e;
+  color: var(--p-on-accent);
 }
 .press-btn-ghost {
   background: transparent;
@@ -161,13 +159,13 @@
   border: 1px solid var(--p-line);
 }
 .press-btn-ghost:hover {
-  border-color: rgba(78, 207, 122, 0.4);
+  border-color: rgb(var(--accent) / 0.4);
 }
 .press-btn-sm { padding: 0.5rem 0.95rem; font-size: 0.8rem; }
 
 /* filter-pill active state (Proof-of-Work) */
 .press-btn-ghost[aria-pressed="true"] {
-  border-color: rgba(78, 207, 122, 0.4);
+  border-color: rgb(var(--accent) / 0.4);
   color: var(--p-ink);
 }
 
@@ -184,7 +182,7 @@ a.press-ticket:focus-visible {
 .press-page {
   max-width: var(--p-max);
   margin: 0 auto;
-  padding: calc(var(--p-hdr) + 1.5rem) clamp(1.1rem, 4vw, 2.5rem) 0;
+  padding: 1.5rem clamp(1.1rem, 4vw, 2.5rem) 0;
 }
 
 .press-frame {
@@ -197,64 +195,22 @@ a.press-ticket:focus-visible {
   letter-spacing: 0.02em;
 }
 .press-frame h1 {
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 6.5vw, 4.5rem);
+  font-weight: 400;
+  letter-spacing: var(--track-display);
+  line-height: 1.02;
   margin: 0 0 0.85rem;
-  max-width: 14ch;
+  max-width: 16ch;
+  text-wrap: balance;
 }
 .press-frame-lede {
   max-width: 40rem;
+  font-size: 1.2rem;
   color: var(--p-mute);
   font-size: 1.1rem;
   line-height: 1.55;
   margin: 0;
-}
-
-/* HOME sections */
-.press-hero {
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: calc(var(--p-hdr) + 1rem) clamp(1.1rem, 4vw, 2.5rem) 3rem;
-  max-width: var(--p-max);
-  margin: 0 auto;
-  position: relative;
-}
-
-.press-hero-name {
-  font-size: clamp(2.75rem, 9vw, 5.75rem);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 0.95;
-  margin: 0;
-  color: var(--p-ink);
-}
-
-.press-hero-line {
-  margin: 1.25rem 0 0;
-  max-width: 28rem;
-  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
-  line-height: 1.4;
-  color: var(--p-mute);
-}
-
-.press-hero-line em {
-  font-style: normal;
-  color: var(--p-go);
-  transition: text-shadow 0.2s;
-}
-.press-hero-line em:hover {
-  text-shadow: 0 0 14px rgba(78, 207, 122, 0.55);
-}
-
-.press-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-top: 1.75rem;
 }
 
 .press-section {
@@ -265,9 +221,11 @@ a.press-ticket:focus-visible {
 }
 
 .press-section h2 {
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.5vw, 3.25rem);
+  font-weight: 400;
+  letter-spacing: var(--track-display);
+  text-wrap: balance;
   margin: 0 0 0.5rem;
   line-height: 1.1;
 }
@@ -278,133 +236,6 @@ a.press-ticket:focus-visible {
   font-size: 1.05rem;
   line-height: 1.5;
   margin: 0 0 2rem;
-}
-
-/* Hero two-column grid */
-.press-hero-grid {
-  display: grid;
-  gap: 2.5rem;
-  align-items: center;
-}
-@media (min-width: 900px) {
-  .press-hero-grid {
-    grid-template-columns: 1.05fr 0.95fr;
-    gap: clamp(2rem, 4vw, 4rem);
-  }
-}
-.press-hero-art {
-  width: 100%;
-  min-width: 0;
-}
-
-/* Name — per-line clip/mask reveal */
-.ph-line {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.2em;
-  margin-bottom: -0.12em;
-}
-.ph-line-in {
-  display: block;
-}
-
-/* Handshake: two forearms meet as the hero scrolls (GSAP scrub). Apart by default,
-   joined under reduced motion. */
-.press-handshake {
-  width: 100%;
-  max-width: 40rem;
-  margin: 0 auto;
-}
-.press-handshake svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-.hs-line {
-  fill: var(--p-bg);
-  stroke: var(--p-ink);
-  stroke-opacity: 0.75;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.hs-label {
-  fill: var(--p-mute);
-  font-family: var(--press-mono), ui-monospace, monospace;
-  font-size: 15px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-.hs-burst {
-  fill: none;
-  stroke: var(--p-go);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-.hs-left { transform: translateX(-60px); }
-.hs-right { transform: translateX(60px); }
-.hs-burst path { stroke-dasharray: 1 2; stroke-dashoffset: 1; }
-@media (prefers-reduced-motion: reduce) {
-  .press .hs-left, .press .hs-right { transform: none !important; }
-  .press .hs-burst path { stroke-dashoffset: 0 !important; }
-}
-
-/* Hero identity + proof */
-.press-hero-id {
-  margin: 0 0 0.85rem;
-  font-size: clamp(1rem, 1.6vw, 1.2rem);
-  font-weight: 500;
-  line-height: 1.35;
-  color: var(--p-ink);
-}
-.press-hero-id span { color: var(--p-go); }
-.press-hero-stats {
-  display: grid;
-  gap: 1.25rem 2.5rem;
-  grid-template-columns: 1fr 1fr;
-  margin-top: clamp(2rem, 5vh, 3.25rem);
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--p-line);
-  align-items: end;
-}
-.press-stat {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-  min-width: 0;
-}
-.press-stat-val {
-  display: block;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: var(--p-ink);
-  font-size: clamp(1.9rem, 4vw, 2.6rem);
-}
-.press-stat-label {
-  display: block;
-  margin-top: 0.5rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--p-mute);
-}
-.press-stat-sub {
-  display: block;
-  margin-top: 0.2rem;
-  font-size: 0.85rem;
-  color: var(--p-mute);
-}
-.press-stat-lead { grid-column: 1 / -1; }
-.press-stat-lead .press-stat-val {
-  color: var(--p-go);
-  font-size: clamp(3.75rem, 12vw, 7rem);
-  letter-spacing: -0.05em;
-}
-.press-stat:hover .press-stat-label { color: var(--p-ink); }
-@media (min-width: 900px) {
-  .press-hero-stats { grid-template-columns: 1.6fr 1fr 1fr; }
-  .press-stat-lead { grid-column: auto; }
 }
 
 /* Tickets */
@@ -427,7 +258,7 @@ a.press-ticket:focus-visible {
   display: block;
   transition: border-color 0.15s;
 }
-.press-ticket:hover { border-color: rgba(78, 207, 122, 0.4); }
+.press-ticket:hover { border-color: rgb(var(--accent) / 0.4); }
 .press-ticket-val {
   font-size: clamp(1.6rem, 3vw, 2rem);
   font-weight: 600;
@@ -474,7 +305,7 @@ a.press-ticket:focus-visible {
   background: var(--p-elev);
   transition: border-color 0.15s;
 }
-.press-plate:hover { border-color: rgba(78, 207, 122, 0.4); }
+.press-plate:hover { border-color: rgb(var(--accent) / 0.4); }
 .press-plate-media {
   position: relative;
   flex: 1 1 auto;
@@ -539,55 +370,6 @@ a.press-ticket:focus-visible {
 }
 .press-ledger-foot strong { color: var(--p-ink); font-weight: 600; }
 
-/* Footer */
-.press-foot {
-  max-width: var(--p-max);
-  margin: 0 auto;
-  padding: clamp(3rem, 8vw, 5rem) clamp(1.1rem, 4vw, 2.5rem);
-  border-top: 1px solid var(--p-line);
-}
-.press-foot h2 {
-  font-size: clamp(1.8rem, 4.5vw, 3rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  margin: 0 0 0.75rem;
-  max-width: none;
-  text-wrap: balance;
-}
-.press-foot h2 a { white-space: nowrap; }
-.press-foot h2 a {
-  color: var(--p-go);
-  text-decoration: none;
-  border-bottom: 1px solid rgba(78, 207, 122, 0.35);
-}
-.press-foot h2 a:hover { border-bottom-color: var(--p-go); }
-.press-foot-meta {
-  color: var(--p-mute);
-  margin: 0 0 1.25rem;
-}
-.press-socials {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.25rem;
-}
-.press-socials a {
-  color: var(--p-mute);
-  text-decoration: none;
-  font-size: 0.9rem;
-}
-.press-socials a:hover { color: var(--p-go); }
-.press-copy {
-  margin-top: 2.5rem;
-  font-size: 0.75rem;
-  /* --p-faint is 2.78:1 on --p-bg and fails WCAG AA, so it must not carry text.
-     axe flagged this footer line; --p-mute is 5.51:1. Same fix already applied
-     to the résumé dates, ranks and rail labels. */
-  color: var(--p-mute);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 /* legacy helpers inside press */
 .press .kicker {
   font-size: 0.8rem;
@@ -606,46 +388,11 @@ a.press-ticket:focus-visible {
 .press .rule { border-top: 1px solid var(--p-line); }
 .press .mc-glass,
 .press .glass {
-  background: rgba(240, 238, 230, 0.03) !important;
+  background: rgb(var(--ink) / 0.03) !important;
   border: 1px solid var(--p-line) !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   border-radius: 6px !important;
-}
-
-.press-nav-burger {
-  display: inline-flex;
-  background: transparent;
-  border: 1px solid var(--p-line);
-  color: var(--p-mute);
-  border-radius: 6px;
-  padding: 0.4rem 0.7rem;
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-@media (min-width: 768px) {
-  .press-nav-burger { display: none; }
-}
-.press-sheet {
-  position: fixed;
-  top: var(--p-hdr);
-  left: 0;
-  right: 0;
-  z-index: 45;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 1rem 1.25rem 1.25rem;
-  background: rgba(10, 11, 13, 0.96);
-  border-bottom: 1px solid var(--p-line);
-}
-.press-sheet a {
-  color: var(--p-ink);
-  text-decoration: none;
-  padding: 0.6rem 0;
-}
-@media (min-width: 768px) {
-  .press-sheet { display: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -667,14 +414,14 @@ a.press-ticket:focus-visible {
 .resume {
   max-width: 64rem;
   margin: 0 auto;
-  padding: calc(var(--p-hdr) + clamp(2rem, 6vw, 3.5rem)) clamp(1.1rem, 4vw, 2.5rem)
+  padding: clamp(2rem, 6vw, 3.5rem) clamp(1.1rem, 4vw, 2.5rem)
     clamp(3rem, 8vw, 5rem);
 }
 
 .resume-name {
-  font-family: var(--press-serif), Georgia, serif;
-  font-size: clamp(2.1rem, 5.5vw, 3rem);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 6.5vw, 3.75rem);
+  font-weight: 400;
   letter-spacing: -0.025em;
   line-height: 1.05;
   margin: 0;
@@ -737,7 +484,7 @@ a.press-ticket:focus-visible {
 /* Two distinct label treatments for two distinct roles, so the page does not
    wear one tracked-caps costume everywhere. */
 .resume-main h2 {
-  font-family: var(--press-serif), Georgia, serif;
+  font-family: var(--font-body);
   font-size: 1.16rem;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -756,7 +503,7 @@ a.press-ticket:focus-visible {
 }
 
 .resume-profile {
-  font-family: var(--press-serif), Georgia, serif;
+  font-family: var(--font-body);
   font-size: 1.05rem;
   line-height: 1.6;
   color: var(--p-mute);
@@ -773,7 +520,7 @@ a.press-ticket:focus-visible {
   gap: 0.9rem;
 }
 .resume-rec-name {
-  font-family: var(--press-serif), Georgia, serif;
+  font-family: var(--font-body);
   font-size: 1.02rem;
   font-weight: 600;
   line-height: 1.3;
@@ -923,11 +670,9 @@ a.press-ticket:focus-visible {
 @media print {
   @page { size: A4; margin: 12mm; }
 
-  .press-nav,
-  .press-foot,
-  .press-atmos,
-  .press-grain,
-  .press-sheet,
+  .ph-nav,
+  .ph-footer,
+  .pc-root,
   .print-hide {
     display: none !important;
   }
@@ -1104,7 +849,7 @@ a.press-ticket:focus-visible {
   color: var(--p-go);
   font-size: 0.85rem;
   text-decoration: none;
-  border-bottom: 1px solid rgba(78, 207, 122, 0.35);
+  border-bottom: 1px solid rgb(var(--accent) / 0.35);
 }
 
 .press-bento {

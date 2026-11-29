@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Providers } from "@/components/Providers";
 import { RootStructuredData } from "@/components/RootStructuredData";
 import { grotesk, serif, mono } from "@/lib/fonts";
+import ShellMotion from "@/paper/motion/ShellMotion";
 import "@/index.css";
 
 const GA_ID = "G-5710J6PDZT";
@@ -101,6 +102,7 @@ export default function RootLayout({
         </Script>
         <RootStructuredData />
         <Providers>{children}</Providers>
+        <ShellMotion />
       </body>
     </html>
   );

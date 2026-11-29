@@ -27,8 +27,8 @@ interface Colors {
 function readColors(el: HTMLElement): Colors {
   const cs = getComputedStyle(el);
   return {
-    ink: cs.getPropertyValue("--ink").trim() || "black",
-    accent: cs.getPropertyValue("--vermilion").trim() || "red",
+    ink: cs.getPropertyValue("--p-ink").trim() || "black",
+    accent: cs.getPropertyValue("--p-accent").trim() || "red",
   };
 }
 
