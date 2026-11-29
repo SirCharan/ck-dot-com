@@ -30,7 +30,7 @@ export function CopyButton({ text = INSTALL, label = "Copy install command", sma
 
 const EASE = (t: number) => 1 - Math.pow(1 - t, 3);
 
-/* Counts from 0 to the printed value, keeping its commas and suffix, and ends on the exact text. */
+/* Counts from 40 percent of the printed value (never 0, which would read as a false figure), keeping its commas and suffix, and ends on the exact text. */
 function countUp(el: HTMLElement) {
   const final = el.textContent ?? "";
   const m = final.match(/^([\d,]+)(.*)$/);
@@ -39,7 +39,7 @@ function countUp(el: HTMLElement) {
   const t0 = performance.now();
   const step = (now: number) => {
     const p = Math.min((now - t0) / 900, 1);
-    el.textContent = p < 1 ? Math.round(target * EASE(p)).toLocaleString("en-US") + m[2] : final;
+    el.textContent = p < 1 ? Math.round(target * (0.4 + 0.6 * EASE(p))).toLocaleString("en-US") + m[2] : final;
     if (p < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);

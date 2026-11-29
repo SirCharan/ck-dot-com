@@ -72,15 +72,18 @@ export default function CurveScene({
     };
     if (reduced) return finalText;
 
-    const set = (p: number) => {
+    // The scrubbed (pinned) scene draws the curve only; its figures keep the real final text.
+    // In the one-shot narrow version they start from 40 percent of the value, never zero.
+    const set = (p: number, figures = false) => {
       const k = ease(clamp01(p / 0.85));
       path.style.strokeDasharray = `${len}`;
       path.style.strokeDashoffset = String(len * (1 - k));
       tip.style.opacity = p >= 0.93 ? "1" : "0";
+      if (!figures) return;
       for (const el of figEls) {
         const target = parseFloat(el.dataset.value ?? "0");
         const dec = parseInt(el.dataset.dec ?? "1", 10);
-        const v = target * k;
+        const v = target * (0.4 + 0.6 * k);
         el.textContent =
           el.dataset.kind === "pct" ? signed(v, dec) : v.toFixed(dec);
       }
@@ -104,8 +107,10 @@ export default function CurveScene({
       };
     }
 
-    // Touch and narrow: draw once when it scrolls into view.
-    set(0);
+    // Touch and narrow: draw once when it scrolls into view. Nothing is reset on mount, so
+    // the figures show their final text until the draw actually starts.
+    path.style.strokeDasharray = `${len}`;
+    path.style.strokeDashoffset = `${len}`;
     const state = { p: 0 };
     let tween: gsap.core.Tween | null = null;
     const io = new IntersectionObserver(
@@ -116,7 +121,8 @@ export default function CurveScene({
           p: 1,
           duration: 1.9,
           ease: "power1.out",
-          onUpdate: () => set(state.p),
+          onUpdate: () => set(state.p, true),
+          onInterrupt: finalText,
           onComplete: finalText,
         });
       },
