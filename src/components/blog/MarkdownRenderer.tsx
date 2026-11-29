@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Renders markdown with Codex-style typography.
+ * Renders markdown in the paper reading style (classes bl-*, css in src/paper/pages/blog/blog.css).
  * Supports: headings, blockquotes, code blocks (with copy), lists, links, math (KaTeX).
  */
 
@@ -39,30 +39,30 @@ function CodeBlock({ language, code, onCopy }: { language: string; code: string;
   }, []);
 
   return (
-    <div className="blog-code-block">
-      <div className="blog-code-header">
-        <span className="blog-code-lang">{language}</span>
-        <button
-          type="button"
-          onClick={() => onCopy(code)}
-          className="blog-code-copy"
-        >
+    <div className="bl-code">
+      <div className="bl-code-head">
+        <span className="bl-code-lang paper-mono">{language}</span>
+        <button type="button" onClick={() => onCopy(code)} className="bl-act">
           Copy
         </button>
       </div>
-      <Suspense fallback={<pre style={{ margin: 0, padding: "1rem", fontSize: "0.875rem" }}><code>{code}</code></pre>}>
-        {style && (
-          <SyntaxHighlighter
-            style={style}
-            language={language}
-            PreTag="div"
-            customStyle={{ margin: 0, borderRadius: "0 0 6px 6px" }}
-            codeTagProps={{ className: "blog-syntax" }}
-          >
-            {code}
-          </SyntaxHighlighter>
-        )}
-      </Suspense>
+      <div className="bl-scroll" data-lenis-prevent tabIndex={0} role="region" aria-label={`${language} code`}>
+        <Suspense fallback={<pre className="bl-pre"><code>{code}</code></pre>}>
+          {style ? (
+            <SyntaxHighlighter
+              style={style}
+              language={language}
+              PreTag="div"
+              customStyle={{ margin: 0, padding: 0, background: "none" }}
+              codeTagProps={{ className: "bl-syntax" }}
+            >
+              {code}
+            </SyntaxHighlighter>
+          ) : (
+            <pre className="bl-pre"><code>{code}</code></pre>
+          )}
+        </Suspense>
+      </div>
     </div>
   );
 }
@@ -79,7 +79,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
 
   return (
     <article
-      className={`blog-prose ${className}`}
+      className={`bl-prose ${className}`}
       data-blog-content
     >
       <ReactMarkdown
@@ -87,37 +87,68 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
         rehypePlugins={[rehypeRaw, rehypeKatex]}
         components={{
           h1: ({ children }) => (
-            <h1 className="blog-h1">{children}</h1>
+            <h1 className="bl-h1">{children}</h1>
           ),
           h2: ({ children }) => {
             const id = slugify(extractText(children));
-            return <h2 id={id} className="blog-h2">{children}</h2>;
+            return <h2 id={id} className="bl-h2">{children}</h2>;
           },
           h3: ({ children }) => {
             const id = slugify(extractText(children));
-            return <h3 id={id} className="blog-h3">{children}</h3>;
+            return <h3 id={id} className="bl-h3">{children}</h3>;
           },
-          p: ({ children }) => (
-            <p className="blog-p">{children}</p>
+          p: ({ node, children }) => {
+            // A paragraph holding only an image becomes a figure, so no <figure> sits inside a <p>.
+            const kids = node?.children ?? [];
+            if (kids.length === 1 && kids[0].type === "element" && kids[0].tagName === "img") {
+              return <>{children}</>;
+            }
+            return <p className="bl-p">{children}</p>;
+          },
+          img: ({ src, alt }) => (
+            <figure className="bl-fig">
+              <img src={typeof src === "string" ? src : undefined} alt={alt ?? ""} loading="lazy" decoding="async" />
+              {alt ? <figcaption>{alt}</figcaption> : null}
+            </figure>
           ),
+          table: ({ children }) => (
+            <div className="bl-scroll bl-table" data-lenis-prevent tabIndex={0} role="region" aria-label="Table, scrolls sideways">
+              <table>{children}</table>
+            </div>
+          ),
+          span: ({ node, className, children, ...props }) => {
+            void node;
+            if (typeof className === "string" && className.includes("katex-display")) {
+              return (
+                <span className={className} data-lenis-prevent tabIndex={0} {...props}>
+                  {children}
+                </span>
+              );
+            }
+            return (
+              <span className={className} {...props}>
+                {children}
+              </span>
+            );
+          },
           ul: ({ children }) => (
-            <ul className="blog-ul">{children}</ul>
+            <ul className="bl-ul">{children}</ul>
           ),
           ol: ({ children }) => (
-            <ol className="blog-ol">{children}</ol>
+            <ol className="bl-ol">{children}</ol>
           ),
           li: ({ children }) => (
-            <li className="blog-li">{children}</li>
+            <li className="bl-li">{children}</li>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="blog-blockquote">{children}</blockquote>
+            <blockquote className="bl-blockquote">{children}</blockquote>
           ),
           a: ({ href, children }) => (
             <a
               href={href}
               target={href?.startsWith("http") ? "_blank" : undefined}
               rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="blog-link"
+              className="bl-link"
             >
               {children}
             </a>
@@ -137,7 +168,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
             }
 
             return (
-              <code className="blog-inline-code" {...props}>
+              <code className="bl-inline-code" {...props}>
                 {children}
               </code>
             );

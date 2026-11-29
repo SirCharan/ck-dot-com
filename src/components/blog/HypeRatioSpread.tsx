@@ -82,38 +82,35 @@ export function HypeRatioSpread() {
   }
 
   return (
-    <div className="hype-payoff" style={{ marginTop: "2.5rem" }}>
+    <div className="bl-ch">
       {/* Stats row — 4 cards */}
-      <div className="hype-payoff-stats" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
-        <div className="hype-payoff-stat">
-          <span className="hype-payoff-stat-label">MAX PROFIT</span>
-          <span className="hype-payoff-stat-value hype-payoff-profit">${MAX_PROFIT_VAL}.00</span>
+      <div className="bl-ch-stats">
+        <div className="bl-ch-stat">
+          <span className="bl-ch-label">Max profit</span>
+          <span className="bl-ch-value bl-ch-pos">${MAX_PROFIT_VAL}.00</span>
         </div>
-        <div className="hype-payoff-stat">
-          <span className="hype-payoff-stat-label">MAX LOSS</span>
-          <span className="hype-payoff-stat-value hype-payoff-loss">-${NET_PREMIUM}.00</span>
+        <div className="bl-ch-stat">
+          <span className="bl-ch-label">Max loss</span>
+          <span className="bl-ch-value bl-ch-neg">-${NET_PREMIUM}.00</span>
         </div>
-        <div className="hype-payoff-stat hype-payoff-stat-hide-mobile">
-          <span className="hype-payoff-stat-label">LOWER B/E</span>
-          <span className="hype-payoff-stat-value hype-payoff-breakeven">${LOWER_BE}.00</span>
+        <div className="bl-ch-stat bl-ch-hide-sm">
+          <span className="bl-ch-label">Lower breakeven</span>
+          <span className="bl-ch-value ">${LOWER_BE}.00</span>
         </div>
-        <div className="hype-payoff-stat hype-payoff-stat-hide-mobile">
-          <span className="hype-payoff-stat-label">UPPER B/E</span>
-          <span className="hype-payoff-stat-value hype-payoff-breakeven">${UPPER_BE}.00</span>
+        <div className="bl-ch-stat bl-ch-hide-sm">
+          <span className="bl-ch-label">Upper breakeven</span>
+          <span className="bl-ch-value ">${UPPER_BE}.00</span>
         </div>
       </div>
 
       {/* Chart */}
-      <div className="hype-payoff-chart">
-        <div className="hype-payoff-chart-header">
-          <span className="hype-payoff-dot hype-payoff-dot-red" />
-          <span className="hype-payoff-dot hype-payoff-dot-yellow" />
-          <span className="hype-payoff-dot hype-payoff-dot-green" />
-          <span className="hype-payoff-chart-title">RATIO_SPREAD_PAYOFF</span>
-        </div>
+      <div className="bl-ch-chart" data-lenis-prevent tabIndex={0} role="region" aria-label="Chart, scrolls sideways">
+        <p className="bl-ch-cap">Payoff at expiry of the ratio spread, by HYPE spot price</p>
         <svg
+          role="img"
+          aria-label="Ratio spread payoff chart"
           viewBox={`0 0 ${W} ${H}`}
-          className="hype-payoff-svg"
+          className="bl-ch-svg"
           onMouseMove={handleMouseMove}
           onMouseLeave={() => setHover(null)}
         >
@@ -125,7 +122,7 @@ export function HypeRatioSpread() {
               y1={scaleY(y)}
               x2={W - PAD.right}
               y2={scaleY(y)}
-              stroke={y === 0 ? "rgba(0,0,0,0.2)" : "rgba(0,0,0,0.06)"}
+              className={y === 0 ? "bl-ch-zero" : "bl-ch-grid"}
               strokeDasharray={y === 0 ? "4 3" : "2 4"}
             />
           ))}
@@ -136,7 +133,7 @@ export function HypeRatioSpread() {
               y1={PAD.top}
               x2={scaleX(x)}
               y2={H - PAD.bottom}
-              stroke="rgba(0,0,0,0.06)"
+              className="bl-ch-grid"
               strokeDasharray="2 4"
             />
           ))}
@@ -151,21 +148,21 @@ export function HypeRatioSpread() {
             </clipPath>
           </defs>
 
-          <path d={getAreaPath()} fill="rgba(26, 82, 118, 0.12)" clipPath="url(#ratio-profit-clip)" />
-          <path d={getAreaPath()} fill="rgba(220, 53, 69, 0.08)" clipPath="url(#ratio-loss-clip)" />
+          <path d={getAreaPath()} className="bl-ch-up" clipPath="url(#ratio-profit-clip)" />
+          <path d={getAreaPath()} className="bl-ch-dn" clipPath="url(#ratio-loss-clip)" />
 
           {/* Payoff line */}
           <polyline
             points={getPayoffPoints()}
             fill="none"
-            stroke="#1a5276"
+            className="bl-ch-line"
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
 
           {/* Breakeven dots */}
-          <circle cx={scaleX(LOWER_BE)} cy={scaleY(0)} r="4" fill="#1a5276" />
-          <circle cx={scaleX(UPPER_BE)} cy={scaleY(0)} r="4" fill="#dc3545" />
+          <circle cx={scaleX(LOWER_BE)} cy={scaleY(0)} r="4" className="bl-ch-dot" />
+          <circle cx={scaleX(UPPER_BE)} cy={scaleY(0)} r="4" className="bl-ch-dot" />
 
           {/* Y-axis labels */}
           {Y_TICKS.filter((y) => y % 10 === 0).map((y) => (
@@ -175,23 +172,21 @@ export function HypeRatioSpread() {
               y={scaleY(y) + 4}
               textAnchor="end"
               fontSize="11"
-              fill="#888"
-              fontFamily="system-ui, sans-serif"
+              className="bl-ch-tick"
             >
               {y}
             </text>
           ))}
 
           {/* X-axis labels */}
-          {X_TICKS.filter((_, i) => i % 2 === 0 || X_TICKS[i] === 27 || X_TICKS[i] === 92).map((x) => (
+          {X_TICKS.filter((_, i) => i % 2 === 0).map((x) => (
             <text
               key={`rxl-${x}`}
               x={scaleX(x)}
               y={H - PAD.bottom + 18}
               textAnchor="middle"
               fontSize="11"
-              fill="#888"
-              fontFamily="system-ui, sans-serif"
+              className="bl-ch-tick"
             >
               {x}
             </text>
@@ -203,8 +198,7 @@ export function HypeRatioSpread() {
             y={H - 4}
             textAnchor="middle"
             fontSize="12"
-            fill="#666"
-            fontFamily="system-ui, sans-serif"
+            className="bl-ch-axis"
           >
             Spot Price
           </text>
@@ -213,8 +207,7 @@ export function HypeRatioSpread() {
             y={H / 2}
             textAnchor="middle"
             fontSize="12"
-            fill="#666"
-            fontFamily="system-ui, sans-serif"
+            className="bl-ch-axis"
             transform={`rotate(-90, 14, ${H / 2})`}
           >
             P/L
@@ -228,25 +221,23 @@ export function HypeRatioSpread() {
                 y1={PAD.top}
                 x2={hover.x}
                 y2={H - PAD.bottom}
-                stroke="rgba(0,0,0,0.15)"
+                className="bl-ch-cross"
                 strokeDasharray="3 3"
               />
-              <circle cx={hover.x} cy={hover.y} r="5" fill="#1a5276" stroke="#fff" strokeWidth="2" />
+              <circle cx={hover.x} cy={hover.y} r="5" className="bl-ch-dot bl-ch-dot-hover" strokeWidth="2" />
               <rect
                 x={Math.min(hover.x + 10, W - PAD.right - 120)}
                 y={Math.max(hover.y - 30, PAD.top)}
                 width="110"
                 height="36"
                 rx="4"
-                fill="#fff"
-                stroke="rgba(0,0,0,0.1)"
+                className="bl-ch-tip"
               />
               <text
                 x={Math.min(hover.x + 16, W - PAD.right - 114)}
                 y={Math.max(hover.y - 14, PAD.top + 16)}
                 fontSize="11"
-                fill="#666"
-                fontFamily="system-ui, sans-serif"
+                className="bl-ch-axis"
               >
                 HYPE: ${hover.spot.toFixed(1)}
               </text>
@@ -255,8 +246,7 @@ export function HypeRatioSpread() {
                 y={Math.max(hover.y - 1, PAD.top + 29)}
                 fontSize="11"
                 fontWeight="600"
-                fill={hover.pnl >= 0 ? "#16a34a" : "#dc3545"}
-                fontFamily="system-ui, sans-serif"
+                className={hover.pnl >= 0 ? "bl-ch-pos" : "bl-ch-neg"}
               >
                 P/L: ${hover.pnl >= 0 ? "+" : ""}{hover.pnl.toFixed(2)}
               </text>

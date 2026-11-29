@@ -44,15 +44,15 @@ export function BlogTableOfContents({ content }: BlogTableOfContentsProps) {
   if (headings.length < 2) return null;
 
   return (
-    <nav className="blog-toc" aria-label="Table of contents">
-      <h2 className="blog-toc-title">Contents</h2>
-      <ul className="blog-toc-list">
+    <nav className="bl-toc" aria-label="On this page">
+      <p className="bl-toc-title">On this page</p>
+      <ul className="bl-toc-list">
         {headings.map((h) => (
           <li
             key={h.id}
-            className={h.level === 3 ? "blog-toc-item blog-toc-item--nested" : "blog-toc-item"}
+            className={h.level === 3 ? "bl-toc-item bl-toc-nested" : "bl-toc-item"}
           >
-            <a href={`#${h.id}`} className="blog-toc-link">
+            <a href={`#${h.id}`} className="bl-toc-link">
               {h.text}
             </a>
           </li>

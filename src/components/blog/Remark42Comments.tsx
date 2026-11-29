@@ -31,8 +31,8 @@ export function Remark42Comments() {
   }, []);
 
   return (
-    <div ref={ref} className="mt-10 pt-6 border-t border-gray-200 dark:border-gray-700">
+    <section ref={ref} className="bl-comments" aria-label="Comments">
       <div id="remark42" />
-    </div>
+    </section>
   );
 }

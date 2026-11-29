@@ -6,6 +6,7 @@ interface BlogRelatedReadingsProps {
   title?: string;
 }
 
+/** A hairline numbered list of the other posts in a series. */
 export function BlogRelatedReadings({ slugs, title = "Read in order" }: BlogRelatedReadingsProps) {
   const posts = slugs
     .map((s) => getPostBySlug(s))
@@ -14,24 +15,21 @@ export function BlogRelatedReadings({ slugs, title = "Read in order" }: BlogRela
   if (posts.length === 0) return null;
 
   return (
-    <div className="blog-related-readings">
-      <h3 className="blog-related-readings-title">{title}</h3>
-      <ol className="blog-related-readings-list">
+    <section className="bl-series" aria-labelledby="bl-series-h">
+      <h2 id="bl-series-h" className="bl-h-small">
+        {title}
+      </h2>
+      <ol className="bl-rows">
         {posts.map((post, i) => (
-          <li key={post.slug}>
-            <Link href={`/blog/${post.slug}`} className="blog-related-readings-item">
-              <span className="blog-related-readings-num">{i + 1}</span>
-              <div className="blog-related-readings-content">
-                <span className="blog-related-readings-item-title">{post.title}</span>
-                {post.excerpt && (
-                  <span className="blog-related-readings-excerpt">{post.excerpt}</span>
-                )}
-              </div>
-              <span className="blog-related-readings-arrow">→</span>
+          <li key={post.slug} className="bl-item">
+            <Link href={`/blog/${post.slug}`} className="bl-row">
+              <span className="bl-num paper-mono">{String(i + 1).padStart(2, "0")}</span>
+              <span className="bl-title">{post.title}</span>
+              {post.excerpt ? <span className="bl-desc">{post.excerpt}</span> : null}
             </Link>
           </li>
         ))}
       </ol>
-    </div>
+    </section>
   );
 }
