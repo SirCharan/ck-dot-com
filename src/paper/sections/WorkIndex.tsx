@@ -6,6 +6,9 @@ import ProjectIndex, { type IndexRow } from "./ProjectIndex";
 
 const ORDER = ["Drishti", "OpenWispr", "Claude Browse", "Second Brain"];
 
+// Stocky is retired, so its row goes to the live terminal instead of the /markets page.
+const STOCKY_TERMINAL = "https://stocky-terminal-six.vercel.app/";
+
 export default function WorkIndex({ drishti }: { drishti: DrishtiStats | null }) {
   const rows: IndexRow[] = ORDER.map((title) => {
     const s = PROOF.ships.find((x) => x.title === title)!;
@@ -24,11 +27,21 @@ export default function WorkIndex({ drishti }: { drishti: DrishtiStats | null })
       live,
     };
   });
+  const stocky = PROOF.ships.find((x) => x.title === "Stocky")!;
+  rows.push({
+    title: stocky.title,
+    line: stocky.line.replace(/ · /g, ", "),
+    href: STOCKY_TERMINAL,
+    cover: stocky.cover,
+    alt: stocky.alt,
+    plain: true,
+    note: "deprecated",
+  });
   return (
     <section id="work" className="ph-section ph-index" aria-labelledby="work-h">
       <div className="ph-wrap">
         <h2 id="work-h" className="paper-h2 ph-index-h">
-          Four things I have shipped
+          Five things I have shipped
         </h2>
         <ProjectIndex rows={rows} />
         <p className="ph-index-all">

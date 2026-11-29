@@ -15,6 +15,8 @@ export interface IndexRow {
   /** Plain anchor instead of next/link (rewritten or external). */
   plain: boolean;
   live?: string;
+  /** Quiet status text beside the name, e.g. "deprecated". Real text, read by screen readers. */
+  note?: string;
 }
 
 const PEEK_W = 352;
@@ -86,7 +88,10 @@ export default function ProjectIndex({ rows }: { rows: IndexRow[] }) {
                 onBlur={() => setActive(null)}
                 {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               >
-                <span className="ph-row-name">{r.title}</span>
+                <span className="ph-row-name">
+                  {r.title}
+                  {r.note ? <span className="ph-row-note">{r.note}</span> : null}
+                </span>
                 <span className="ph-row-desc">
                   <span>{r.line}</span>
                   {r.live ? <span className="ph-row-live paper-mono">{r.live}</span> : null}
