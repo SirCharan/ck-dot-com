@@ -1,50 +1,71 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Hero contract (Proof Press landing):
- * - the name h1 renders both lines
- * - the positioning line and its accent phrase render
- * - the live Dhan ledger link renders its own visible text (no aria-label
- *   override — that failed WCAG 2.5.3 Label in Name)
- * - the press machine figure exposes role=img so its aria-label is valid
- * - the hero fills most of the viewport
+ * Home contract (paper landing):
+ * - exactly one h1, the positioning headline
+ * - the nav lists the four destinations plus Book a call, and marks the current page
+ * - the hero carries the two actions and the ticker
+ * - the pipeline scene heading and all eight live domains render (also without JS pinning)
+ * - the footer carries the three actions and the full-width name
  */
-test("hero renders identity, positioning line and the live ledger link", async ({ page }) => {
+test("home renders headline, nav, hero actions and footer", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/", { waitUntil: "networkidle" });
 
-  // The name is two block spans, so textContent has no space between them.
-  const h1 = page.locator("h1").first();
-  await expect(h1).toContainText("Charandeep");
-  await expect(h1).toContainText("Kapoor");
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveText("I build AI products that trade, type and ship.");
 
-  await expect(page.getByText(/Using AI to build a/)).toBeVisible();
-  await expect(page.locator(".press-hero-line em")).toHaveText("money printing machine");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  for (const name of ["Work", "Track record", "Writing", "About"]) {
+    await expect(nav.getByRole("link", { name })).toBeVisible();
+  }
+  await expect(nav.getByRole("link", { name: "Book a call" })).toHaveAttribute("href", /topmate/);
 
-  const live = page.locator("a.press-live");
-  await expect(live).toBeVisible();
-  await expect(live).toContainText(/Live/);
-  await expect(live).toHaveAttribute("href", "/track-record");
-
-  await expect(page.getByRole("img", { name: /machine that prints money/i })).toBeVisible();
-
-  const hero = page.getByRole("region", { name: /^hero$/i });
+  const hero = page.getByRole("region", { name: /^introduction$/i });
   const box = await hero.boundingBox();
   expect(box).not.toBeNull();
   expect(box!.height).toBeGreaterThan(600);
+  await expect(hero.getByRole("link", { name: "See the work" })).toBeVisible();
+
+  await expect(page.getByText("One idea in, a live website out. Eight are live.")).toBeVisible();
+  for (const d of [
+    "homeloanscalculator.in",
+    "homesloancalculator.in",
+    "findmyzodiac.com",
+    "luckyvehiclenumber.com",
+    "theflamesgame.com",
+    "getsolulu.com",
+    "ipoallotmentcheck.com",
+    "kundliscore.com",
+  ]) {
+    await expect(page.getByRole("link", { name: d })).toHaveCount(1);
+  }
+
+  const footer = page.locator("footer");
+  await expect(footer.getByRole("link", { name: /Topmate/ })).toBeVisible();
+  await expect(footer.getByRole("link", { name: /LinkedIn/ })).toBeVisible();
+  await expect(footer.getByRole("link", { name: /on X/ })).toBeVisible();
+  await expect(footer.getByRole("link", { name: "Dhan" })).toHaveAttribute("href", "/dhan");
+});
+
+test("current page is marked in the nav on an inner route", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/work", { waitUntil: "networkidle" });
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link", { name: "Work" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "Track record" })).not.toHaveAttribute("aria-current", "page");
 });
 
 /**
- * Visible-by-default law: this repo bans opacity-gated entrances. The hero
- * copy, the proof tickets and the ship plates must all be fully opaque, so a
- * reintroduced `gsap.from({opacity: 0})` fails here instead of silently
- * hiding content and tanking the axe contrast audit.
+ * Visible-by-default law: this repo bans opacity-gated entrances. Headline, lede and the
+ * stats strip must be fully opaque on load, so a reintroduced `gsap.from({opacity: 0})`
+ * fails here instead of silently hiding content.
  */
 test("no element is gated behind an opacity entrance", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/", { waitUntil: "networkidle" });
 
-  for (const sel of [".ph-fade", ".press-ticket", ".press-plate"]) {
+  for (const sel of [".ph-h1", ".ph-lede", ".ph-stat"]) {
     const nodes = page.locator(sel);
     const n = await nodes.count();
     expect(n, `${sel} should exist`).toBeGreaterThan(0);
