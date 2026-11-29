@@ -1,0 +1,139 @@
+/* PAPER prototype tokens. Scoped to .paper. Phase 2 folds these into tokens.css.
+   Ground #f8f9f9: a cool neutral white, slightly off pure white so #ffffff
+   raised surfaces read as lifted, with no warm cast (not cream).
+   Contrast on the ground (WCAG relative luminance):
+     ink #111214 17.77 | ink-2 #2c2f34 12.74 | ink-mute #5b6068 6.00
+     ink-faint #686d75 4.94 | vermilion #e03d16 4.11 (large text and UI, 3:1)
+     vermilion-text #bf3210 5.41 (small text, 4.5:1) */
+.paper {
+  color-scheme: light;
+
+  --paper: #f8f9f9;
+  --paper-raised: #ffffff;
+  --ink: #111214;
+  --ink-2: #2c2f34;
+  --ink-mute: #5b6068;
+  --ink-faint: #686d75;
+  --rule: rgba(17, 18, 20, 0.12);
+  --vermilion: #e03d16;
+  --vermilion-text: #bf3210;
+  --on-vermilion: #ffffff;
+
+  --font-display: var(--press-display), "Times New Roman", serif;
+  --font-body: var(--press-sans), Arial, sans-serif;
+  --font-mono: var(--press-mono), ui-monospace, monospace;
+
+  --text-display: 3rem; /* 48px mobile */
+  --text-h2: 2.5rem;
+  --text-body: 1.125rem;
+  --text-small: 0.875rem;
+  --track-display: -0.02em;
+  --lead-display: 1.02;
+  --lead-body: 1.55;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+  --gutter: 1rem;
+  --measure: 38rem;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--lead-body);
+  caret-color: var(--vermilion);
+}
+
+@media (min-width: 768px) {
+  .paper {
+    --text-display: 4.375rem; /* 70px desktop */
+    --gutter: 2rem;
+  }
+}
+
+.paper ::selection {
+  background: var(--vermilion);
+  color: var(--on-vermilion);
+}
+
+.paper :focus-visible {
+  outline: 2px solid var(--vermilion-text);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.paper .paper-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: normal;
+  font-size: var(--text-display);
+  line-height: var(--lead-display);
+  letter-spacing: var(--track-display);
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.paper .paper-h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: normal;
+  font-size: var(--text-h2);
+  line-height: 1.1;
+  letter-spacing: var(--track-display);
+}
+
+.paper .paper-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+}
+
+.paper .paper-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--vermilion-text);
+  color: var(--on-vermilion);
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform 160ms ease-out, background-color 160ms ease-out;
+}
+
+.paper .paper-btn:active {
+  transform: scale(0.97);
+}
+
+.paper .paper-slot {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  border-top: 1px solid var(--rule);
+}
+
+.paper .paper-slot-label {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--gutter);
+  z-index: 2;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  color: var(--ink-mute);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}

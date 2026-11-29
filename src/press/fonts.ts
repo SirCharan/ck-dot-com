@@ -1,4 +1,4 @@
-import { Instrument_Sans, Newsreader, IBM_Plex_Mono } from "next/font/google";
+import { Instrument_Sans, Instrument_Serif, Newsreader, IBM_Plex_Mono } from "next/font/google";
 
 export const pressSans = Instrument_Sans({
   subsets: ["latin"],
@@ -21,5 +21,15 @@ export const pressMono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--press-mono",
+  display: "swap",
+});
+
+// Paper display face. Instrument Serif ships a single 400 weight. The italic is
+// loaded so it is available, but headlines must not use it.
+export const pressDisplay = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--press-display",
   display: "swap",
 });
