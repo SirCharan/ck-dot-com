@@ -1,16 +1,18 @@
 import Link from "next/link";
-import { curveValue, formatWindowStart, type Payload } from "@/lib/trackRecord";
+import { curveValue, exclusionSentences, formatWindowStart, selectRecord, type Payload } from "@/lib/trackRecord";
 import { PROOF, STOCKY_VERIFIED } from "@/press/lib/proof";
 import CurveScene from "./CurveScene";
 
 export default function TrackScene({ dhan }: { dhan: Payload | null }) {
-  const series = dhan?.series ?? [];
+  // Rule-based series and metrics when the feed sends them, otherwise the full record as before.
+  const rec = selectRecord(dhan);
+  const series = rec.series;
   const e0 = dhan?.meta?.e0 ?? 0;
   const ok = series.length >= 2 && e0 > 0;
   // Percent of starting capital, gross (matches /track-record and the Dhan app). A 0 point
   // opens the line at the baseline: day one's own P&L is a real step, not the start level.
   const points = ok ? [0, ...series.map((s) => (curveValue(s) / e0) * 100)] : [];
-  const m = dhan?.metrics;
+  const m = rec.metrics;
   const ret = ok ? points[points.length - 1] : 0;
   const sharpe = m?.sharpeAnnualized ?? null;
   const dd = m?.maxDrawdownPct != null ? m.maxDrawdownPct * 100 : null;
@@ -26,6 +28,7 @@ export default function TrackScene({ dhan }: { dhan: Payload | null }) {
         A rule-based book on Dhan, rebuilt daily, with no LLM in the loop.
         {asOf ? ` As of ${asOf}, return before charges.` : ""}
       </p>
+      {rec.exclusions && <p className="ph-sectionline">{exclusionSentences(rec.exclusions.label)}</p>}
     </div>
   );
   const foot = (

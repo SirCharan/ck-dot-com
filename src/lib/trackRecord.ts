@@ -9,6 +9,28 @@ export type SeriesPt = {
   gross: number;
   cumulative: number;
   grossCumulative: number;
+  method?: string;
+  /** Rule-based book only (additive; absent until the feed ships it). */
+  ruleNet?: number;
+  ruleCumulative?: number;
+};
+
+/** One day of the rule-based series (the full book minus the excluded discretionary trades). */
+export type RuleSeriesPt = {
+  date: string;
+  net: number;
+  gross: number;
+  cumulative: number;
+  grossCumulative: number;
+  method: string;
+};
+
+/** What the rule-based headline leaves out. `label` is the feed's own wording. */
+export type Exclusions = {
+  count: number;
+  totalNet: number;
+  totalGross: number;
+  label: string;
 };
 
 export type Metrics = {
@@ -40,6 +62,10 @@ export type Payload = {
   provisional: boolean;
   series: SeriesPt[];
   metrics: Metrics;
+  /** Additive, not live yet. When all three are present the rule-based book is the headline. */
+  ruleSeries?: RuleSeriesPt[];
+  metricsRuleBased?: Metrics;
+  exclusions?: Exclusions;
   /** `from` is the first day the API publishes — the window start (ISO). */
   meta: { e0: number; from?: string; note: string };
 };
@@ -156,4 +182,54 @@ export function monthlyRollup(series: SeriesPt[], provisional = false): MonthRow
     if (g > 0) r.winDays += 1;
   }
   return [...by.values()].sort((a, b) => a.month.localeCompare(b.month));
+}
+
+export type SelectedRecord = {
+  /** True when the rule-based series is the headline record. */
+  ruleBased: boolean;
+  series: SeriesPt[];
+  metrics: Metrics | null;
+  exclusions: Exclusions | null;
+  /** All trades, gross cumulative in rupees and as % of starting capital (secondary figure). */
+  allGross: number | null;
+  allReturnPct: number | null;
+};
+
+/**
+ * Chooses the headline record. Rule-based wins only when the feed sends `exclusions`, a
+ * non-empty `ruleSeries` and `metricsRuleBased` together; otherwise the full series and
+ * metrics are used exactly as before and no exclusion is reported.
+ */
+export function selectRecord(data: Payload | null): SelectedRecord {
+  if (!data) return { ruleBased: false, series: [], metrics: null, exclusions: null, allGross: null, allReturnPct: null };
+  const e0 = data.meta?.e0 ?? 0;
+  const last = data.series[data.series.length - 1];
+  const allGross = data.metrics?.grossCumulative ?? (last ? curveValue(last) : null);
+  const allReturnPct = allGross != null && e0 > 0 ? (allGross / e0) * 100 : null;
+  const rule =
+    !!data.exclusions && !!data.metricsRuleBased && Array.isArray(data.ruleSeries) && data.ruleSeries.length > 0;
+  return rule
+    ? {
+        ruleBased: true,
+        series: data.ruleSeries as SeriesPt[],
+        metrics: data.metricsRuleBased as Metrics,
+        exclusions: data.exclusions as Exclusions,
+        allGross,
+        allReturnPct,
+      }
+    : { ruleBased: false, series: data.series, metrics: data.metrics ?? null, exclusions: null, allGross, allReturnPct };
+}
+
+/**
+ * The feed's exclusion label as plain sentences for the home scene:
+ * "rule-based book; excludes three discretionary option trades" →
+ * "Rule-based book. Excludes three discretionary option trades."
+ */
+export function exclusionSentences(label: string): string {
+  return label
+    .split(/\s*;\s*/)
+    .map((p) => p.trim().replace(/\.$/, ""))
+    .filter(Boolean)
+    .map((p) => `${p.charAt(0).toUpperCase()}${p.slice(1)}.`)
+    .join(" ");
 }
