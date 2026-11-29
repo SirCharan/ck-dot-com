@@ -40,7 +40,7 @@ export default async function HomePrototype() {
           <Writing />
           <About />
         </main>
-        <PaperFooter drishti={drishti} />
+        <PaperFooter />
       </div>
     </div>
   );

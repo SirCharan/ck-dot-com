@@ -1,8 +1,6 @@
 import { PROOF } from "@/press/lib/proof";
-import type { DrishtiStats } from "@/press/lib/drishti";
 
-export default function PaperFooter({ drishti }: { drishti: DrishtiStats | null }) {
-  const resolved = drishti ? drishti.wins + drishti.losses : 0;
+export default function PaperFooter() {
   return (
     <footer className="ph-footer">
       <div className="ph-wrap ph-footer-in">
@@ -18,20 +16,14 @@ export default function PaperFooter({ drishti }: { drishti: DrishtiStats | null 
             Follow on X
           </a>
         </div>
-        {drishti ? (
-          <p className="ph-status paper-mono">
-            <span className="ph-pulse" aria-hidden="true" />
-            Drishti live: {drishti.winRate.toFixed(1)}% win rate over {resolved.toLocaleString("en-US")} resolved signals
-          </p>
-        ) : null}
         <ul className="ph-footer-links">
           <li><a className="ph-link" href="/dhan">Dhan</a></li>
           <li><a className="ph-link" href="/resume">Resume</a></li>
           <li><a className="ph-link" href={PROOF.socials.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
         </ul>
       </div>
-      <div className="ph-giant" aria-hidden="true">
-        Charandeep Kapoor
+      <div className="ph-wrap ph-giant-box">
+        <p className="ph-giant">Charandeep Kapoor</p>
       </div>
     </footer>
   );

@@ -1,229 +1,302 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useDesktopMotion } from "@/paper/motion/media";
 
 gsap.registerPlugin(ScrollTrigger);
+
+/** Same condition the CSS uses to show the horizontal flow: wide, precise pointer, motion allowed. */
+const FLOW_MQ = "(min-width: 1200px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+function useFlowPin() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(FLOW_MQ);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(FLOW_MQ).matches,
+    () => false,
+  );
+}
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const win = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
-const STATEMENTS = [
-  {
-    h: "I plan, agents execute.",
-    t: "The main thread interviews me and writes the plan. Subagents do the edits, the builds and the probes.",
-  },
-  {
-    h: "Nothing is done until it passes a gate.",
-    t: "Tests, build and lint run first. Then I read the diff of the files that matter.",
-  },
-  {
-    h: "Memory lives in a vault of notes.",
-    t: "Every session starts by reading it, so context carries from one day to the next.",
-  },
-  {
-    h: "I look at pixels, not reports.",
-    t: "If it renders, I screenshot it and look at it before I call it finished.",
-  },
-];
-
-const EXEC_Y = [100, 200, 300, 400];
+type Step = { label: string; note?: string; line: string; x: number; y: number; labelY?: number };
 
 /**
- * Scene 2. A hand-drawn diagram of how I work: a planner, a fan of executors, a gate,
- * a memory store. On desktop the section pins and scroll progress draws it, with one
- * vermilion dot travelling the route. Everywhere else it is shown complete and static.
- * The server HTML is the complete diagram plus a plain-text description.
+ * The real pipeline, from the website-creator and website-review skills and the website-build workflow.
+ * x,y are the node centre in the 1200x350 diagram.
+ */
+const STEPS: Step[] = [
+  { label: "Interview", note: "one line", line: "A short interview fixes purpose, audience and domain.", x: 50, y: 150 },
+  { label: "Research", note: "audience card", line: "Keywords and rival pages decide the page map.", x: 160, y: 150 },
+  { label: "Design", note: "MASTER.md", line: "One design language per site, written down first.", x: 270, y: 150 },
+  { label: "Scaffold", note: "_template", line: "Copy the template, fill its config, register the project.", x: 380, y: 150 },
+  { label: "Build", note: "parallel agents", line: "Agents build each part at once; every phase is verified.", x: 560, y: 120 },
+  { label: "Gate", note: "Lighthouse 95", line: "Lighthouse and sitemap checks pass before anything ships.", x: 765, y: 150 },
+  { label: "Deploy", note: "Vercel", line: "One deploy, then one live check.", x: 875, y: 150 },
+  { label: "Measure", note: "Search Console", line: "GA4 and Search Console show what people search for.", x: 985, y: 150 },
+  { label: "Briefs", note: "numbered", line: "Each review ends in numbered briefs I can approve.", x: 1095, y: 150 },
+  { label: "Next build", note: "go N", line: "Approve a brief and agents build it, gated again.", x: 827, y: 298 },
+];
+
+const LANES = [
+  { y: 70, label: "Pages" },
+  { y: 120, label: "UI" },
+  { y: 180, label: "Languages" },
+  { y: 230, label: "Growth" },
+];
+
+const SITES = [
+  "homeloanscalculator.in",
+  "homesloancalculator.in",
+  "findmyzodiac.com",
+  "luckyvehiclenumber.com",
+  "theflamesgame.com",
+  "getsolulu.com",
+  "ipoallotmentcheck.com",
+  "kundliscore.com",
+];
+
+const laneD = (y: number) => `M380 150 C 450 150, 480 ${y}, 548 ${y} L572 ${y} C 640 ${y}, 660 150, 705 150`;
+const ROUTE_D = `M50 150 L380 150 C 450 150, 480 120, 548 120 L572 120 C 640 120, 660 150, 705 150 L1095 150 C 1095 330, 560 320, 560 242`;
+
+/**
+ * Scene 2. The pipeline that turns one idea into a live site and its review. On wide desktop the
+ * section pins; scroll draws one hairline path and a vermilion dot travels it. Everywhere else
+ * (phones, tablets, reduced motion, no JS) it is a static vertical path with the same steps.
  */
 export default function AgentsScene() {
-  const pin = useDesktopMotion();
-  const sectionRef = useRef<HTMLElement>(null);
+  const pin = useFlowPin();
   const pinRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const lineRef = useRef<HTMLParagraphElement>(null);
+  const sitesRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     const svg = svgRef.current;
-    if (!svg) return;
-    const reveal = (el: Element) => {
-      el.removeAttribute("data-armed");
-      (el as SVGElement).style.strokeDasharray = "";
-      (el as SVGElement).style.strokeDashoffset = "";
-      (el as SVGElement).style.opacity = "";
+    const line = lineRef.current;
+    const sites = sitesRef.current;
+    if (!svg || !line || !sites) return;
+    const q = <T extends Element>(s: string) => Array.from(svg.querySelectorAll<T>(s));
+    const route = svg.querySelector<SVGPathElement>("[data-route]")!;
+    const dot = svg.querySelector<SVGCircleElement>("[data-dot]")!;
+    const lanes = q<SVGPathElement>("[data-lane]");
+    const nodes = q<SVGGElement>("[data-node]");
+    const laneNodes = q<SVGGElement>("[data-lanenode]");
+    const arrow = svg.querySelector<SVGElement>("[data-arrow]")!;
+    const siteItems = Array.from(sites.children) as HTMLElement[];
+
+    const clear = () => {
+      [route, ...lanes].forEach((p) => {
+        p.style.strokeDasharray = "";
+        p.style.strokeDashoffset = "";
+      });
+      [...nodes, ...laneNodes].forEach((n) => n.querySelectorAll<SVGElement>("[data-s]").forEach((e) => (e.style.opacity = "")));
+      dot.style.opacity = "0";
+      siteItems.forEach((li) => (li.style.opacity = ""));
+      arrow.style.opacity = "";
+      line.style.opacity = "";
     };
-    const all = Array.from(svg.querySelectorAll<SVGGraphicsElement>("[data-a]"));
     if (!pin) {
-      all.forEach(reveal);
-      const dot = svg.querySelector<SVGElement>("[data-dot]");
-      if (dot) dot.style.opacity = "0";
+      clear();
       return;
     }
 
-    const route = svg.querySelector<SVGPathElement>("[data-route]")!;
     const routeLen = route.getTotalLength();
-    const dot = svg.querySelector<SVGCircleElement>("[data-dot]")!;
-    const items = all.map((el) => {
-      const a = parseFloat(el.dataset.a ?? "0");
-      const b = parseFloat(el.dataset.b ?? "1");
-      const isStroke = el.dataset.kind === "draw";
-      const len = isStroke && "getTotalLength" in el ? (el as unknown as SVGGeometryElement).getTotalLength() : 0;
-      if (isStroke) el.style.strokeDasharray = `${len}`;
-      return { el: el as SVGElement, a, b, isStroke, len };
+    const laneLens = lanes.map((p) => p.getTotalLength());
+    // route length at which each step's node sits (nearest sampled point on the route)
+    const samples = 900;
+    const pts = Array.from({ length: samples + 1 }, (_, i) => route.getPointAtLength((routeLen * i) / samples));
+    const at = STEPS.map((s) => {
+      let best = 0;
+      let bd = Infinity;
+      pts.forEach((p, i) => {
+        const d = (p.x - s.x) ** 2 + (p.y - s.y) ** 2;
+        if (d < bd) {
+          bd = d;
+          best = i;
+        }
+      });
+      return (routeLen * best) / samples;
     });
+    const scaffoldAt = at[3];
+    const gateAt = at[5];
+
+    route.style.strokeDasharray = `${routeLen}`;
+    lanes.forEach((p, i) => (p.style.strokeDasharray = `${laneLens[i]}`));
+
+    let shown = -2;
+    let swap = 0;
+    const setLine = (i: number) => {
+      if (i === shown) return;
+      shown = i;
+      window.clearTimeout(swap);
+      line.style.opacity = "0";
+      swap = window.setTimeout(() => {
+        line.textContent = i >= 0 ? STEPS[i].line : "";
+        line.style.opacity = i >= 0 ? "1" : "0";
+      }, 110);
+    };
 
     const set = (p: number) => {
-      for (const it of items) {
-        const k = ease(win(p, it.a, it.b));
-        if (it.isStroke) it.el.style.strokeDashoffset = String(it.len * (1 - k));
-        else it.el.style.opacity = String(k);
-      }
-      const d = win(p, 0.12, 0.92);
-      const pt = route.getPointAtLength(routeLen * d);
+      const d = routeLen * win(p, 0.02, 0.86);
+      route.style.strokeDashoffset = String(routeLen - d);
+      const k = ease(win(d, scaffoldAt, gateAt));
+      lanes.forEach((l, i) => (l.style.strokeDashoffset = String(laneLens[i] * (1 - k))));
+      const pt = route.getPointAtLength(d);
       dot.setAttribute("cx", String(pt.x));
       dot.setAttribute("cy", String(pt.y));
-      dot.style.opacity = d > 0 && d < 1 ? "1" : p >= 0.92 ? "1" : "0";
+      dot.style.opacity = p > 0.005 ? String(1 - win(p, 0.86, 0.885)) : "0";
+
+      let active = -1;
+      at.forEach((a, i) => {
+        if (d >= a - 1) active = i;
+      });
+      if (p < 0.005) active = -1;
+      nodes.forEach((n, i) => {
+        const passed = i <= active;
+        const on = i === active;
+        const put = (sel: string, v: number) => n.querySelectorAll<SVGElement>(sel).forEach((e) => (e.style.opacity = String(v)));
+        put("[data-s='outline']", passed ? 1 : 0.35);
+        put("[data-s='fill']", passed ? 1 : 0);
+        put("[data-s='ring']", on ? 1 : 0);
+        put("[data-s='label']", on ? 1 : passed ? 0.62 : 0.28);
+        put("[data-s='note']", on ? 1 : passed ? 0.6 : 0);
+      });
+      const buildOn = active >= 4;
+      laneNodes.forEach((n) => {
+        const here = active === 4;
+        n.querySelectorAll<SVGElement>("[data-s='fill']").forEach((e) => (e.style.opacity = buildOn ? "1" : "0"));
+        n.querySelectorAll<SVGElement>("[data-s='label']").forEach((e) => (e.style.opacity = here ? "1" : buildOn ? "0.62" : "0"));
+        n.querySelectorAll<SVGElement>("[data-s='outline']").forEach((e) => (e.style.opacity = buildOn ? "1" : "0"));
+      });
+      arrow.style.opacity = String(win(d, routeLen * 0.97, routeLen));
+      siteItems.forEach((li, i) => {
+        const kk = ease(win(p, 0.87 + (i / siteItems.length) * 0.08, 0.9 + (i / siteItems.length) * 0.08));
+        li.style.opacity = String(kk);
+      });
+      setLine(active);
     };
     set(0);
 
     const st = ScrollTrigger.create({
       trigger: pinRef.current,
       start: () => `top ${parseFloat(getComputedStyle(document.documentElement).fontSize) * 4}px`,
-      end: () => `+=${Math.round(window.innerHeight * 1.9)}`,
+      end: () => `+=${Math.round(window.innerHeight * 3.2)}`,
       pin: true,
       anticipatePin: 1,
       invalidateOnRefresh: true,
       onUpdate: (self) => set(self.progress),
     });
     return () => {
+      window.clearTimeout(swap);
       st.kill();
-      all.forEach(reveal);
+      clear();
     };
   }, [pin]);
 
-  const plan = { x: 60, y: 250 };
-  const gateX = 470;
-
   return (
-    <section ref={sectionRef} className="ph-section ph-agents" aria-labelledby="agents-h">
+    <section className="ph-section ph-agents" aria-labelledby="agents-h">
+      <noscript>
+        <style>{`.ph-flow-h{display:none!important}.ph-flow-list{position:static!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important}`}</style>
+      </noscript>
       <div ref={pinRef} className="ph-pin">
-        <div className="ph-wrap ph-agents-in">
-          <div className="ph-agents-copy">
+        <div className="ph-wrap ph-flow">
+          <header className="ph-flow-head">
             <h2 id="agents-h" className="paper-h2">
-              How I work with agents
+              One idea in, a live website out. I have done it eight times.
             </h2>
-            <ul className="ph-statements">
-              {STATEMENTS.map((s) => (
-                <li key={s.h}>
-                  <p className="ph-statement-h">{s.h}</p>
-                  <p className="ph-statement-t">{s.t}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
+            <p className="ph-flow-sub">I interview, plan and review. Agents do the building.</p>
+          </header>
 
-          <figure className="ph-agents-fig">
-            <svg
-              ref={svgRef}
-              viewBox="0 0 660 500"
-              role="img"
-              aria-labelledby="agents-d"
-              className="ph-diagram"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeLinecap="round"
-            >
-              <title id="agents-d">
-                A planner hands work to four subagents. Their results pass a gate, then a look at the
-                rendered result. A memory vault feeds back to the planner.
-              </title>
+          <svg
+            ref={svgRef}
+            viewBox="0 0 1200 350"
+            className="ph-flow-h"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            {LANES.filter((l) => l.y !== 120).map((l) => (
+              <path key={l.y} data-lane d={laneD(l.y)} />
+            ))}
+            <path data-route d={ROUTE_D} />
+            <path data-arrow d="M554 249 L560 241 L566 249" />
 
-              {/* planner */}
-              <circle data-a="0" data-b="0.1" data-kind="draw" cx={plan.x} cy={plan.y} r="10" />
-              <circle data-a="0.04" data-b="0.1" cx={plan.x} cy={plan.y} r="2.5" fill="currentColor" stroke="none" />
-              <text data-a="0.02" data-b="0.12" x={plan.x} y="216" textAnchor="middle" className="ph-d-label">
-                Main thread
-              </text>
-              <text data-a="0.04" data-b="0.14" x={plan.x} y="286" textAnchor="middle" className="ph-d-sub">
-                interviews, plans
-              </text>
+            {LANES.map((l) => (
+              <g key={l.y} data-lanenode="">
+                <circle data-s="outline" cx="560" cy={l.y} r="5" className="ph-f-node" />
+                <circle data-s="fill" cx="560" cy={l.y} r="2.4" fill="currentColor" stroke="none" />
+                <text data-s="label" x="560" y={l.y - 12} textAnchor="middle" className="ph-f-label">
+                  {l.label}
+                </text>
+              </g>
+            ))}
 
-              {/* fan to executors */}
-              {EXEC_Y.map((y, i) => (
-                <g key={y}>
-                  <path
-                    data-a={0.1 + i * 0.04}
-                    data-b={0.3 + i * 0.04}
-                    data-kind="draw"
-                    d={`M${plan.x + 10} ${plan.y} C 170 ${plan.y}, 190 ${y}, 294 ${y}`}
-                  />
-                  <circle data-a={0.26 + i * 0.03} data-b={0.36 + i * 0.03} cx="300" cy={y} r="6" />
-                  <path
-                    data-a={0.38 + i * 0.03}
-                    data-b={0.58 + i * 0.03}
-                    data-kind="draw"
-                    d={`M306 ${y} C 385 ${y}, 400 ${plan.y}, ${gateX - 8} ${plan.y}`}
-                  />
+            {STEPS.map((s, i) => {
+              const above = i < 9 && i !== 4;
+              const isBuild = i === 4;
+              const isLoop = i === 9;
+              return (
+                <g key={s.label} data-node={String(i)}>
+                  {!isBuild && <circle data-s="outline" cx={s.x} cy={s.y} r={i === 5 ? 6 : 5} className="ph-f-node" />}
+                  {!isBuild && <circle data-s="fill" cx={s.x} cy={s.y} r="2.4" fill="currentColor" stroke="none" />}
+                  <circle data-s="ring" cx={s.x} cy={s.y} r="11" stroke="var(--vermilion)" />
+                  <text
+                    data-s="label"
+                    x={isBuild ? 560 : s.x}
+                    y={isBuild ? 14 : isLoop ? s.y + 26 : above ? s.y - 26 : 0}
+                    textAnchor="middle"
+                    className="ph-f-label"
+                  >
+                    {s.label}
+                  </text>
+                  <text
+                    data-s="note"
+                    x={isBuild ? 560 : s.x}
+                    y={isBuild ? 29 : isLoop ? s.y + 41 : s.y - 42}
+                    textAnchor="middle"
+                    className="ph-f-note"
+                  >
+                    {s.note}
+                  </text>
                 </g>
-              ))}
-              <text data-a="0.3" data-b="0.4" x="300" y="68" textAnchor="middle" className="ph-d-label">
-                Subagents execute
-              </text>
+              );
+            })}
+            <circle data-dot cx="50" cy="150" r="5" className="ph-f-dot" stroke="none" style={{ opacity: 0 }} />
+          </svg>
 
-              {/* gate */}
-              <path data-a="0.55" data-b="0.68" data-kind="draw" d={`M${gateX - 8} 190 V 310`} />
-              <path data-a="0.56" data-b="0.69" data-kind="draw" d={`M${gateX + 8} 190 V 310`} />
-              <text data-a="0.6" data-b="0.7" x={gateX} y="150" textAnchor="middle" className="ph-d-label">
-                Gate
-              </text>
-              <text data-a="0.62" data-b="0.72" x={gateX} y="168" textAnchor="middle" className="ph-d-sub">
-                tests, build, lint, diff
-              </text>
+          <p ref={lineRef} className="ph-flow-line ph-flow-h" aria-hidden="true" />
 
-              {/* look at the render */}
-              <path data-a="0.7" data-b="0.82" data-kind="draw" d={`M${gateX + 8} ${plan.y} H 568`} />
-              <rect data-a="0.78" data-b="0.9" data-kind="draw" x="568" y="236" width="44" height="28" rx="3" />
-              <path data-a="0.84" data-b="0.92" data-kind="draw" d="M578 252 l8 -8 l8 6 l10 -10" />
-              <text data-a="0.82" data-b="0.92" x="590" y="290" textAnchor="middle" className="ph-d-label">
-                Looked at
-              </text>
+          <ol className="ph-flow-list">
+            {STEPS.map((s) => (
+              <li key={s.label}>
+                <span className="ph-fl-name">
+                  {s.label}
+                  {s.note ? <span className="ph-fl-note paper-mono"> {s.note}</span> : null}
+                </span>
+                <span className="ph-fl-line">{s.line}</span>
+              </li>
+            ))}
+          </ol>
 
-              {/* memory vault */}
-              {[432, 444, 456].map((y, i) => (
-                <ellipse key={y} data-a={0.6 + i * 0.04} data-b={0.76 + i * 0.04} data-kind="draw" cx="250" cy={y} rx="46" ry="8" />
-              ))}
-              <path
-                data-a="0.7"
-                data-b="0.88"
-                strokeDasharray="3 5"
-                d={`M${plan.x} 300 C ${plan.x} 400, 120 440, 204 444`}
-              />
-              <path
-                data-a="0.74"
-                data-b="0.9"
-                strokeDasharray="3 5"
-                d={`M${gateX} 310 C ${gateX} 420, 360 446, 296 444`}
-              />
-              <text data-a="0.8" data-b="0.92" x="250" y="488" textAnchor="middle" className="ph-d-label">
-                Memory vault
-              </text>
-
-              {/* the route the vermilion dot follows */}
-              <path
-                data-route
-                stroke="none"
-                d={`M${plan.x + 10} ${plan.y} C 170 ${plan.y}, 190 200, 294 200 L306 200 C 385 200, 400 ${plan.y}, ${gateX - 8} ${plan.y} L568 ${plan.y}`}
-              />
-              <circle data-dot cx={plan.x} cy={plan.y} r="5" className="ph-d-dot" stroke="none" style={{ opacity: 0 }} />
-            </svg>
-            <figcaption className="ph-agents-cap">
-              The main thread plans and hands tasks to four subagents. Each result passes a gate of
-              tests, build and lint, plus a read of the diff, and is then looked at as a rendered
-              page. A memory vault of notes feeds back to the main thread between sessions.
-            </figcaption>
-          </figure>
+          <ul ref={sitesRef} className="ph-sites">
+            {SITES.map((d) => (
+              <li key={d}>
+                <a className="ph-link paper-mono" href={`https://${d}`} target="_blank" rel="noopener noreferrer">
+                  {d}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
