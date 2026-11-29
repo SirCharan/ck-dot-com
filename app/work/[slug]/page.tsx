@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CASE_STUDIES } from "@/data/site";
-import { CaseStudy } from "@/components/CaseStudy";
+import { CaseStudy } from "@/paper/pages/work/CaseStudy";
 import { WorkStructuredData } from "@/components/WorkStructuredData";
 
 const stripEm = (s: string) => s.replace(/\s*—\s*/g, ": ");
