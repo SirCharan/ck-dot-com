@@ -109,6 +109,20 @@ function toEntry(t: Tool, group: GroupId): WorkEntry {
 export function buildGroups(): WorkGroup[] {
   const byTitle = (n: string) => TOOLS.find((t) => t.title === n)!;
   const main = MAIN_ORDER.map((n) => toEntry(byTitle(n), "main"));
+  // Stocky Signals is a page of its own, not a TOOLS entry: it sits right under Stocky AI.
+  const signals: WorkEntry = {
+    id: "Stocky Signals",
+    title: "Stocky Signals",
+    line: "Trade signals on Telegram, from algorithmic option strategies and a long-term stock portfolio.",
+    href: "/stocky-signals",
+    plain: false,
+    external: false,
+    year: "2026",
+    tags: ["Markets"],
+    note: "Back soon",
+    group: "main",
+  };
+  main.splice(main.findIndex((e) => e.id === "Stocky AI") + 1, 0, signals);
   const sites = TOOLS.filter((t) => SITES.has(t.title)).map((t) => toEntry(t, "sites"));
   const used = new Set([...MAIN_ORDER, ...SITES, "Calculator sites"]);
   const other = TOOLS.filter((t) => !used.has(t.title)).map((t) => toEntry(t, "other"));
