@@ -1,0 +1,7 @@
+/* /markets. Reuses the /delta page-top, group heads and tool rows; the Stocky chart and figure list come from track-record.css. */
+.mk-block { padding-bottom: var(--space-2); }
+.mk-intro { margin: 0 0 var(--space-2); max-width: 40rem; color: var(--p-mute); text-wrap: pretty; }
+.mk-verified { margin: var(--space-6) 0 0; max-width: 40rem; color: var(--p-mute); font-size: var(--text-small); line-height: 1.55; text-wrap: pretty; }
+.mk-verified .ph-link { min-height: 0; }
+.mk-figs-wrap .tr-fig .ph-link { min-height: 0; }
+.mk-end { padding-bottom: var(--space-24); }

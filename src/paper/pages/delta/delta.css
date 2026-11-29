@@ -1,0 +1,40 @@
+/* /delta. Tokens: src/press/tokens.css. Tool rows reuse the /work row family (work.css). */
+.dl-head { padding-block: var(--space-16) var(--space-12); }
+@media (min-width: 768px) { .dl-head { padding-block: var(--space-24) var(--space-16); } }
+.dl-h1 { margin: 0; max-width: 12em; }
+.dl-lede { margin: var(--space-6) 0 0; max-width: 34rem; color: var(--p-ink-2); font-size: var(--text-body); line-height: 1.55; text-wrap: pretty; }
+
+.dl-group { padding-top: var(--space-12); }
+.dl-rule { height: 1px; background: var(--p-ink); }
+.dl-group-head { padding-block: var(--space-4); display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-8); }
+.dl-h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.1; letter-spacing: var(--track-display); }
+.dl-sub { margin: 0; color: var(--p-mute); font-size: var(--text-small); }
+.dl-empty { margin: 0; padding: var(--space-4) 0; border-top: 1px solid var(--p-line); color: var(--p-mute); }
+.dl-static { cursor: default; }
+
+/* roles */
+.dl-roles { list-style: none; margin: 0; padding: 0; }
+.dl-role { display: grid; gap: var(--space-3); padding: var(--space-6) 0; border-top: 1px solid var(--p-line); }
+.dl-role:first-child { border-top: 1px solid var(--p-line-strong); }
+.dl-role:last-child { border-bottom: 1px solid var(--p-line-strong); }
+.dl-role-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-6); }
+.dl-role-name { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.625rem; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+.dl-role-when { margin: 0; color: var(--p-mute); }
+.dl-role-one { margin: 0; max-width: 36rem; color: var(--p-ink); text-wrap: pretty; }
+.dl-bullets { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); max-width: 36rem; color: var(--p-mute); font-size: var(--text-small); line-height: 1.55; }
+.dl-bullets li { padding-left: var(--space-4); position: relative; text-wrap: pretty; }
+.dl-bullets li::before { content: ""; position: absolute; left: 0; top: 0.75em; width: 0.5rem; height: 1px; background: var(--p-line-strong); }
+.dl-bullets strong { font-weight: 500; color: var(--p-ink); }
+.dl-bullets a { color: var(--p-ink); text-decoration: underline; text-decoration-color: var(--p-line-strong); text-underline-offset: 0.25em; text-decoration-thickness: 1px; transition: text-decoration-color 160ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .dl-bullets a:hover { text-decoration-color: var(--p-ink); } }
+@media (min-width: 900px) {
+  .dl-role { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--space-8); padding: var(--space-8) 0; }
+  .dl-role-head { display: grid; align-content: start; gap: var(--space-2); }
+  .dl-role-one, .dl-bullets { grid-column: 2; }
+  .dl-role-head { grid-row: 1 / span 2; }
+}
+
+.dl-more { margin: 0; padding-block: var(--space-12) var(--space-24); max-width: 34rem; color: var(--p-ink-2); }
+.dl-more a { color: var(--p-ink); }
+.dl-lede .ph-link, .dl-more .ph-link, .mk-verified .ph-link { display: inline; min-height: 0; }
+.dl-lede .ph-link::after, .dl-more .ph-link::after, .mk-verified .ph-link::after { display: none; }
