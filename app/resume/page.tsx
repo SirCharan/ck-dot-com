@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ResumeView } from "@/components/ResumeView";
+import { ResumeDocument } from "@/paper/pages/resume/ResumePage";
 import { RESUME } from "@/data/resume";
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ResumePage() {
   return (
-    <ResumeView
+    <ResumeDocument
       resume={RESUME}
       pdfHref="/charandeep-kapoor-resume.pdf"
       alt={{ label: "Engineering version", href: "/resume/eng" }}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ResumeView } from "@/components/ResumeView";
+import { ResumeDocument } from "@/paper/pages/resume/ResumePage";
 import { loadResume } from "@/data/resume";
 
 type Variant = {
@@ -60,5 +60,5 @@ export default async function VariantResumePage({ params }: Props) {
   const { variant } = await params;
   const v = VARIANTS[variant];
   if (!v) notFound();
-  return <ResumeView resume={loadResume(`resume-${variant}`)} pdfHref={v.pdfHref} alt={v.alt} />;
+  return <ResumeDocument resume={loadResume(`resume-${variant}`)} pdfHref={v.pdfHref} alt={v.alt} />;
 }
