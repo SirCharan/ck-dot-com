@@ -208,7 +208,7 @@ export default function AgentsScene() {
         <div className="ph-wrap ph-flow">
           <header className="ph-flow-head">
             <h2 id="agents-h" className="paper-h2">
-              One idea in, a live website out. I have done it eight times.
+              One idea in, a live website out. Eight are live.
             </h2>
             <p className="ph-flow-sub">I interview, plan and review. Agents do the building.</p>
           </header>
@@ -249,7 +249,7 @@ export default function AgentsScene() {
                 <g key={s.label} data-node={String(i)}>
                   {!isBuild && <circle data-s="outline" cx={s.x} cy={s.y} r={i === 5 ? 6 : 5} className="ph-f-node" />}
                   {!isBuild && <circle data-s="fill" cx={s.x} cy={s.y} r="2.4" fill="currentColor" stroke="none" />}
-                  <circle data-s="ring" cx={s.x} cy={s.y} r="11" stroke="var(--vermilion)" />
+                  <circle data-s="ring" cx={s.x} cy={s.y} r="11" stroke="var(--p-accent)" />
                   <text
                     data-s="label"
                     x={isBuild ? 560 : s.x}

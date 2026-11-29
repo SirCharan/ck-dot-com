@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { PressHome } from "@/press/components/PressHome";
+import PaperHome from "@/paper/PaperHome";
 import { getTrackRecord } from "@/lib/trackRecord";
 import { getDrishtiStats } from "@/press/lib/drishti";
-import { pressSans, pressSerif, pressMono } from "@/press/fonts";
 
 export const metadata: Metadata = {
   title: "Charandeep Kapoor — Proof Press",
@@ -13,9 +12,5 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const [dhan, drishti] = await Promise.all([getTrackRecord(), getDrishtiStats()]);
-  return (
-    <div className={`${pressSans.variable} ${pressSerif.variable} ${pressMono.variable}`}>
-      <PressHome dhan={dhan} drishti={drishti} />
-    </div>
-  );
+  return <PaperHome dhan={dhan} drishti={drishti} />;
 }
