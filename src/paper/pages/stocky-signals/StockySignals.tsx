@@ -44,30 +44,14 @@ export default function StockySignals() {
             <div className="ss-body">
               <ul className="ss-plans">
                 {PLANS.map((p) => (
-                  <li key={p.name} className="ss-plan">
-                    <h3 className="ss-plan-h">{p.name}</h3>
-                    <dl className="ss-plan-dl">
-                      <div>
-                        <dt>Trades</dt>
-                        <dd>{p.trades}</dd>
-                      </div>
-                      <div>
-                        <dt>Holding</dt>
-                        <dd>{p.holding}</dd>
-                      </div>
-                      <div>
-                        <dt>Signals</dt>
-                        <dd>{p.cadence}</dd>
-                      </div>
-                      <div>
-                        <dt>You need</dt>
-                        <dd>{p.need}</dd>
-                      </div>
-                      <div>
-                        <dt>Main risk</dt>
-                        <dd>{p.risk}</dd>
-                      </div>
-                    </dl>
+                  <li key={p.slug}>
+                    <Link className="ss-card" href={`/stocky-signals/${p.slug}`}>
+                      <h3 className="ss-plan-h">{p.name}</h3>
+                      <p className="ss-card-sum">{p.summary}</p>
+                      <span className="ss-card-go" aria-hidden="true">
+                        →
+                      </span>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -112,7 +96,8 @@ export default function StockySignals() {
             </h2>
             <div className="ss-body">
               <p className="ss-prose">
-                When the service returns I will publish a verified record from my own account; until then, my existing
+                Each plan page shows Stratzy's published curve for the algos behind it, where one exists. When the service
+                returns I will publish a verified record from my own account; until then, my existing
                 public live book is on the{" "}
                 <Link className="ss-a" href="/track-record">
                   track record

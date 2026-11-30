@@ -1,7 +1,4 @@
-/**
- * Copy and config for /stocky-signals. Facts come from the copier's own notes; nothing here is a
- * performance figure. Keep it that way: no returns, win rates, drawdowns or targets.
- */
+/** Copy and config for /stocky-signals. Facts come from the copier's own notes; figures live in src/data/stratzy-curves.json. */
 
 /**
  * Set this to the public Telegram link when the waitlist opens. While it is empty the
@@ -26,6 +23,7 @@ export const FLOW: FlowStep[] = [
 ];
 
 export interface Plan {
+  slug: string;
   name: string;
   summary: string;
   trades: string;
@@ -37,6 +35,7 @@ export interface Plan {
 
 export const PLANS: Plan[] = [
   {
+    slug: "option-buying",
     name: "Option buying",
     summary: "Buying calls and puts.",
     trades: "Buying calls and puts, one position at a time.",
@@ -46,6 +45,7 @@ export const PLANS: Plan[] = [
     risk: "You can lose the whole premium, and time decay works against you every day you hold.",
   },
   {
+    slug: "option-selling",
     name: "Option selling",
     summary: "Selling options.",
     trades: "Selling options, often as spreads.",
@@ -55,6 +55,7 @@ export const PLANS: Plan[] = [
     risk: "A loss can be far larger than the premium you collect, and one bad day can undo many good ones.",
   },
   {
+    slug: "stocks",
     name: "Stocks",
     summary: "Long-term holdings.",
     trades: "Buying shares to hold for the long term.",
@@ -64,6 +65,7 @@ export const PLANS: Plan[] = [
     risk: "Share prices can fall and stay down for a long time, and a long-term holding can sit at a loss for years.",
   },
   {
+    slug: "all-three",
     name: "All three",
     summary: "The combination.",
     trades: "The three plans above, together.",
