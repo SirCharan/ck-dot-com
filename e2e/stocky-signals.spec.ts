@@ -98,3 +98,8 @@ test("is linked from the work index", async ({ page }) => {
   await page.goto("/work", { waitUntil: "networkidle" });
   await expect(page.locator("a[href='/stocky-signals']")).toHaveCount(1);
 });
+
+test("the home page links to Stocky Signals once", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(page.locator("#work a[href='/stocky-signals']")).toHaveCount(1);
+});

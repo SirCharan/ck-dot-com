@@ -120,6 +120,8 @@ export function buildGroups(): WorkGroup[] {
     year: "2026",
     tags: ["Markets"],
     note: "Back soon",
+    cover: "/images/stocky-signals/plan-cards.png",
+    alt: "Stocky Signals plan cards with equity curves",
     group: "main",
   };
   main.splice(main.findIndex((e) => e.id === "Stocky AI") + 1, 0, signals);

@@ -41,11 +41,21 @@ export default function WorkIndex({ drishti }: { drishti: DrishtiStats | null })
     plain: true,
     note: "deprecated",
   });
+  // Stocky Signals is its own paused service (Telegram signals), distinct from the retired Stocky run.
+  rows.push({
+    title: "Stocky Signals",
+    line: "Telegram signals copied from algorithmic strategies that trade options and stocks.",
+    href: "/stocky-signals",
+    cover: "/images/stocky-signals/plan-cards.png",
+    alt: "Stocky Signals plan cards with equity curves",
+    plain: false,
+    note: "paused",
+  });
   return (
     <section id="work" className="ph-section ph-index" aria-labelledby="work-h">
       <div className="ph-wrap">
         <h2 id="work-h" className="paper-h2 ph-index-h">
-          Five things I have shipped
+          Six things I have shipped
         </h2>
         <ProjectIndex rows={rows} />
         <p className="ph-index-all">
