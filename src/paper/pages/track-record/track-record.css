@@ -33,7 +33,7 @@
 .tr-gridline { stroke: var(--p-line); stroke-width: 1; }
 .tr-zero { stroke: var(--p-line-strong); stroke-width: 1; stroke-dasharray: 2 5; }
 .tr-curve { stroke: var(--p-ink); stroke-width: 1.5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.tr-root .tr-ylabel { position: absolute; left: 0; transform: translateY(-115%); color: var(--p-faint); font-size: 0.75rem; line-height: 1; pointer-events: none; }
+.tr-root .tr-ylabel { position: absolute; left: 0; transform: translateY(-115%); color: var(--p-faint); font-size: 0.75rem; line-height: 1; pointer-events: none; z-index: 1; text-shadow: 0 0 3px var(--p-bg), 0 0 3px var(--p-bg); }
 .tr-last { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--p-accent); pointer-events: none; }
 .tr-xline, .tr-pickdot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 .tr-xline::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; margin-left: -0.5px; background: var(--p-line-strong); }

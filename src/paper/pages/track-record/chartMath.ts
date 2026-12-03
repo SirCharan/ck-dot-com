@@ -56,9 +56,9 @@ export type XTick = { x: number; label: string; edge?: "start" | "end" };
 /**
  * X axis ticks: the start and end dates as edges (always shown), plus month starts in
  * between (hidden on narrow screens by CSS so labels never collide). Interior ticks within
- * 14% of an edge are dropped, then thinned to at most `maxInner`.
+ * `edgePct` of an edge are dropped, then thinned to at most `maxInner`.
  */
-export function xTicks(dates: string[], maxInner = 5): XTick[] {
+export function xTicks(dates: string[], maxInner = 5, edgePct = 14): XTick[] {
   const n = dates.length;
   if (n < 2) return [];
   const xs = (i: number) => (i / (n - 1)) * 100;
@@ -68,7 +68,7 @@ export function xTicks(dates: string[], maxInner = 5): XTick[] {
     const b = parts(dates[i]);
     if (!a || !b || a.mo === b.mo) continue;
     const x = xs(i);
-    if (x < 14 || x > 86) continue;
+    if (x < edgePct || x > 100 - edgePct) continue;
     inner.push({ x, label: b.mo === 1 ? `${MON[0]} ${b.y}` : MON[b.mo - 1] });
   }
   // Over about two years the months repeat without a year, so keep only the Januaries.

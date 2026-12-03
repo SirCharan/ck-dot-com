@@ -45,7 +45,7 @@ export default function Curve({
     .map((p, k) => `${k ? "L" : "M"}${((k / lastI) * W).toFixed(1)} ${((yOf(p.pct) / 100) * H).toFixed(1)}`)
     .join(" ");
   const grid = niceTicks(lo, hi);
-  const ticks = xTicks(points.map((p) => p.date));
+  const ticks = xTicks(points.map((p) => p.date), 5, size === "quiet" ? 22 : 14); // quiet charts are half width, so edge labels need more room
   const last = points[lastI];
 
   useEffect(() => {
