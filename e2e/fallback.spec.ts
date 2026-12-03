@@ -26,4 +26,14 @@ test("mobile + reduced-motion renders static content, native scroll and cursor",
 
   // the no-JS / reduced-motion pipeline list is visible and complete
   await expect(page.getByRole("link", { name: "kundliscore.com" })).toBeVisible();
+  // both text views of the pipeline are readable
+  await expect(page.locator(".ph-fl-phase", { hasText: "Learn" })).toBeVisible();
+  await expect(page.getByText("By agent: 25 roles")).toBeVisible();
+});
+
+test("no horizontal scroll at 390px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const [sw, iw] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+  expect(sw).toBeLessThanOrEqual(iw);
 });

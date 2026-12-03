@@ -75,3 +75,37 @@ test("no element is gated behind an opacity entrance", async ({ page }) => {
     }
   }
 });
+
+/**
+ * Pipeline scene: the text list carries all five phases and the key stages (it is the SVG's text
+ * alternative), and on wide desktop the toggle swaps the stage view for the agent swimlanes.
+ */
+test("pipeline lists every phase and stage, and the view toggle works", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const list = page.locator(".ph-flow-list");
+  for (const t of ["Discover", "Design", "Build", "Ship", "Learn"]) await expect(list.locator(".ph-fl-phase", { hasText: t })).toHaveCount(1);
+  const names = await list.locator(".ph-fl-steps .ph-fl-name").allTextContents();
+  for (const s of ["Opportunity", "Domain", "Gaps", "Design", "SEO", "Front-end analysis", "Product analysis", "Test", "Deploy", "Search appearances", "User behaviour", "Briefs"]) {
+    expect(names.some((n) => n.startsWith(s)), s).toBe(true);
+  }
+  await expect(list).toContainText("Then it loops.");
+
+  const stage = page.locator('svg[data-v="stage"]');
+  const agent = page.locator('svg[data-v="agent"]');
+  const byStage = page.getByRole("button", { name: "By stage" });
+  const byAgent = page.getByRole("button", { name: "By agent" });
+  await page.locator(".ph-agents").scrollIntoViewIfNeeded();
+  await expect(byStage).toHaveAttribute("aria-pressed", "true");
+  await expect(stage).toBeVisible();
+  await expect(agent).toBeHidden();
+  await byAgent.click();
+  await expect(byAgent).toHaveAttribute("aria-pressed", "true");
+  await expect(byStage).toHaveAttribute("aria-pressed", "false");
+  await expect(agent).toBeVisible();
+  await expect(stage).toBeHidden();
+  await byStage.focus();
+  await page.keyboard.press("Enter");
+  await expect(byStage).toHaveAttribute("aria-pressed", "true");
+  await expect(stage).toBeVisible();
+});

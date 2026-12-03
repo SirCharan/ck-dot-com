@@ -38,41 +38,81 @@ html.lenis, html.lenis body { height: auto; }
   .ph-curve { padding-block: 0; }
 }
 
-/* agents scene: one pipeline, a vertical path by default, a horizontal drawn flow on wide desktop */
+/* agents scene: one pipeline in two views (by stage, by agent). Text lists by default; drawn and pinned on wide desktop */
 .ph-flow-head { max-width: 46rem; }
 .ph-flow-head .paper-h2 { margin: 0; }
+.ph-flow-aside { display: grid; gap: var(--space-4); justify-items: start; }
 .ph-flow-sub { margin: var(--space-4) 0 0; color: var(--p-mute); text-wrap: pretty; }
 .ph-flow-h { display: none; }
-.ph-flow-list { list-style: none; margin: var(--space-12) 0 0; padding: 0; counter-reset: step; }
-.ph-flow-list li { position: relative; display: grid; gap: 0.125rem; padding: 0 0 var(--space-6) var(--space-8); }
-.ph-flow-list li::before { content: ""; position: absolute; left: 0; top: 0.5rem; width: 9px; height: 9px; border-radius: 50%; background: var(--p-bg); box-shadow: inset 0 0 0 1px var(--p-ink); }
-.ph-flow-list li::after { content: ""; position: absolute; left: 4px; top: calc(0.5rem + 9px); bottom: -0.5rem; width: 1px; background: var(--p-ink); opacity: 0.5; }
-.ph-flow-list li:last-child::after { display: none; }
-.ph-flow-list li:last-child { padding-bottom: 0; }
-.ph-fl-name { font-weight: 500; color: var(--p-ink); }
+.ph-flow-list { margin: var(--space-12) 0 0; }
+.ph-fl-h { margin: 0 0 var(--space-6); font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400; color: var(--p-mute); }
+.ph-fl-h ~ .ph-fl-h { margin-top: var(--space-12); }
+.ph-fl-phases, .ph-fl-steps { list-style: none; margin: 0; padding: 0; }
+.ph-fl-phases { display: grid; gap: var(--space-8); }
+.ph-fl-phase { margin: 0 0 var(--space-4); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--p-ink-2); }
+.ph-fl-steps li { position: relative; display: grid; gap: 0.125rem; padding: 0 0 var(--space-6) var(--space-8); }
+.ph-fl-steps li::before { content: ""; position: absolute; left: 0; top: 0.5rem; width: 9px; height: 9px; border-radius: 50%; background: var(--p-bg); box-shadow: inset 0 0 0 1px var(--p-ink); }
+.ph-fl-steps li::after { content: ""; position: absolute; left: 4px; top: calc(0.5rem + 9px); bottom: -0.5rem; width: 1px; background: var(--p-ink); opacity: 0.5; }
+.ph-fl-steps li:last-child { padding-bottom: 0; }
+.ph-fl-phases > li:last-child .ph-fl-steps li:last-child::after { display: none; }
+.ph-fl-name { font-weight: 500; color: var(--p-ink); overflow-wrap: anywhere; }
 .ph-fl-note { color: var(--p-faint); font-weight: 400; font-size: 0.8125rem; }
+.ph-fl-agents { color: var(--p-accent-text); font-weight: 400; font-size: 0.8125rem; }
 .ph-fl-line { color: var(--p-mute); font-size: var(--text-small); line-height: 1.45; }
+.ph-fl-loop { margin: var(--space-8) 0 0; max-width: 40rem; color: var(--p-ink-2); text-wrap: pretty; }
+.ph-fl-lanes { display: grid; gap: var(--space-4); margin: 0; }
+.ph-fl-lanes dt { font-weight: 500; color: var(--p-ink); }
+.ph-fl-lanes dd { margin: 0.125rem 0 0; color: var(--p-mute); font-size: var(--text-small); line-height: 1.45; }
+.ph-fl-lanes dd .ph-fl-note { display: block; }
 .ph-sites { list-style: none; margin: var(--space-12) 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 0; }
 @media (min-width: 560px) { .ph-sites { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ph-sites .ph-link { font-size: 0.875rem; }
 .ph-f-node { fill: var(--p-bg); }
-.ph-f-label { fill: var(--p-ink); stroke: none; font-family: var(--font-body); font-size: 14px; }
-.ph-f-note { fill: var(--p-mute); stroke: none; font-family: var(--font-mono); font-size: 11.5px; }
+.ph-f-label { fill: var(--p-ink); stroke: none; font-family: var(--font-body); font-size: 13px; }
+.ph-f-note, .ph-f-count, .ph-f-loop, .ph-f-total, .ph-f-phase { stroke: none; font-family: var(--font-mono); font-size: 10.5px; }
+.ph-f-note { fill: var(--p-mute); }
+.ph-f-count { fill: var(--p-accent-text); }
+.ph-f-loop { fill: var(--p-ink-2); }
+.ph-f-loop2 { fill: var(--p-faint); }
+.ph-f-total { fill: var(--p-mute); }
+.ph-f-phase { fill: var(--p-ink-2); letter-spacing: 0.14em; }
+.ph-f-rule { stroke: var(--p-line-strong); }
+.ph-f-rule-v { stroke: var(--p-line); }
+.ph-f-quiet { stroke: var(--p-faint); }
 .ph-f-dot { fill: var(--p-accent); }
+.ph-f-lane { fill: var(--p-ink); stroke: none; font-family: var(--font-body); font-size: 13px; font-weight: 500; }
+.ph-f-lane-ck { fill: var(--p-mute); font-weight: 400; }
+.ph-f-ck { fill: var(--p-mute); stroke: none; font-family: var(--font-body); font-size: 11.5px; }
+.ph-f-role { fill: var(--p-ink-2); stroke: none; font-family: var(--font-body); font-size: 11px; }
+.ph-f-mark { fill: var(--p-ink); stroke: var(--p-ink); }
+.ph-f-hand { stroke: var(--p-accent); }
+.ph-flow-svg [data-acol] { transition: opacity 240ms var(--ease-out); }
 .ph-flow-line { margin: 0; min-height: 1.6em; text-align: center; color: var(--p-ink-2); font-size: 1.0625rem; opacity: 0; transition: opacity 110ms var(--ease-out); }
+.ph-flow-toggle { gap: 0; padding: 2px; border: 1px solid var(--p-line-strong); border-radius: var(--radius-sm); }
+.ph-flow-toggle button { min-height: 2rem; padding: 0 var(--space-3); border: 0; border-radius: 4px; background: transparent; color: var(--p-mute); font-family: var(--font-mono); font-size: 0.8125rem; cursor: pointer; transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+.ph-flow-toggle button[aria-pressed="true"] { background: var(--p-ink); color: var(--p-bg); }
+.ph-flow-toggle button:focus-visible { outline: 2px solid var(--p-accent-text); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .ph-flow-toggle button[aria-pressed="false"]:hover { color: var(--p-ink); } }
 @media (min-width: 1200px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .ph-agents { padding-block: 0; }
   .ph-agents .ph-pin { min-height: calc(100svh - var(--nav-h)); display: flex; align-items: center; }
-  .ph-flow { display: grid; gap: var(--space-6); padding-block: var(--space-8); }
-  .ph-flow-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-12); max-width: none; }
+  .ph-flow { display: grid; gap: var(--space-4); padding-block: var(--space-4); }
+  .ph-flow-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-12); max-width: none; }
   .ph-flow-head .paper-h2 { max-width: 22ch; }
-  .ph-flow-sub { margin: 0; max-width: 20rem; }
-  svg.ph-flow-h { display: block; width: 100%; height: auto; max-height: calc(100svh - 22rem); overflow: visible; color: var(--p-ink); }
+  .ph-flow-aside { justify-items: end; text-align: right; }
+  .ph-flow-sub { margin: 0; max-width: 22rem; }
+  div.ph-flow-toggle { display: inline-flex; }
+  div.ph-flow-views { display: grid; }
+  .ph-flow-views > svg { grid-area: 1 / 1; display: block; width: 100%; height: auto; max-height: calc(100svh - 19rem); overflow: visible; color: var(--p-ink); transition: opacity 220ms var(--ease-out), visibility 0s linear 0s; }
+  .ph-flow-views[data-view="stage"] > svg[data-v="agent"], .ph-flow-views[data-view="agent"] > svg[data-v="stage"] { opacity: 0; visibility: hidden; transition: opacity 220ms var(--ease-out), visibility 0s linear 220ms; }
   p.ph-flow-h { display: block; }
   .ph-flow-list { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ph-sites { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1) var(--space-6); border-top: 1px solid var(--p-line); padding-top: var(--space-3); }
 }
-@media (prefers-reduced-motion: reduce) { .ph-flow-line { transition: none; } }
+@media (min-width: 1600px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  div.ph-flow-views { width: min(96rem, 100vw - 8rem); margin-inline: calc((100% - min(96rem, 100vw - 8rem)) / 2); }
+}
+@media (prefers-reduced-motion: reduce) { .ph-flow-line, .ph-flow-toggle button { transition: none; } }
 
 /* project index */
 .ph-index-h { margin-bottom: var(--space-8); }
