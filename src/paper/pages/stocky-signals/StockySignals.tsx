@@ -36,7 +36,7 @@ export default function StockySignals() {
                   const c = (curves.plans as Curves)[p.slug];
                   return (
                     <li key={p.slug}>
-                      <Link className="ss-card" href={`/stocky-signals/${p.slug}`}>
+                      <Link className="ss-card" href={`/stocky-signals/${p.slug}`} data-cursor="View">
                         <h3 className="ss-plan-h">{p.name}</h3>
                         <p className="ss-card-sum">{p.trades}</p>
                         <p className="ss-card-ret paper-mono">

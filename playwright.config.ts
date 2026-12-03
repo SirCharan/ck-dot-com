@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 // E2E runner. Auto-starts `npm run dev` on :3000 and reuses an already-running
 // dev server when present. Chromium only.
 const PORT = 3000;
-const baseURL = `http://localhost:${PORT}`;
+const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -21,7 +21,9 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
   ],
-  webServer: {
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : {
     command: "npm run dev",
     url: baseURL,
     reuseExistingServer: !process.env.CI,

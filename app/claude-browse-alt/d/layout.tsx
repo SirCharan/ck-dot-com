@@ -6,5 +6,5 @@ const sans = Geist({ subsets: ["latin"], weight: ["400", "500", "600"], variable
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--ss-font-mono", display: "swap" });
 
 export default function SplitLayout({ children }: { children: ReactNode }) {
-  return <div className={`ss ${sans.variable} ${mono.variable}`}>{children}</div>;
+  return <div data-pc="" className={`ss ${sans.variable} ${mono.variable}`}>{children}</div>;
 }

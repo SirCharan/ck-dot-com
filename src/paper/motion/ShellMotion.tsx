@@ -7,13 +7,13 @@ import { DESKTOP_MOTION } from "./media";
 
 /**
  * Mounted once in the root layout so Lenis and the cursor survive route changes between shell
- * pages. A page opts in by rendering the shared shell (it carries .ph-root); /blog,
- * /claude-browse and /v/* have their own layouts, so on them nothing runs. The heavy
+ * pages. A page opts in by rendering the shared shell (it carries .ph-root); /claude-browse* stay off the
+ * shell (no Lenis) but carry data-pc, which turns on just the cursor; /v/* runs nothing. The heavy
  * Lenis/GSAP code is loaded only when a shell page is on screen with a fine pointer.
  */
 export default function ShellMotion() {
   const pathname = usePathname();
-  const [active, setActive] = useState(false);
+  const [cursorOn, setCursorOn] = useState(false);
   // popstate fires before the new route commits, so it is recorded once and consumed per navigation:
   // back/forward keeps the scroll position Next restores, a link click resets to the top.
   const popped = useRef(false);
@@ -41,7 +41,8 @@ export default function ShellMotion() {
     current.current = pathname;
     const restore = wasPop ? (positions.current.get(pathname) ?? 0) : null;
     const isShell = !!document.querySelector(".ph-root");
-    setActive(isShell);
+    // Standalone pages (claude-browse) opt into the cursor alone with data-pc; /v/* has neither marker.
+    setCursorOn(isShell || !!document.querySelector("[data-pc]"));
     const mq = window.matchMedia(DESKTOP_MOTION);
     let cancelled = false;
     const sync = () => {
@@ -63,5 +64,5 @@ export default function ShellMotion() {
     };
   }, [pathname]);
 
-  return <Cursor active={active} />;
+  return <Cursor active={cursorOn} />;
 }

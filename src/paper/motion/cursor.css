@@ -1,0 +1,31 @@
+/* Custom cursor: dot + trailing ring. Imported by Cursor.tsx so it also loads on pages that skip paper.css (claude-browse). The root has no box or z-index of its own (a stacking context would
+   isolate the blend); each piece is a fixed, transformed element that blends against the page.
+   difference with white reads dark on paper and light on the dark pages. Colour falls back to the
+   keyword white where the paper tokens are not defined (claude-browse). */
+.pc-root { display: contents; --pc-col: var(--p-on-accent, white); --pc-ease: var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)); }
+.pc-thread { position: fixed; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 100; }
+.pc-line { stroke: var(--p-ink, white); stroke-width: 1; stroke-linecap: round; }
+.pc-dot, .pc-ring { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 101; opacity: 0; mix-blend-mode: difference; will-change: transform; transition: opacity 120ms var(--pc-ease); }
+.pc-root[data-live="1"][data-s]:not([data-s="hide"]) :is(.pc-dot, .pc-ring) { opacity: 1; }
+.pc-dot i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--pc-col); transition: transform 180ms var(--pc-ease), opacity 180ms var(--pc-ease); }
+.pc-dot b { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; opacity: 0; transition: opacity 140ms var(--pc-ease); }
+.pc-dot b::before, .pc-dot b::after { content: ""; position: absolute; }
+.pc-dot b::before { left: 0; right: 0; top: 50%; height: 1px; background: linear-gradient(90deg, var(--pc-col) 0 10px, transparent 10px calc(100% - 10px), var(--pc-col) calc(100% - 10px)); }
+.pc-dot b::after { top: 0; bottom: 0; left: 50%; width: 1px; background: linear-gradient(180deg, var(--pc-col) 0 10px, transparent 10px calc(100% - 10px), var(--pc-col) calc(100% - 10px)); }
+.pc-ring-b { position: absolute; left: 0; top: 0; translate: -50% -50%; display: grid; place-items: center; box-sizing: border-box; width: var(--w, 36px); height: var(--h, 36px); border: 1.5px solid var(--pc-col); border-radius: var(--r, 36px); background: transparent; transition: width 240ms var(--pc-ease), height 240ms var(--pc-ease), border-radius 240ms var(--pc-ease), background-color 200ms var(--pc-ease), scale 140ms var(--pc-ease), opacity 160ms var(--pc-ease); }
+.pc-label { opacity: 0; color: black; font: 600 0.75rem/1 var(--font-body, sans-serif); letter-spacing: 0.02em; white-space: nowrap; transition: opacity 160ms var(--pc-ease); }
+.pc-root[data-s="link"] .pc-ring-b { background: color-mix(in srgb, var(--pc-col) 16%, transparent); }
+.pc-root[data-s="label"] .pc-ring-b { background: var(--pc-col); }
+.pc-root[data-s="label"] .pc-label { opacity: 1; }
+.pc-root[data-s="button"] .pc-ring-b { background: color-mix(in srgb, var(--pc-col) 10%, transparent); }
+.pc-root[data-s="link"] .pc-dot i, .pc-root[data-s="button"] .pc-dot i { transform: scale(0.5); }
+.pc-root[data-s="label"] .pc-dot i, .pc-root[data-s="chart"] .pc-dot i { transform: scale(0); opacity: 0; }
+.pc-root[data-s="chart"] .pc-ring-b { scale: 0.3; opacity: 0; }
+.pc-root[data-s="chart"] .pc-dot b { opacity: 1; }
+.pc-root[data-down="1"] .pc-ring-b { scale: 0.82; }
+.pc-root[data-down="1"][data-s="label"] .pc-ring-b { scale: 0.9; }
+.pc-root[data-down="1"][data-s="chart"] .pc-ring-b { scale: 0.3; }
+/* Only after the first real pointermove (the script adds the class); inputs and iframes keep the native cursor. */
+html.paper-cursor-on, html.paper-cursor-on * { cursor: none !important; }
+html.paper-cursor-on :is(textarea, [contenteditable]:not([contenteditable="false"]), input:not([type="button"],[type="submit"],[type="reset"],[type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="image"])) { cursor: text !important; }
+html.paper-cursor-on select { cursor: default !important; }

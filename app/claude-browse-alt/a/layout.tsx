@@ -6,5 +6,5 @@ const sans = Geist({ subsets: ["latin"], weight: ["400", "500", "600"], variable
 const mono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-ra-mono", display: "swap" });
 
 export default function ReceiptLayout({ children }: { children: ReactNode }) {
-  return <div className={`ra ${sans.variable} ${mono.variable}`}>{children}</div>;
+  return <div data-pc="" className={`ra ${sans.variable} ${mono.variable}`}>{children}</div>;
 }

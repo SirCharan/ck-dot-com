@@ -7,5 +7,5 @@ const sans = Inter({ subsets: ["latin"], variable: "--font-sb-sans", display: "s
 const mono = IBM_Plex_Mono({ weight: ["400", "500"], subsets: ["latin"], variable: "--font-sb-mono", display: "swap" });
 
 export default function StoryboardLayout({ children }: { children: ReactNode }) {
-  return <div className={`sb ${serif.variable} ${sans.variable} ${mono.variable}`}>{children}</div>;
+  return <div data-pc="" className={`sb ${serif.variable} ${sans.variable} ${mono.variable}`}>{children}</div>;
 }

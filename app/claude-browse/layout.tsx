@@ -8,7 +8,7 @@ const mono = IBM_Plex_Mono({ weight: ["400", "500"], subsets: ["latin"], variabl
 
 export default function ClaudeBrowseLayout({ children }: { children: ReactNode }) {
   return (
-    // Standalone dark product page: no site nav/footer, no ph-root, so ShellMotion (Lenis + cursor) stays off.
-    <div className={`cb ${serif.variable} ${sans.variable} ${mono.variable}`}>{children}</div>
+    // Standalone dark product page: no site nav/footer, no ph-root, so Lenis stays off; data-pc turns on just the custom cursor.
+    <div data-pc="" className={`cb ${serif.variable} ${sans.variable} ${mono.variable}`}>{children}</div>
   );
 }
