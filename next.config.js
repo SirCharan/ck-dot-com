@@ -12,6 +12,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      { source: "/stocky-signals/all-three", destination: "/stocky-signals", permanent: false },
       // /whispr kept as a redirect for old links; /openwispr is served in-place (rewrite below).
       {
         source: "/whispr",

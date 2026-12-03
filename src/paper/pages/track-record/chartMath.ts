@@ -14,6 +14,12 @@ export function fmtDay(iso: string): string {
   return p ? `${p.d} ${MON[p.mo - 1]} ${p.y}` : iso;
 }
 
+/** "2026-10-01" → "Oct 2026". */
+export function fmtMonth(iso: string): string {
+  const p = parts(iso);
+  return p ? `${MON[p.mo - 1]} ${p.y}` : iso;
+}
+
 /** "2026-10-01" → "Thu 1 Oct 2026". Timezone-free so server and client agree. */
 export function fmtDayLong(iso: string): string {
   const p = parts(iso);
@@ -65,10 +71,12 @@ export function xTicks(dates: string[], maxInner = 5): XTick[] {
     if (x < 14 || x > 86) continue;
     inner.push({ x, label: b.mo === 1 ? `${MON[0]} ${b.y}` : MON[b.mo - 1] });
   }
-  const stride = Math.ceil(inner.length / maxInner) || 1;
+  // Over about two years the months repeat without a year, so keep only the Januaries.
+  const keep = inner.length > 24 ? inner.filter((t) => t.label.startsWith("Jan")) : inner;
+  const stride = Math.ceil(keep.length / maxInner) || 1;
   return [
     { x: 0, label: fmtDay(dates[0]), edge: "start" },
-    ...inner.filter((_, i) => i % stride === 0),
+    ...keep.filter((_, i) => i % stride === 0),
     { x: 100, label: fmtDay(dates[n - 1]), edge: "end" },
   ];
 }

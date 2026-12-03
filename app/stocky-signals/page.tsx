@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/stocky-signals" },
   title: "Stocky Signals",
   description:
-    "Stocky Signals is paused and will be back soon: trade signals on Telegram from algorithmic option strategies and a long-term stock portfolio, with a risk layer in between. Not investment advice.",
+    "Stocky Signals is paused and will be back soon. Telegram signals copied from algorithmic strategies that trade options and stocks. Not investment advice.",
 };
 
 export default function StockySignalsPage() {

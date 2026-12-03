@@ -78,7 +78,7 @@ const MILESTONES: Milestone[] = [
   },
 ];
 
-function Figure({ label, value, sub, count = true }: { label: string; value: string; sub?: string; count?: boolean }) {
+export function Figure({ label, value, sub, count = true }: { label: string; value: string; sub?: string; count?: boolean }) {
   return (
     <div className="tr-fig">
       <dt>{label}</dt>
