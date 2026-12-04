@@ -33,7 +33,6 @@ export default function Pricing() {
         </ul>
         <div className="sx-pcard sx-pcard-bundle" data-plan={BUNDLE.slug}>
           <h3 className="sx-pcard-h">{BUNDLE.name}</h3>
-          <p className="sx-pcard-sub">Every signal from all four plans, in one subscription.</p>
           <PriceBlock item={BUNDLE} term={term} changed={changed} size="lg" />
           <ul className="sx-bundle-list" aria-label="The same four plans bought one by one">
             {PLANS.map((p) => (

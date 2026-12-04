@@ -29,7 +29,7 @@ test("main page: sections in order, one h1, nav anchors and Opening soon", async
     await expect(page.locator(`header nav a[href='/stocky-signals#${id}']`)).toHaveCount(1);
   }
   await expect(page.getByRole("button", { name: "Opening soon" })).toBeDisabled();
-  await expect(page.getByText("Reserve a plan as a founding member; pay nothing until signals start.")).toBeVisible();
+  await expect(page.getByText("Reserve now, pay nothing until signals start.")).toBeVisible();
   await expect(page.locator("footer a[href='/']")).toHaveText("by Charandeep Kapoor");
   await expect(page.locator("footer a[href='/track-record']")).toHaveCount(1);
 });
@@ -83,7 +83,7 @@ test("the capital calculator names covered plans and the shortfall", async ({ pa
   expect(await covered()).toBe(4);
 
   await page.getByRole("button", { name: "₹1,00,000" }).click();
-  await expect(out).toContainText("₹1,00,000 covers every plan, and all four together.");
+  await expect(out).toContainText("₹1,00,000 covers all four plans.");
   expect(await covered()).toBe(5);
 });
 

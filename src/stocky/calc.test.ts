@@ -33,7 +33,7 @@ describe("describeCapital", () => {
     const r = describeCapital(100000);
     expect(r.covered).toContain("all-four");
     expect(r.next).toBeNull();
-    expect(r.headline).toBe("₹1,00,000 covers every plan, and all four together.");
+    expect(r.headline).toBe("₹1,00,000 covers all four plans.");
   });
   it("0 asks for an amount", () => {
     expect(describeCapital(0)).toEqual({ covered: [], headline: "Enter an amount to see which plans it covers.", next: null });

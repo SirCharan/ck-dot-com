@@ -28,7 +28,7 @@ export function describeCapital(amount: number): CapitalSummary {
   const covered = [...r.plans.map((p) => p.slug as string), ...(r.bundle ? [BUNDLE.slug] : [])];
   const headline =
     r.bundle
-      ? `${formatINR(amount)} covers every plan, and all four together.`
+      ? `${formatINR(amount)} covers all four plans.`
       : r.plans.length
         ? `${formatINR(amount)} covers ${list(r.plans.map((p) => p.name))}.`
         : amount > 0

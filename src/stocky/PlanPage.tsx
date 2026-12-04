@@ -82,7 +82,6 @@ export default function PlanPage({ plan }: { plan: PlanConfig }) {
         <section id="reserve" className="sx-sec sx-plan-reserve" aria-labelledby="sx-reserve-h">
           <div className="sx-sec-head">
             <h2 id="sx-reserve-h">Reserve this plan</h2>
-            <p>Pick a term to see what you would pay. You can switch to another plan here too.</p>
           </div>
           <Reserve initialPlan={plan.slug} />
         </section>

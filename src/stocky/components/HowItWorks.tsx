@@ -1,10 +1,10 @@
 import { EXECUTION_LINE } from "../config";
 
 const STEPS = [
-  { h: "Pick a plan", p: "One plan, or all four. Each has its own minimum capital." },
-  { h: "Join its Telegram channel", p: "Once you subscribe, you get the private channel for your plan." },
-  { h: "Get each trade as one message", p: "Instrument, buy or sell, entry, stop, target and quantity, sent when the plan takes the trade." },
-  { h: "Place it yourself", p: "You decide, and you place the order with your own broker." },
+  { h: "Pick a plan." },
+  { h: "Join its Telegram channel." },
+  { h: "Get each trade as one message." },
+  { h: "Place it yourself, with any broker." },
 ];
 
 const SIGNAL: [string, string][] = [
@@ -27,7 +27,6 @@ export default function HowItWorks() {
                 {i + 1}
               </span>
               <h3>{s.h}</h3>
-              <p>{s.p}</p>
             </li>
           ))}
         </ol>

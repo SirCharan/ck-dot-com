@@ -96,14 +96,9 @@ export default function Reserve({
                 type="button"
                 className="sx-btn"
                 disabled
-                aria-describedby="sx-closed-note"
               >
                 Opening soon
               </button>
-              <p id="sx-closed-note" className="sx-reserve-note">
-                Reservations open shortly. Founding members pay nothing until
-                signals start.
-              </p>
             </div>
           )}
           <p className="sx-reserve-refund">{REFUND_LINE}</p>
