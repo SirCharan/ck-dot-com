@@ -7,7 +7,7 @@ export default function MonthlyGrid({ monthly }: { monthly: { month: string; pct
   const by = new Map(monthly.map((m) => [m.month, m.pct]));
   const years = [...new Set(monthly.map((m) => m.month.slice(0, 4)))];
   return (
-    <div className="tr-scroll ss-grid" data-lenis-prevent tabIndex={0} role="region" aria-label="Monthly returns in percent, scrollable">
+    <div className="tr-scroll sx-grid" data-lenis-prevent tabIndex={0} role="region" aria-label="Monthly returns in percent, scrollable">
       <table>
         <thead>
           <tr>
@@ -26,7 +26,7 @@ export default function MonthlyGrid({ monthly }: { monthly: { month: string; pct
               {MON.map((_, i) => {
                 const v = by.get(`${y}-${String(i + 1).padStart(2, "0")}`);
                 return v == null ? (
-                  <td key={i} className="tr-num ss-nil">
+                  <td key={i} className="tr-num sx-nil">
                     –
                   </td>
                 ) : (

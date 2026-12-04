@@ -22,8 +22,21 @@ function monthsBefore(iso: string, months: number): string {
 }
 
 /** Curve with 1M/3M/6M/1Y/Max toggles. A range starts from 0 at its first day. Ranges longer than the data are hidden. */
-export default function RangeCurve({ points, label, captionId }: { points: Pt[]; label: string; captionId: string }) {
+export default function RangeCurve({
+  points,
+  label,
+  captionId,
+  size = "quiet",
+  fill = true,
+}: {
+  points: Pt[];
+  label: string;
+  captionId: string;
+  size?: "lead" | "quiet";
+  fill?: boolean;
+}) {
   const [range, setRange] = useState<string>("Max");
+  const [touched, setTouched] = useState(false);
   const first = points[0].date;
   const end = points[points.length - 1].date;
   const shown = RANGES.filter((r) => r.months === 0 || first <= monthsBefore(end, r.months));
@@ -38,22 +51,27 @@ export default function RangeCurve({ points, label, captionId }: { points: Pt[];
   }
 
   return (
-    <div>
-      <div className="ss-ranges" role="group" aria-label="Chart range">
+    <div className="sx-rangecurve">
+      <div className="sx-seg sx-ranges" role="group" aria-label="Chart range">
         {shown.map((r) => (
           <button
             key={r.key}
             type="button"
-            className="ss-range"
+            className="sx-seg-btn"
             aria-pressed={r.key === active.key}
             aria-label={`Show ${r.name}`}
-            onClick={() => setRange(r.key)}
+            onClick={() => {
+              setRange(r.key);
+              setTouched(true);
+            }}
           >
             {r.key}
           </button>
         ))}
       </div>
-      <Curve key={active.key} points={pts} size="quiet" captionId={captionId} label={`${label}, ${active.name}`} />
+      <div className={touched ? "sx-swap" : undefined} key={active.key}>
+        <Curve points={pts} size={size} fill={fill} captionId={captionId} label={`${label}, ${active.name}`} />
+      </div>
     </div>
   );
 }

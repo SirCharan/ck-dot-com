@@ -1,5 +1,4 @@
 /** Stocky Signals product config. Types and flags only: no secrets. */
-import { ATTRIBUTION as SOURCE_ATTRIBUTION } from "@/paper/pages/stocky-signals/data";
 
 export type PlanSlug = "option-buying" | "option-selling" | "stocks" | "swing";
 
@@ -64,4 +63,6 @@ export const TELEGRAM_URL = "";
 
 export const REFUND_LINE = "7-day money-back, then cancel anytime.";
 export const EXECUTION_LINE = "One-tap execution on Dhan is coming.";
-export const ATTRIBUTION = SOURCE_ATTRIBUTION;
+/** Shown exactly once on every Stocky Signals page, next to the figures. */
+export const ATTRIBUTION =
+  "Published results of the underlying strategies at full allocation, before brokerage and slippage. Not customer returns.";

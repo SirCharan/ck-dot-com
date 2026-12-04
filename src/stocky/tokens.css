@@ -1,0 +1,73 @@
+/* Stocky Signals tokens. The ONLY file with raw colour values for the product site; components use var(--sx-*).
+   Contrast (WCAG 2.x) on the ground: ink 16.9 | ink-2 11.2 | mute 6.2 | action 9.2 | pos 5.4 | neg 5.8 | caution 5.9.
+   Action green (dark, blue-leaning) is for buttons and selection only; P&L green/red only colour signed numbers. */
+body:has(.sx),
+.sx {
+  --sx-ground: oklch(0.984 0.006 95);
+  --sx-surface: oklch(0.997 0.002 95);
+  --sx-sunken: oklch(0.962 0.008 95);
+  --sx-ink: oklch(0.21 0.012 165);
+  --sx-ink-2: oklch(0.34 0.012 165);
+  --sx-mute: oklch(0.48 0.012 165);
+  --sx-line: oklch(0.21 0.012 165 / 0.11);
+  --sx-line-strong: oklch(0.21 0.012 165 / 0.22);
+  --sx-action: oklch(0.38 0.07 168);
+  --sx-action-hover: oklch(0.31 0.062 168);
+  --sx-action-tint: oklch(0.38 0.07 168 / 0.09);
+  --sx-on-action: oklch(0.99 0.004 95);
+  --sx-pos: oklch(0.5 0.15 145);
+  --sx-neg: oklch(0.52 0.19 27);
+  --sx-caution: oklch(0.5 0.11 70);
+  --sx-caution-tint: oklch(0.5 0.11 70 / 0.08);
+  --sx-chart-fill: oklch(0.38 0.07 168 / 0.07);
+  --sx-shadow: 0 1px 2px oklch(0.21 0.012 165 / 0.06);
+  --sx-bar-shadow: 0 -1px 0 oklch(0.21 0.012 165 / 0.11), 0 -6px 16px -8px oklch(0.21 0.012 165 / 0.18);
+
+  --sx-sans: var(--sx-font-sans), "Helvetica Neue", Arial, sans-serif;
+  --sx-mono: var(--sx-font-mono), ui-monospace, monospace;
+
+  /* motion: one ease-out curve; 160ms state, 220ms content swap, 260ms bar */
+  --sx-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --sx-fast: 160ms;
+  --sx-swap: 220ms;
+  --sx-bar: 260ms;
+
+  --sx-r-sm: 6px;
+  --sx-r-md: 10px;
+  --sx-r-lg: 14px;
+  --sx-max: 75rem;
+  --sx-gutter: 1rem;
+  --sx-hdr: 3.75rem;
+
+  /* aliases so the shared track-record chart and tables (tr-*) render in this palette */
+  --p-bg: var(--sx-surface);
+  --p-elev: var(--sx-surface);
+  --p-ink: var(--sx-ink);
+  --p-ink-2: var(--sx-ink-2);
+  --p-mute: var(--sx-mute);
+  --p-faint: var(--sx-mute);
+  --p-line: var(--sx-line);
+  --p-line-strong: var(--sx-line-strong);
+  --p-accent: var(--sx-action);
+  --p-accent-text: var(--sx-action);
+  --p-pos: var(--sx-pos);
+  --p-neg: var(--sx-neg);
+  --font-body: var(--sx-sans);
+  --font-mono: var(--sx-mono);
+  --ease-out: var(--sx-ease);
+  --radius-sm: var(--sx-r-sm);
+  --text-small: 0.875rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+}
+
+@media (min-width: 768px) {
+  .sx { --sx-gutter: 1.5rem; }
+}

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import PlanPage from "@/paper/pages/stocky-signals/PlanPage";
-import { PLANS } from "@/paper/pages/stocky-signals/data";
+import { PLANS } from "@/stocky/config";
+import { formatINR } from "@/stocky/pricing";
+import PlanPage from "@/stocky/PlanPage";
 
 export const dynamicParams = false;
 
@@ -13,10 +14,14 @@ export async function generateMetadata({ params }: { params: Promise<{ plan: str
   const { plan: slug } = await params;
   const plan = PLANS.find((p) => p.slug === slug);
   if (!plan) return {};
+  const title = `${plan.name} plan | Stocky Signals`;
+  const description = `${plan.name} signals on Telegram: ${plan.instruments}, ${plan.holding.toLowerCase()}. ${formatINR(plan.priceMonthly)} a month, minimum capital ${formatINR(plan.minCapital)}. Full published history, monthly and daily. Opening soon. Not investment advice.`;
   return {
     alternates: { canonical: `/stocky-signals/${plan.slug}` },
-    title: `${plan.name} | Stocky Signals`,
-    description: `${plan.name} plan for Stocky Signals, which is paused and will be back soon. ${plan.trades} Not investment advice.`,
+    title: { absolute: title },
+    description,
+    openGraph: { title, description, url: `/stocky-signals/${plan.slug}`, siteName: "Stocky Signals", type: "website" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

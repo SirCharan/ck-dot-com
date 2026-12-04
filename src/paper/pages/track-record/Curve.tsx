@@ -20,6 +20,7 @@ export default function Curve({
   rupeeNote = "before charges",
   provisionalLast = false,
   size = "lead",
+  fill = false,
 }: {
   points: Pt[];
   label: string;
@@ -28,6 +29,8 @@ export default function Curve({
   rupeeNote?: string;
   provisionalLast?: boolean;
   size?: "lead" | "quiet";
+  /** Optional subtle area between the line and 0. Off by default, so /track-record is unchanged. */
+  fill?: boolean;
 }) {
   const uid = useId();
   const figRef = useRef<HTMLElement>(null);
@@ -44,6 +47,8 @@ export default function Curve({
   const d = points
     .map((p, k) => `${k ? "L" : "M"}${((k / lastI) * W).toFixed(1)} ${((yOf(p.pct) / 100) * H).toFixed(1)}`)
     .join(" ");
+  const zeroY = ((yOf(0) / 100) * H).toFixed(1);
+  const area = fill ? `${d} L${W} ${zeroY} L0 ${zeroY} Z` : "";
   const grid = niceTicks(lo, hi);
   const ticks = xTicks(points.map((p) => p.date), 5, size === "quiet" ? 22 : 14); // quiet charts are half width, so edge labels need more room
   const last = points[lastI];
@@ -129,6 +134,7 @@ export default function Curve({
           </span>
         ))}
         <svg className="tr-curve-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          {fill && <path d={area} className="tr-area" />}
           <path d={d} className="tr-curve" vectorEffect="non-scaling-stroke" />
         </svg>
         <span className="tr-last" style={{ left: `${xOf(lastI)}%`, top: `${yOf(last.pct)}%` }} aria-hidden="true" />

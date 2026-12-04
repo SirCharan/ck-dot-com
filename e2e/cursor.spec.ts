@@ -27,7 +27,7 @@ for (const path of PAGES) {
 
 test("a data-cursor element shows its label in the ring", async ({ page }) => {
   await page.goto("/stocky-signals", { waitUntil: "networkidle" });
-  const card = page.locator("a.ss-card").first();
+  const card = page.locator("a.sx-row").first();
   await card.scrollIntoViewIfNeeded();
   const b = (await card.boundingBox())!;
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
