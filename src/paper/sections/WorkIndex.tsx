@@ -41,15 +41,15 @@ export default function WorkIndex({ drishti }: { drishti: DrishtiStats | null })
     plain: true,
     note: "deprecated",
   });
-  // Stocky Signals is its own paused service (Telegram signals), distinct from the retired Stocky run.
+  // Stocky Signals is its own Telegram signals service, opening soon; distinct from the retired Stocky run.
   rows.push({
     title: "Stocky Signals",
-    line: "Telegram signals copied from algorithmic strategies that trade options and stocks.",
+    line: "Telegram trade signals in four plans: option buying, option selling, stocks and swing.",
     href: "/stocky-signals",
     cover: "/images/stocky-signals/plan-cards.png",
-    alt: "Stocky Signals plan cards with equity curves",
+    alt: "Stocky Signals plan table with returns, drawdowns, prices and trend lines",
     plain: false,
-    note: "paused",
+    note: "opening soon",
   });
   return (
     <section id="work" className="ph-section ph-index" aria-labelledby="work-h">

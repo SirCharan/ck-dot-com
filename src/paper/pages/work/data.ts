@@ -113,15 +113,15 @@ export function buildGroups(): WorkGroup[] {
   const signals: WorkEntry = {
     id: "Stocky Signals",
     title: "Stocky Signals",
-    line: "Trade signals on Telegram, from algorithmic option strategies and a long-term stock portfolio.",
+    line: "Telegram trade signals in four plans: option buying, option selling, stocks and swing.",
     href: "/stocky-signals",
     plain: false,
     external: false,
     year: "2026",
     tags: ["Markets"],
-    note: "Back soon",
+    note: "Opening soon",
     cover: "/images/stocky-signals/plan-cards.png",
-    alt: "Stocky Signals plan cards with equity curves",
+    alt: "Stocky Signals plan table with returns, drawdowns, prices and trend lines",
     group: "main",
   };
   main.splice(main.findIndex((e) => e.id === "Stocky AI") + 1, 0, signals);
