@@ -24,9 +24,9 @@ export default function SignalsPage() {
   return (
     <div className={`sg ${sxSans.variable} ${sxMono.variable}`} data-pc="">
       <Hero>
+        <Reviews />
         <Plans />
         <Perf />
-        <Reviews />
         <Opening />
       </Hero>
     </div>

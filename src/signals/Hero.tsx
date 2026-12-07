@@ -49,12 +49,13 @@ export default function Hero({ children }: { children?: React.ReactNode }) {
             Get real-time trade calls, risk management, and expert insights.<br />
             All in one place.
           </p>
-          <div className="sg-cta-wrap">
-            <a href="/stocky-signals#reserve" className="sg-btn sg-cta">Reserve your spot</a>
-          </div>
         </div>
 
         <Flow />
+
+        <div className="sg-cta-wrap">
+          <a href="/stocky-signals#reserve" className="sg-btn sg-cta">Reserve your spot</a>
+        </div>
 
         <p className="sg-broker">Works with any broker you already use</p>
         </section>

@@ -87,7 +87,7 @@ const PLAN_CARDS = [
 
 test("sections in order, plan cards match config, dark ground", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
-  expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["plans", "performance", "reviews", "opening-soon"]);
+  expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["reviews", "plans", "performance", "opening-soon"]);
   await expect(page.locator("header nav a[href='#plans']")).toHaveCount(1);
   await expect(page.locator("header nav a[href='#performance']")).toHaveCount(1);
   const cards = page.locator("#plans a.sg-pc");

@@ -85,18 +85,16 @@ html body:has(.sg) { background: var(--sg-ground); }
   position: relative; display: inline-block; width: 0.78em; height: 0.74em;
   vertical-align: baseline; overflow: hidden; margin-left: 0.08em;
 }
-.sg-logo {
-  position: absolute; inset: 0; opacity: 0; background: var(--sg-lime-text);
-  -webkit-mask: var(--sg-src) center / contain no-repeat; mask: var(--sg-src) center / contain no-repeat;
-  animation: sg-cycle 8s var(--sg-ease) infinite;
-}
-.sg-logo-claude { --sg-src: url("/images/signals/claude.svg"); animation-delay: 0s; }
+.sg-logo { position: absolute; inset: 0; opacity: 0; animation: sg-cycle 8s var(--sg-ease) infinite; }
+/* real marks: Claude and Gemini in their own colours; ChatGPT and Grok are single-colour marks, shown in ink */
+.sg-logo-claude { background: url("/images/signals/claude-color.svg") center / contain no-repeat; animation-delay: 0s; }
+.sg-logo-gemini { background: url("/images/signals/gemini-color.svg") center / contain no-repeat; animation-delay: 6s; }
+.sg-logo-chatgpt, .sg-logo-grok { background: var(--sg-ink); -webkit-mask: var(--sg-src) center / contain no-repeat; mask: var(--sg-src) center / contain no-repeat; }
 .sg-logo-chatgpt { --sg-src: url("/images/signals/chatgpt.svg"); animation-delay: 2s; }
 .sg-logo-grok { --sg-src: url("/images/signals/grok.svg"); animation-delay: 4s; }
-.sg-logo-gemini { --sg-src: url("/images/signals/gemini.svg"); animation-delay: 6s; }
 
 .sg-lead { margin-top: 22px; font-size: 21px; line-height: 29px; opacity: 0; animation: sg-fade 300ms ease 200ms forwards; }
-.sg-cta-wrap { margin-top: 35px; opacity: 0; animation: sg-fade 300ms ease 200ms forwards; }
+.sg-cta-wrap { margin-top: 40px; text-align: center; opacity: 0; animation: sg-fade 300ms ease 200ms forwards; }
 .sg-cta { height: 64px; padding: 24px 32px; }
 
 /* flow diagram: inputs -> Claude -> signal -> you. One column; sizes follow the diagram's own width (container units). */
@@ -147,7 +145,7 @@ html body:has(.sg) { background: var(--sg-ground); }
 .sg-broker { margin-top: 48px; font-size: 12px; line-height: 16px; color: var(--sg-mute); text-align: center; }
 
 /* reviews: slow right-to-left marquee, two identical sets, track moves -50% */
-.sg-reviews { margin: 90px 0 80px; }
+.sg-reviews { margin: 90px 0 0; }
 .sg-strip {
   overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, var(--sg-ground) 8%, var(--sg-ground) 92%, transparent);
@@ -166,7 +164,7 @@ html body:has(.sg) { background: var(--sg-ground); }
 .sg-plan { margin-top: 12px; font-family: var(--sg-mono); font-size: 11px; line-height: 14px; color: var(--sg-mute); }
 
 /* opening soon */
-.sg-open { padding: 0 7.5% 48px; }
+.sg-open { padding: 88px 7.5% 48px; }
 .sg-panel {
   position: relative; height: 450px; padding: 48px; overflow: hidden; border-radius: 12px;
   display: flex; flex-direction: column; align-items: center; text-align: center;
