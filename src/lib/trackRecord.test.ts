@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { deriveDhanStats, formatWindowStart, getTrackRecord, monthlyRollup, type SeriesPt } from "./trackRecord";
+import { CAPITAL_BASE, rebaseCapital, deriveDhanStats, formatWindowStart, getTrackRecord, monthlyRollup, type SeriesPt } from "./trackRecord";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -85,5 +85,17 @@ describe("deriveDhanStats(null)", () => {
       expect(k.value).toBe("n/a");
     }
     expect(d.RATIOS).toEqual([]);
+  });
+});
+
+describe("rebaseCapital", () => {
+  it("re-bases percentages to CAPITAL_BASE and leaves Sharpe alone", () => {
+    const m = { maxDrawdownPct: 0.075, annualizedReturnPct: 90, volatilityAnnualizedPct: 30, sharpeAnnualized: 3.86 };
+    const p = { ok: true, series: [], asOf: null, provisional: false, metrics: m, meta: { e0: 1_000_000, note: "" } };
+    const r = rebaseCapital(p as never);
+    expect(r.meta.e0).toBe(CAPITAL_BASE);
+    expect(r.metrics.maxDrawdownPct).toBeCloseTo(0.025, 6);
+    expect(r.metrics.annualizedReturnPct).toBeCloseTo(30, 6);
+    expect(r.metrics.sharpeAnnualized).toBe(3.86);
   });
 });

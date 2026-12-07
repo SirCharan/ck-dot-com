@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { curveValue, exclusionSentences, formatWindowStart, selectRecord, type Payload } from "@/lib/trackRecord";
+import { CAPITAL_BASE, curveValue, exclusionSentences, formatWindowStart, selectRecord, type Payload } from "@/lib/trackRecord";
 import { PROOF, STOCKY_VERIFIED } from "@/press/lib/proof";
 import CurveScene from "./CurveScene";
 
@@ -26,7 +26,8 @@ export default function TrackScene({ dhan }: { dhan: Payload | null }) {
       </h2>
       <p className="ph-sectionline">
         A rule-based book on Dhan, rebuilt daily, with no LLM in the loop.
-        {asOf ? ` As of ${asOf}, return before charges.` : ""}
+        {asOf ? ` As of ${asOf}, return before charges.` : ""}{" "}
+        Percent of ₹{CAPITAL_BASE / 100_000} lakh capital.
       </p>
       {rec.exclusions && <p className="ph-sectionline">{exclusionSentences(rec.exclusions.label)}</p>}
     </div>

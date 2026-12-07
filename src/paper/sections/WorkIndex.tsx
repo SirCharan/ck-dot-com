@@ -6,8 +6,8 @@ import ProjectIndex, { type IndexRow } from "./ProjectIndex";
 
 const ORDER = ["Drishti", "OpenWispr", "Claude Browse", "Second Brain"];
 
-// Stocky is retired, so its row goes to the live terminal instead of the /markets page.
-const STOCKY_TERMINAL = "https://stocky-terminal-six.vercel.app/";
+// Stocky is retired; its row is shown as "Stocky Terminal" and goes to the terminal landing page.
+const STOCKY_TERMINAL = "https://stocky-landing-six.vercel.app";
 
 // The home Drishti row goes straight to the live app; the case page stays reachable from /work.
 const DRISHTI_APP = "https://drishtisignals.in/app";
@@ -33,7 +33,7 @@ export default function WorkIndex({ drishti }: { drishti: DrishtiStats | null })
   });
   const stocky = PROOF.ships.find((x) => x.title === "Stocky")!;
   rows.push({
-    title: stocky.title,
+    title: "Stocky Terminal",
     line: stocky.line.replace(/ · /g, ", "),
     href: STOCKY_TERMINAL,
     cover: stocky.cover,
@@ -45,7 +45,7 @@ export default function WorkIndex({ drishti }: { drishti: DrishtiStats | null })
   rows.push({
     title: "Stocky Signals",
     line: "Telegram trade signals in four plans: option buying, option selling, stocks and swing.",
-    href: "/stocky-signals",
+    href: "/signals",
     cover: "/images/stocky-signals/plan-cards.png",
     alt: "Stocky Signals plan table with returns, drawdowns, prices and trend lines",
     plain: false,

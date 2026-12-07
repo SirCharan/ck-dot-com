@@ -74,6 +74,32 @@ export const TRACK_URL =
   process.env.NEXT_PUBLIC_TRACK_RECORD_URL ||
   "https://zerodha-tg-bot.vercel.app/api/dhan/track-record";
 
+/** Capital the track record's percentages are quoted against: Rs 30,00,000 (30 lakh). */
+export const CAPITAL_BASE = 3_000_000;
+
+/**
+ * The feed quotes percentages against its own base (`meta.e0`). Re-base to CAPITAL_BASE: rupee
+ * P&L is untouched, so every percent downstream (curve, return, drawdown %) divides by the new
+ * base. Sharpe, Sortino, Calmar and profit factor are scale-free and stay as sent.
+ */
+export function rebaseCapital(p: Payload): Payload {
+  const old = p.meta?.e0 ?? 0;
+  if (!(old > 0) || old === CAPITAL_BASE) return p;
+  const k = old / CAPITAL_BASE;
+  const scale = (m: Metrics): Metrics => ({
+    ...m,
+    maxDrawdownPct: m.maxDrawdownPct != null ? m.maxDrawdownPct * k : null,
+    annualizedReturnPct: m.annualizedReturnPct != null ? m.annualizedReturnPct * k : null,
+    volatilityAnnualizedPct: m.volatilityAnnualizedPct != null ? m.volatilityAnnualizedPct * k : null,
+  });
+  return {
+    ...p,
+    metrics: p.metrics ? scale(p.metrics) : p.metrics,
+    metricsRuleBased: p.metricsRuleBased ? scale(p.metricsRuleBased) : p.metricsRuleBased,
+    meta: { ...p.meta, e0: CAPITAL_BASE },
+  };
+}
+
 export async function getTrackRecord(): Promise<Payload | null> {
   try {
     // Daily cache-bust: the endpoint is CDN-cached (s-maxage 3600); a per-day
@@ -84,7 +110,7 @@ export async function getTrackRecord(): Promise<Payload | null> {
     const res = await fetch(url, { next: { revalidate: 86400 } });
     if (!res.ok) return null;
     const json = await res.json();
-    return json?.ok ? (json as Payload) : null;
+    return json?.ok ? rebaseCapital(json as Payload) : null;
   } catch {
     return null;
   }
