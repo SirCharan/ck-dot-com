@@ -1,7 +1,7 @@
 const BROKERS = [
   { name: "Dhan", file: "dhan", w: 80, h: 28 },
   { name: "Zerodha", file: "zerodha", w: 152, h: 20 },
-  { name: "Groww", file: "groww", w: 32, h: 32 },
+  { name: "Groww", file: "groww", w: 108, h: 36 },
   { name: "Delta Exchange", file: "delta-exchange", w: 130, h: 28 },
 ];
 // four logos are short: repeat them so one set is wider than a 1920px screen

@@ -1,5 +1,6 @@
 import { PLANS, type PlanSlug } from "@/stocky/config";
 import { formatINR } from "@/stocky/pricing";
+import Brokers from "./Brokers";
 
 // Display order and titles; everything else (description line, price) comes from the existing plan config.
 const ORDER: { slug: PlanSlug; title: string }[] = [
@@ -9,8 +10,8 @@ const ORDER: { slug: PlanSlug; title: string }[] = [
   { slug: "stocks", title: "Stocks" },
 ];
 
-// Crypto is not a stocky plan: figures come from the Drishti feed (src/data/drishti-curve.json, 3,550 signals over 19.6 weeks).
-const CRYPTO = { slug: "crypto", title: "Crypto", instruments: "Crypto perpetuals on Delta Exchange", price: 499, href: "https://www.drishtisignals.in/", note: "Median hold about 5 hours. About 180 signals a week." };
+// Crypto is not a stocky plan: it links out to Drishti Signals.
+const CRYPTO = { slug: "crypto", title: "Crypto", instruments: "Crypto perpetuals on Delta Exchange", price: 499, href: "https://www.drishtisignals.in/" };
 
 export default function Plans() {
   return (
@@ -33,11 +34,11 @@ export default function Plans() {
           <a href={CRYPTO.href} className="sg-pc" data-plan={CRYPTO.slug} rel="noopener">
             <span className="sg-pc-title">{CRYPTO.title}</span>
             <span className="sg-pc-desc">{CRYPTO.instruments}</span>
-            <span className="sg-pc-desc">{CRYPTO.note}</span>
             <span className="sg-pc-price">{formatINR(CRYPTO.price)} a month</span>
           </a>
         </li>
       </ul>
+      <Brokers />
     </section>
   );
 }
