@@ -99,40 +99,50 @@ body:has(.sg) { background: var(--sg-ground); }
 .sg-cta-wrap { margin-top: 35px; opacity: 0; animation: sg-fade 300ms ease 200ms forwards; }
 .sg-cta { height: 64px; padding: 24px 32px; }
 
-/* flow diagram: inputs -> Claude -> signal -> you. Desktop: one 720x420 box scaled as a whole; mobile: stacked. */
-.sg-flow { width: 100%; max-width: 720px; margin-top: 56px; transform: translateY(16px); opacity: 0; animation: sg-rise 400ms var(--sg-ease) 450ms forwards; }
-.sg-flow-in { position: relative; aspect-ratio: 720 / 420; }
-.sg-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.sg-dash { fill: none; stroke: var(--sg-lime-text); stroke-opacity: 0.55; stroke-width: 1.4; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
-.sg-dash-in, .sg-dash-out { animation: sg-flow 1.4s linear infinite; }
-.sg-tile { position: absolute; left: var(--x); top: var(--y); width: 14%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-.sg-tile-ico, .sg-you-ico {
-  display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
-  background: var(--sg-card); border: 1px solid var(--sg-card-line); color: var(--sg-nav);
+/* flow diagram: inputs -> Claude -> signal -> you. One column; sizes follow the diagram's own width (container units). */
+.sg-flow {
+  --chip: clamp(34px, calc(100cqw / 960 * 46), 46px);
+  container-type: inline-size; width: 100%; max-width: 960px; margin-top: 56px;
+  transform: translateY(16px); opacity: 0; animation: sg-rise 400ms var(--sg-ease) 450ms forwards;
 }
-.sg-tile-ico { gap: 6px; background: var(--sg-chip); border-color: var(--sg-chip); }
-.sg-tile-ico img { width: 32px; height: 32px; border-radius: 6px; display: block; }
-.sg-tile-wide { width: 17%; }
-.sg-tile-wide .sg-tile-ico { width: 80px; }
-.sg-tile-src { margin-top: -2px; font-size: 11px; line-height: 14px; color: var(--sg-mute); }
-.sg-tile-label { font-size: 12px; line-height: 15px; color: var(--sg-nav); }
+.sg-flow-in { display: flex; flex-direction: column; align-items: center; }
+.sg-dash { fill: none; stroke: var(--sg-lime-text); stroke-opacity: 0.7; stroke-width: 1.4; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+.sg-dash-in, .sg-dash-out { animation: sg-flow 1.4s linear infinite; }
+
+.sg-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; }
+.sg-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding-inline: 4px; }
+.sg-chips { display: flex; justify-content: center; height: var(--chip); }
+.sg-chip {
+  display: flex; align-items: center; justify-content: center; width: var(--chip); height: var(--chip); border-radius: 28%;
+  background: var(--sg-chip); border: 2px solid var(--sg-ground);
+}
+.sg-chip + .sg-chip { margin-left: calc(var(--chip) * -0.28); }
+.sg-chip img { width: 72%; height: 72%; border-radius: 22%; object-fit: contain; display: block; }
+.sg-tile-label {
+  display: flex; align-items: flex-start; justify-content: center; min-height: 2.5em; max-width: 12em;
+  font-size: clamp(12px, calc(100cqw / 960 * 15), 15px); line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; color: var(--sg-ink);
+}
+
+.sg-funnel { display: block; width: 100%; height: clamp(64px, calc(100cqw / 960 * 100), 100px); overflow: visible; }
+.sg-wire { display: none; }
+.sg-wire-in { display: none; }
 .sg-hub {
-  position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 18px;
-  display: flex; align-items: center; justify-content: center; background: var(--sg-panel); border: 1.5px solid var(--sg-lime-text);
+  display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; border-radius: 20px;
+  background: var(--sg-chip); border: 1.5px solid var(--sg-lime-text);
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--sg-lime-text) 12%, transparent), 0 0 32px color-mix(in srgb, var(--sg-lime-text) 18%, transparent);
 }
-.sg-hub-logo { width: 36px; height: 36px; background: var(--sg-lime-text); -webkit-mask: url("/images/signals/claude.svg") center / contain no-repeat; mask: url("/images/signals/claude.svg") center / contain no-repeat; }
+.sg-hub img { width: 40px; height: 40px; display: block; }
+.sg-wire:not(.sg-wire-in) { display: block; }
 .sg-pill {
-  position: absolute; left: 50%; top: 75%; transform: translate(-50%, -50%); padding: 5px 14px; border-radius: 9999px; white-space: nowrap;
+  padding: 5px 14px; border-radius: 9999px; white-space: nowrap;
   font-family: var(--sg-mono); font-size: 13px; line-height: 18px; font-weight: 500; color: var(--sg-mute);
   background: var(--sg-panel); border: 1px solid var(--sg-card-line);
 }
 .sg-buy { color: var(--sg-gain); }
 .sg-sell { color: var(--sg-loss); }
-.sg-you { position: absolute; left: 50%; top: 85%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.sg-you-ico { border-radius: 50%; width: 44px; height: 44px; color: var(--sg-lime-text); }
-.sg-wire { display: none; }
-.sg-tiles { display: contents; }
+.sg-you { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sg-you-ico { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--sg-card); border: 1px solid var(--sg-card-line); color: var(--sg-lime-text); }
+.sg-you-label { font-size: 12px; line-height: 15px; color: var(--sg-nav); }
 
 .sg-broker { margin-top: 48px; font-size: 12px; line-height: 16px; color: var(--sg-mute); text-align: center; }
 
@@ -228,12 +238,9 @@ body:has(.sg) { background: var(--sg-ground); }
 }
 @media (max-width: 799px) {
   .sg-flow { margin-top: 40px; }
-  .sg-flow-in { aspect-ratio: auto; display: flex; flex-direction: column; align-items: center; }
-  .sg-wires { display: none; }
-  .sg-tile, .sg-hub, .sg-pill, .sg-you { position: static; transform: none; }
-  .sg-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; width: 100%; max-width: 360px; margin-bottom: 8px; }
-  .sg-tile, .sg-tile-wide { width: auto; }
-  .sg-wire { display: block; margin: 8px 0; }
+  .sg-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 8px; max-width: 360px; }
+  .sg-funnel { display: none; }
+  .sg-wire-in { display: block; }
 }
 @media (max-width: 480px) {
   .sg-h1 { font-size: 34px; line-height: 40px; }

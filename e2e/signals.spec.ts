@@ -40,20 +40,25 @@ test("reviews: five cards in order, opening-soon block, no tryjuice", async ({ p
   expect(await page.content()).not.toContain("tryjuice");
 });
 
-test("subtitle row, six tiles with seven loading source logos", async ({ page }) => {
+test("subtitle row, six titles, source logos, Claude hub, no company names", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.locator(".sg-h1 .sg-line").nth(1)).toHaveText(/With signals from\s*Claude, ChatGPT, Grok and Gemini,\s*best AI agents\./);
   const flow = page.locator(".sg-flow");
-  await expect(flow).toHaveAttribute("aria-label", /^News, research, option data, quant analysis, fundamental analysis and chart technical analysis, from sources such as Moneycontrol, ET Now, Tijori, Sensibull, Trendlyne, Screener and TradingView flow into Claude, which sends a buy or sell signal to you$/);
-  await expect(flow.locator(".sg-tile-label")).toHaveText(["News", "Research", "Option data", "Quant analysis", "Fundamental analysis", "Chart technical analysis", "You"]);
+  await expect(flow).toHaveAttribute("aria-label", /from sources such as Moneycontrol, ET Now, LiveMint, Tijori, Tickertape, Sensibull, Opstra, Trendlyne, Screener, StockEdge, TradingView and Chartink flow into Claude/);
+  await expect(flow.locator(".sg-tile-label")).toHaveText(["News", "Research", "Option data", "Quant analysis", "Fundamental analysis", "Chart technical analysis"]);
   const imgs = flow.locator(".sg-tile img");
-  await expect(imgs).toHaveCount(7);
+  expect(await imgs.count()).toBeGreaterThanOrEqual(12);
   for (const img of await imgs.all()) {
     await img.scrollIntoViewIfNeeded();
     expect(await img.getAttribute("src")).toMatch(/^\/images\/signals\/sources\//);
     await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
   }
+  const hub = flow.locator(".sg-hub img");
+  await expect(hub).toHaveAttribute("src", "/images/signals/claude-color.svg");
+  await expect.poll(() => hub.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
+  const text = await flow.innerText();
+  for (const name of ["Tijori", "Sensibull", "TradingView", "Moneycontrol"]) expect(text).not.toContain(name);
   const html = await page.content();
   expect(html).not.toContain("google.com/s2");
   expect(html).not.toContain("tryjuice");
