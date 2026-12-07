@@ -73,6 +73,9 @@ body:has(.sg) { background: var(--sg-ground); }
 .sg-h1 { font-size: 72px; line-height: 76px; font-weight: 500; letter-spacing: -2px; }
 .sg-line { display: block; overflow: hidden; }
 .sg-line-in { display: block; transform: translateY(105%); animation: sg-reveal 500ms var(--sg-ease) forwards; }
+/* rows two and three read as a subtitle under "Trade smarter." */
+.sg-line + .sg-line { font-size: max(0.5em, 20px); line-height: 1.25; font-weight: 400; letter-spacing: -0.02em; color: var(--sg-nav); }
+.sg-line:nth-child(2) { margin-top: 0.5em; }
 .sg-line:nth-child(2) .sg-line-in { animation-delay: 90ms; }
 .sg-line:nth-child(3) .sg-line-in { animation-delay: 180ms; }
 
