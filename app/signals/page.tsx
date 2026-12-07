@@ -6,7 +6,7 @@ import Reviews from "@/signals/Reviews";
 import "@/signals/signals.css";
 
 const title = "Stocky Signals: trade smarter with signals from the best AI agents";
-const description = "Trade calls, risk management and expert insight in one place. Sample signal shown, levels are illustrative.";
+const description = "News, research, option data and analysis flow into Claude, which sends you a buy or sell signal.";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/signals" },

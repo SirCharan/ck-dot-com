@@ -39,3 +39,13 @@ test("reviews: five cards in order, opening-soon block, no tryjuice", async ({ p
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   expect(await page.content()).not.toContain("tryjuice");
 });
+
+test("flow diagram: six labels in order, aria-label, no old card in the hero", async ({ page }) => {
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const flow = page.locator(".sg-flow");
+  await expect(flow).toHaveAttribute("aria-label", "News, research, option data, quant analysis, fundamental analysis and chart technical analysis flow into Claude, which sends a buy or sell signal to you");
+  await expect(flow.locator(".sg-tile-label")).toHaveText(["News", "Research", "Option data", "Quant analysis", "Fundamental analysis", "Chart technical analysis", "You"]);
+  const hero = await page.locator("section.sg-hero").innerText();
+  expect(hero).not.toContain("RELIANCE");
+  expect(hero.toUpperCase()).not.toContain("SAMPLE");
+});

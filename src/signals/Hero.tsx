@@ -1,3 +1,5 @@
+import Flow from "./Flow";
+
 const LOGOS = ["claude", "chatgpt", "grok", "gemini"];
 
 export function Mark() {
@@ -52,27 +54,7 @@ export default function Hero({ children }: { children?: React.ReactNode }) {
           </div>
         </div>
 
-        <div className="sg-card">
-          <div className="sg-card-top">
-            <span className="sg-avatar"><Mark /></span>
-            <div className="sg-card-meta">
-              <div className="sg-card-title">Stocky Signals</div>
-              <div className="sg-card-sub">Admin</div>
-            </div>
-            <span className="sg-badge">SAMPLE</span>
-          </div>
-          <div className="sg-card-inner">
-            <div>
-              <div className="sg-action">BUY</div>
-              <div className="sg-instrument">RELIANCE NSE</div>
-            </div>
-            <div className="sg-levels">
-              <div className="sg-level"><span>Entry</span><span>₹2,964.50</span></div>
-              <div className="sg-level"><span>Target</span><span className="sg-gain">₹2,989.00</span></div>
-              <div className="sg-level"><span>Stop Loss</span><span>₹2,948.00</span></div>
-            </div>
-          </div>
-        </div>
+        <Flow />
 
         <p className="sg-broker">Works with any broker you already use</p>
         </section>
