@@ -30,8 +30,8 @@ test("reduced motion: one logo visible", async ({ page }) => {
 
 test("reviews: five cards in order, opening-soon block, no tryjuice", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
-  await expect(page.locator("#reviews .sg-review")).toHaveCount(5);
-  await expect(page.locator("#reviews .sg-rname")).toHaveText(["Nikhil", "Anshul", "Aman", "Jyot Singh", "Nikhil"]);
+  await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-review")).toHaveCount(5);
+  await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-rname")).toHaveText(["Nikhil", "Anshul", "Aman", "Jyot Singh", "Nikhil"]);
   const open = page.locator("#opening-soon");
   await expect(open.getByRole("heading", { level: 2 })).toHaveText("Reserve your spot before we go live");
   await expect(open.locator("a[href='/stocky-signals#reserve']")).toHaveCount(1);
@@ -40,12 +40,32 @@ test("reviews: five cards in order, opening-soon block, no tryjuice", async ({ p
   expect(await page.content()).not.toContain("tryjuice");
 });
 
-test("flow diagram: six labels in order, aria-label, no old card in the hero", async ({ page }) => {
+test("subtitle row, six tiles with seven loading source logos", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.locator(".sg-h1 .sg-line").nth(1)).toHaveText(/With signals from\s*Claude, ChatGPT, Grok and Gemini,\s*best AI agents\./);
   const flow = page.locator(".sg-flow");
-  await expect(flow).toHaveAttribute("aria-label", "News, research, option data, quant analysis, fundamental analysis and chart technical analysis flow into Claude, which sends a buy or sell signal to you");
+  await expect(flow).toHaveAttribute("aria-label", /^News, research, option data, quant analysis, fundamental analysis and chart technical analysis, from sources such as Moneycontrol, ET Now, Tijori, Sensibull, Trendlyne, Screener and TradingView flow into Claude, which sends a buy or sell signal to you$/);
   await expect(flow.locator(".sg-tile-label")).toHaveText(["News", "Research", "Option data", "Quant analysis", "Fundamental analysis", "Chart technical analysis", "You"]);
+  const imgs = flow.locator(".sg-tile img");
+  await expect(imgs).toHaveCount(7);
+  for (const img of await imgs.all()) {
+    await img.scrollIntoViewIfNeeded();
+    expect(await img.getAttribute("src")).toMatch(/^\/images\/signals\/sources\//);
+    await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
+  }
+  const html = await page.content();
+  expect(html).not.toContain("google.com/s2");
+  expect(html).not.toContain("tryjuice");
   const hero = await page.locator("section.sg-hero").innerText();
   expect(hero).not.toContain("RELIANCE");
   expect(hero.toUpperCase()).not.toContain("SAMPLE");
+});
+
+test("reviews marquee: five visible-to-AT cards in order, duplicate hidden under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-review")).toHaveCount(5);
+  await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-rname")).toHaveText(["Nikhil", "Anshul", "Aman", "Jyot Singh", "Nikhil"]);
+  await expect(page.locator("#reviews .sg-dup")).toBeHidden();
 });

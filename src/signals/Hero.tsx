@@ -40,10 +40,10 @@ export default function Hero({ children }: { children?: React.ReactNode }) {
                     <span key={n} className={`sg-logo sg-logo-${n}`} />
                   ))}
                 </span>
-                <span className="sg-vh">Claude, ChatGPT, Grok and Gemini,</span>
+                <span className="sg-vh">Claude, ChatGPT, Grok and Gemini,</span>{" "}
+                best AI agents.
               </span>
             </span>
-            <span className="sg-line"><span className="sg-line-in">best AI agents.</span></span>
           </h1>
           <p className="sg-lead">
             Get real-time trade calls, risk management, and expert insights.<br />

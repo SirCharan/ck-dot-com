@@ -16,6 +16,7 @@ body:has(.sg),
   --sg-card-line: #343b3c;
   --sg-card-inner: #394142;
   --sg-gain: #c6d95d;
+  --sg-chip: #f2f4ec;
   --sg-loss: #e0857d;
   --sg-panel: #171c1d;
   --sg-dots: #242b2c;
@@ -76,8 +77,8 @@ body:has(.sg) { background: var(--sg-ground); }
 /* rows two and three read as a subtitle under "Trade smarter." */
 .sg-line + .sg-line { font-size: max(0.5em, 20px); line-height: 1.25; font-weight: 400; letter-spacing: -0.02em; color: var(--sg-nav); }
 .sg-line:nth-child(2) { margin-top: 0.5em; }
+@media (min-width: 800px) { .sg-line:nth-child(2) .sg-line-in { white-space: nowrap; } }
 .sg-line:nth-child(2) .sg-line-in { animation-delay: 90ms; }
-.sg-line:nth-child(3) .sg-line-in { animation-delay: 180ms; }
 
 /* rotating logo slot: four marks stacked, 2s each on an 8s loop */
 .sg-slot {
@@ -109,34 +110,42 @@ body:has(.sg) { background: var(--sg-ground); }
   display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
   background: var(--sg-card); border: 1px solid var(--sg-card-line); color: var(--sg-nav);
 }
+.sg-tile-ico { gap: 6px; background: var(--sg-chip); border-color: var(--sg-chip); }
+.sg-tile-ico img { width: 32px; height: 32px; border-radius: 6px; display: block; }
+.sg-tile-wide { width: 17%; }
+.sg-tile-wide .sg-tile-ico { width: 80px; }
+.sg-tile-src { margin-top: -2px; font-size: 11px; line-height: 14px; color: var(--sg-mute); }
 .sg-tile-label { font-size: 12px; line-height: 15px; color: var(--sg-nav); }
 .sg-hub {
-  position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 18px;
+  position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 18px;
   display: flex; align-items: center; justify-content: center; background: var(--sg-panel); border: 1.5px solid var(--sg-lime-text);
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--sg-lime-text) 12%, transparent), 0 0 32px color-mix(in srgb, var(--sg-lime-text) 18%, transparent);
 }
 .sg-hub-logo { width: 36px; height: 36px; background: var(--sg-lime-text); -webkit-mask: url("/images/signals/claude.svg") center / contain no-repeat; mask: url("/images/signals/claude.svg") center / contain no-repeat; }
 .sg-pill {
-  position: absolute; left: 50%; top: 71%; transform: translate(-50%, -50%); padding: 5px 14px; border-radius: 9999px; white-space: nowrap;
+  position: absolute; left: 50%; top: 75%; transform: translate(-50%, -50%); padding: 5px 14px; border-radius: 9999px; white-space: nowrap;
   font-family: var(--sg-mono); font-size: 13px; line-height: 18px; font-weight: 500; color: var(--sg-mute);
   background: var(--sg-panel); border: 1px solid var(--sg-card-line);
 }
 .sg-buy { color: var(--sg-gain); }
 .sg-sell { color: var(--sg-loss); }
-.sg-you { position: absolute; left: 50%; top: 82%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sg-you { position: absolute; left: 50%; top: 85%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .sg-you-ico { border-radius: 50%; width: 44px; height: 44px; color: var(--sg-lime-text); }
 .sg-wire { display: none; }
 .sg-tiles { display: contents; }
 
 .sg-broker { margin-top: 48px; font-size: 12px; line-height: 16px; color: var(--sg-mute); text-align: center; }
 
-/* reviews: sideways scroll-snap strip */
+/* reviews: slow right-to-left marquee, two identical sets, track moves -50% */
 .sg-reviews { margin: 90px 0 80px; }
 .sg-strip {
-  display: flex; gap: 24px; overflow-x: auto; padding-inline: 7.5%; scroll-padding-inline: 7.5%;
-  scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, var(--sg-ground) 8%, var(--sg-ground) 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, var(--sg-ground) 8%, var(--sg-ground) 92%, transparent);
 }
-.sg-strip::-webkit-scrollbar { display: none; }
+.sg-track { display: flex; width: max-content; animation: sg-marquee 45s linear infinite; }
+.sg-strip:hover .sg-track, .sg-strip:focus-within .sg-track { animation-play-state: paused; }
+.sg-set { display: flex; gap: 24px; padding-right: 24px; }
 .sg-review { flex: 0 0 220px; margin: 0; display: flex; flex-direction: column; scroll-snap-align: start; }
 .sg-initials {
   display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%;
@@ -193,6 +202,7 @@ body:has(.sg) { background: var(--sg-ground); }
 .sg-send { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sg-lime-btn); color: var(--sg-on-lime); }
 
 @keyframes sg-flow { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+@keyframes sg-marquee { to { transform: translateX(-50%); } }
 @keyframes sg-reveal { to { transform: translateY(0); } }
 @keyframes sg-fade { to { opacity: 1; } }
 @keyframes sg-rise { to { transform: translateY(0); opacity: 1; } }
@@ -222,7 +232,7 @@ body:has(.sg) { background: var(--sg-ground); }
   .sg-wires { display: none; }
   .sg-tile, .sg-hub, .sg-pill, .sg-you { position: static; transform: none; }
   .sg-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; width: 100%; max-width: 360px; margin-bottom: 8px; }
-  .sg-tile { width: auto; }
+  .sg-tile, .sg-tile-wide { width: auto; }
   .sg-wire { display: block; margin: 8px 0; }
 }
 @media (max-width: 480px) {
@@ -234,4 +244,11 @@ body:has(.sg) { background: var(--sg-ground); }
   .sg-dash-in, .sg-dash-out { animation: none; }
   .sg-logo { animation: none; }
   .sg-logo-claude { opacity: 1; }
+  .sg-track { animation: none; }
+  .sg-dup { display: none; }
+  .sg-strip {
+    overflow-x: auto; -webkit-mask-image: none; mask-image: none; padding-inline: 7.5%; scroll-padding-inline: 7.5%;
+    scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .sg-strip::-webkit-scrollbar { display: none; }
 }
