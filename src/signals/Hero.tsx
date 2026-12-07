@@ -20,8 +20,8 @@ export default function Hero({ children }: { children?: React.ReactNode }) {
           <span>Stocky Signals</span>
         </a>
         <nav className="sg-nav" aria-label="Primary">
-          <a href="/stocky-signals#plans">Plans</a>
-          <a href="/stocky-signals#performance">Performance</a>
+          <a href="#plans">Plans</a>
+          <a href="#performance">Performance</a>
           <a href="/stocky-signals#pricing">Pricing</a>
         </nav>
         <a href="/stocky-signals#reserve" className="sg-btn sg-header-cta">Reserve your spot</a>
@@ -34,14 +34,14 @@ export default function Hero({ children }: { children?: React.ReactNode }) {
             <span className="sg-line"><span className="sg-line-in">Trade smarter.</span></span>
             <span className="sg-line">
               <span className="sg-line-in">
-                With signals from{" "}
+                With signals from the best{" "}
                 <span className="sg-slot" aria-hidden="true">
                   {LOGOS.map((n) => (
                     <span key={n} className={`sg-logo sg-logo-${n}`} />
                   ))}
                 </span>
-                <span className="sg-vh">Claude, ChatGPT, Grok and Gemini,</span>{" "}
-                best AI agents.
+                <span className="sg-vh">Claude, ChatGPT, Grok, Gemini</span>{" "}
+                AI Agents.
               </span>
             </span>
           </h1>

@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { ATTRIBUTION, PLANS } from "../src/stocky/config";
+import { formatINR } from "../src/stocky/pricing";
 
 /** /signals: hero-only page. One h1, four rotating logos, noindex, no sideways scroll on a phone. */
 
@@ -8,7 +10,8 @@ test("hero: one h1, four logos, CTA, noindex", async ({ page }) => {
   const h1 = page.getByRole("heading", { level: 1 });
   await expect(h1).toHaveCount(1);
   await expect(h1).toContainText("Trade smarter.");
-  await expect(h1).toContainText("best AI agents.");
+  await expect(h1).toContainText("the best");
+  await expect(h1).toContainText("AI Agents.");
   await expect(page.locator(".sg-slot .sg-logo")).toHaveCount(4);
   await expect(page.locator("main a.sg-cta")).toHaveAttribute("href", "/stocky-signals#reserve");
   await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", /noindex/);
@@ -43,7 +46,7 @@ test("reviews: five cards in order, opening-soon block, no tryjuice", async ({ p
 test("subtitle row, six titles, source logos, Claude hub, no company names", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(page.locator(".sg-h1 .sg-line").nth(1)).toHaveText(/With signals from\s*Claude, ChatGPT, Grok and Gemini,\s*best AI agents\./);
+  await expect(page.locator(".sg-h1 .sg-line").nth(1)).toHaveText(/With signals from the best\s*Claude, ChatGPT, Grok, Gemini\s*AI Agents\./);
   const flow = page.locator(".sg-flow");
   await expect(flow).toHaveAttribute("aria-label", /from sources such as Moneycontrol, ET Now, LiveMint, Tijori, Tickertape, Sensibull, Opstra, Trendlyne, Screener, StockEdge, TradingView and Chartink flow into Claude/);
   await expect(flow.locator(".sg-tile-label")).toHaveText(["News", "Research", "Option data", "Quant analysis", "Fundamental analysis", "Chart technical analysis"]);
@@ -73,4 +76,53 @@ test("reviews marquee: five visible-to-AT cards in order, duplicate hidden under
   await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-review")).toHaveCount(5);
   await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-rname")).toHaveText(["Nikhil", "Anshul", "Aman", "Jyot Singh", "Nikhil"]);
   await expect(page.locator("#reviews .sg-dup")).toBeHidden();
+});
+
+const PLAN_CARDS = [
+  ["Swing trading", "swing"],
+  ["Option buying", "option-buying"],
+  ["Option selling", "option-selling"],
+  ["Stocks", "stocks"],
+] as const;
+
+test("sections in order, plan cards match config, dark ground", async ({ page }) => {
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["plans", "performance", "reviews", "opening-soon"]);
+  await expect(page.locator("header nav a[href='#plans']")).toHaveCount(1);
+  await expect(page.locator("header nav a[href='#performance']")).toHaveCount(1);
+  const cards = page.locator("#plans a.sg-pc");
+  await expect(cards).toHaveCount(4);
+  for (const [i, [title, slug]] of PLAN_CARDS.entries()) {
+    const card = cards.nth(i);
+    await expect(card.locator(".sg-pc-title")).toHaveText(title);
+    await expect(card).toHaveAttribute("href", `/stocky-signals/${slug}`);
+    const plan = PLANS.find((p) => p.slug === slug)!;
+    await expect(card.locator(".sg-pc-price")).toHaveText(`${formatINR(plan.priceMonthly)} a month`);
+  }
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(30, 36, 37)");
+});
+
+test("performance: heading, four tabs, attribution, tab switch", async ({ page }) => {
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const sec = page.locator("#performance");
+  await expect(sec.getByRole("heading", { level: 2 })).toHaveText("How has each plan done?");
+  const tabs = sec.getByRole("tab");
+  await expect(tabs).toHaveCount(4);
+  await expect(sec.getByText(ATTRIBUTION)).toBeVisible();
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+  await tabs.nth(1).click();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "false");
+});
+
+test("subtitle stays on one line at 801px and up", async ({ page }) => {
+  for (const w of [801, 900, 1024, 1440]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("/signals", { waitUntil: "networkidle" });
+    const { h, fs } = await page.evaluate(() => {
+      const el = document.querySelectorAll(".sg-line")[1].firstElementChild as HTMLElement;
+      return { h: el.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(el).fontSize) };
+    });
+    expect(h, `width ${w}`).toBeLessThan(fs * 1.25 * 1.5);
+  }
 });
