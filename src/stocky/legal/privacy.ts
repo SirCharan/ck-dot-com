@@ -1,39 +1,24 @@
-// DRAFT — not legal advice, not reviewed by a lawyer, must not be published until ck approves.
-import type { LegalDoc } from "./types";
+import { CONTACT, UPDATED, who, type LegalBuilder } from "./types";
 
-export const privacy: LegalDoc = {
+export const privacy: LegalBuilder = (ra) => ({
   title: "Privacy Policy",
-  updated: "DRAFT",
+  updated: UPDATED,
   sections: [
-    {
-      heading: "Who is responsible",
-      paragraphs: [
-        "[registered name], of [registered address], is responsible for your data. Questions go to [grievance officer name and email].",
-      ],
-    },
+    { heading: "Who is responsible", paragraphs: [`${who(ra)} ${ra.name} is responsible for your data.`] },
     {
       heading: "What we collect",
       paragraphs: [
-        "When you reserve a place we collect your name, your mobile number, and the plan and term you chose. We collect nothing else through the form.",
+        "Topmate handles sign-up and payment. We receive what Topmate shares with us about your membership, such as your name, contact details and which tier you joined. Telegram shows us your Telegram name as a member of the channel. We do not see your card or bank details.",
       ],
     },
-    {
-      heading: "Why we collect it",
-      paragraphs: [
-        "We use these details to onboard you and to send service messages, such as when the service opens and how to join the Telegram channel. We do not use them for anything else.",
-      ],
-    },
+    { heading: "Why we collect it", paragraphs: ["We use these details to give you access to your tier's channel and to send service messages. We do not use them for anything else."] },
     {
       heading: "Sharing and selling",
-      paragraphs: [
-        "We do not sell your data. We share it only with the providers that store it or send messages for us, and where the law requires it.",
-      ],
+      paragraphs: ["We do not sell your data. We share it only with the providers that run the service for us, such as Topmate and Telegram, and where the law requires it."],
     },
     {
       heading: "How long we keep it, and deleting it",
-      paragraphs: [
-        "We keep your details while your reservation or subscription is active. Ask us to delete them at any time by writing to [grievance officer name and email], and we will do so.",
-      ],
+      paragraphs: ["We keep your details while your membership is active and as long as the law requires after that. Ask us to delete them at any time.", CONTACT],
     },
   ],
-};
+});
