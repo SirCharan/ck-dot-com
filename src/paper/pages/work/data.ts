@@ -113,7 +113,7 @@ export function buildGroups(): WorkGroup[] {
   const signals: WorkEntry = {
     id: "Stocky Signals",
     title: "Stocky Signals",
-    line: "Telegram trade signals in four plans: option buying, option selling, stocks and swing.",
+    line: "Trade calls on Telegram from my own account: option buying, option selling, stocks and swing.",
     href: "/stocky-signals",
     plain: false,
     external: false,

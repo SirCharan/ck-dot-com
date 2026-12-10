@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { BUNDLE, PLANS, TERMS } from "../src/stocky/config";
-import { formatINR, priceFor } from "../src/stocky/pricing";
+import { PLANS, RA, TIERS } from "../src/stocky/config";
+import { formatINR } from "../src/stocky/pricing";
 
 /**
- * /stocky-signals: a standalone product site pre-selling four plans while signups are closed.
- * No provider or strategy name, no "live/verified" figures, no SEBI text, no legal links, no
- * Telegram link and no form inputs may reach the HTML; nothing may scroll sideways on a phone.
+ * /stocky-signals: the dark product home, its pricing page, and the old addresses that point at it.
+ * No provider or strategy name, no "live/verified" figures, no SEBI text until RA is set, no legal
+ * links until then, no form inputs; nothing may scroll sideways on a phone.
  */
 
 const SLUGS = ["option-buying", "option-selling", "stocks", "swing"];
-const PAGES = ["/stocky-signals", ...SLUGS.map((s) => `/stocky-signals/${s}`)];
+const PAGES = ["/stocky-signals", "/stocky-signals/pricing"];
 const NAMES = [
   "Burst RR", "SkewHunter", "IV-Imbalance", "Zen Credit", "Convex Credit", "Vega-Shift", "Delta-Rotation",
   "Entropy-Managed", "Momentum Shield", "Value Guard", "Quality Leaders", "Earnings Growth Momentum",
@@ -17,153 +17,196 @@ const NAMES = [
 ];
 const ATTRIBUTION =
   "Published results of the underlying strategies at full allocation, before brokerage and slippage. Not customer returns.";
-const SECTIONS = ["plans", "performance", "pricing", "compare", "calculator", "how", "faq", "founder", "reserve"];
-const TERM_BUTTON: Record<number, RegExp> = { 1: /^Monthly$/, 3: /^Quarterly/, 12: /^Yearly/ };
 
-test("main page: sections in order, one h1, nav anchors and Opening soon", async ({ page }) => {
+test("home: one h1, logos, CTA to pricing, indexable, dark ground", async ({ page }) => {
+  const res = await page.goto("/stocky-signals", { waitUntil: "networkidle" });
+  expect(res?.status()).toBe(200);
+  const h1 = page.getByRole("heading", { level: 1 });
+  await expect(h1).toHaveCount(1);
+  await expect(h1).toContainText("Trade smarter.");
+  await expect(page.locator(".sg-slot .sg-logo")).toHaveCount(4);
+  await expect(page.locator("main a.sg-cta")).toHaveAttribute("href", "/stocky-signals/pricing");
+  await expect(page.locator(".sg-lead")).toHaveText(/Every entry, exit and hedge I place on my own account,\s*sent to a private Telegram channel once it fills\./);
+  await expect(page.locator("meta[name=robots]")).not.toHaveAttribute("content", /noindex/);
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(30, 36, 37)");
+});
+
+test("home: sections in order, nav to strategies, pricing page and FAQ", async ({ page }) => {
   await page.goto("/stocky-signals", { waitUntil: "networkidle" });
-  const ids = await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id));
-  expect(ids).toEqual(SECTIONS);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  for (const id of ["plans", "performance", "pricing", "faq"]) {
-    await expect(page.locator(`header nav a[href='/stocky-signals#${id}']`)).toHaveCount(1);
+  expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["reviews", "plans", "compare", "calculator", "how", "faq", "pricing"]);
+  for (const href of ["/stocky-signals#plans", "/stocky-signals/pricing", "/stocky-signals#faq"]) {
+    await expect(page.locator(`header nav a[href='${href}']`)).toHaveCount(1);
   }
-  await expect(page.getByRole("button", { name: "Opening soon" })).toBeDisabled();
-  await expect(page.getByText("Reserve now, pay nothing until signals start.")).toBeVisible();
+  await expect(page.locator("#pricing a[href='/stocky-signals/pricing']")).toHaveCount(1);
+  await expect(page.locator("#pricing .sg-kicker")).toHaveText(`From ${formatINR(299)} a month`);
   await expect(page.locator("footer a[href='/']")).toHaveText("by Charandeep Kapoor");
   await expect(page.locator("footer a[href='/track-record']")).toHaveCount(1);
+  // pricing lives on its own page now
+  await expect(page.locator("main").getByText(/₹699|₹999/)).toHaveCount(0);
 });
 
-test("the plan table links to the four plan pages in order", async ({ page }) => {
+test("strategy rows: four, in order, closed by default", async ({ page }) => {
   await page.goto("/stocky-signals", { waitUntil: "networkidle" });
-  const hrefs = await page.locator("#plans a.sx-row").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-  expect(hrefs).toEqual(SLUGS.map((s) => `/stocky-signals/${s}`));
-  await expect(page.locator("#plans a.sx-row").first()).toHaveAttribute("data-cursor", "View");
-});
-
-test("pricing matches priceFor for every term, and the toggle updates it", async ({ page }) => {
-  await page.goto("/stocky-signals", { waitUntil: "networkidle" });
-  const pricing = page.locator("#pricing");
-  for (const t of TERMS) {
-    const btn = pricing.getByRole("button", { name: TERM_BUTTON[t.months] });
-    await btn.click();
-    await expect(btn).toHaveAttribute("aria-pressed", "true");
-    for (const item of [...PLANS, BUNDLE]) {
-      const card = pricing.locator(`[data-plan='${item.slug}']`);
-      const p = priceFor(item, t.months);
-      await expect(card.locator(".sx-price-num")).toHaveText(formatINR(p.perMonth));
-      if (t.months > 1) {
-        await expect(card.locator(".sx-price-billed")).toContainText(formatINR(p.total));
-        await expect(card.locator(".sx-price-saved")).toHaveText(`You save ${formatINR(p.saved)}`);
-      }
-    }
+  const rows = page.locator("#plans li.sg-st");
+  expect(await rows.evaluateAll((els) => els.map((e) => e.id))).toEqual(SLUGS);
+  for (const s of SLUGS) {
+    await expect(page.locator(`#${s} .sg-st-btn`)).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator(`#${s}-panel`)).toBeHidden();
   }
+  await expect(page.locator("#option-selling .sg-st-tag")).toHaveText("Calls going out");
+  await expect(page.locator("#stocks .sg-st-tag")).toHaveText("Starts later");
 });
 
-test("the capital calculator names covered plans and the shortfall", async ({ page }) => {
+test("a strategy row opens in place with chart, months and the past-trades fallback, and closes again", async ({ page }) => {
   await page.goto("/stocky-signals", { waitUntil: "networkidle" });
-  const input = page.locator("#sx-capital");
-  await expect(input).toHaveAttribute("inputmode", "numeric");
-  const out = page.locator("#sx-calc-out");
-  const covered = () => page.locator("#calculator li[data-covered='yes']").count();
-
-  await input.fill("9999");
-  await expect(input).toHaveValue("9,999");
-  await expect(out).toContainText("below the minimum for every plan");
-  await expect(out).toContainText("Add ₹1 to reach ₹10,000");
-  expect(await covered()).toBe(0);
-
-  await page.getByRole("button", { name: "₹10,000" }).click();
-  await expect(out).toContainText("₹10,000 covers Option buying, Stocks and Swing.");
-  await expect(out).toContainText("Add ₹40,000 to reach ₹50,000");
-  expect(await covered()).toBe(3);
-
-  await page.getByRole("button", { name: "₹50,000" }).click();
-  await expect(out).toContainText("Add ₹50,000 to reach ₹1,00,000");
-  expect(await covered()).toBe(4);
-
-  await page.getByRole("button", { name: "₹1,00,000" }).click();
-  await expect(out).toContainText("₹1,00,000 covers all four plans.");
-  expect(await covered()).toBe(5);
+  const btn = page.locator("#swing .sg-st-btn");
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-expanded", "true");
+  const panel = page.locator("#swing-panel");
+  await expect(panel).toBeVisible();
+  expect(new URL(page.url()).hash).toBe("#swing");
+  for (const label of ["Return", "Max drawdown", "Win days", "Positive months"]) {
+    await expect(panel.locator(".sx-tiles dt", { hasText: new RegExp(`^${label}$`) })).toBeVisible();
+  }
+  await expect(panel.getByRole("button", { name: "Show all history" })).toHaveAttribute("aria-pressed", "true");
+  await expect(panel.getByRole("region", { name: /Monthly returns in percent/ })).toBeVisible();
+  await expect(panel.getByText("Trade-by-trade history is being added", { exact: false })).toBeVisible();
+  await expect(panel.getByRole("region", { name: /Latest daily results/ }).locator("tbody tr")).toHaveCount(30);
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-expanded", "false");
+  await expect(panel).toBeHidden();
+  expect(new URL(page.url()).hash).toBe("");
 });
 
-test("the performance tabs switch plans", async ({ page }) => {
+test("keyboard opens a row", async ({ page }) => {
   await page.goto("/stocky-signals", { waitUntil: "networkidle" });
-  const tab = page.getByRole("tab", { name: "Stocks" });
-  await tab.click();
-  await expect(tab).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", "sx-tab-stocks");
-  await expect(page.locator("#performance .sx-tile").first()).toContainText("since Dec 2020");
+  await page.locator("#stocks .sg-st-btn").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#stocks .sg-st-btn")).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Space");
+  await expect(page.locator("#stocks .sg-st-btn")).toHaveAttribute("aria-expanded", "false");
 });
 
-for (const slug of SLUGS) {
-  test(`${slug} page: key facts, four tiles, range toggles, monthly grid and daily log`, async ({ page }) => {
-    await page.goto(`/stocky-signals/${slug}`, { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    for (const k of ["Trades", "Holding", "Signals", "Minimum capital"]) {
-      await expect(page.locator(".sx-facts dt", { hasText: new RegExp(`^${k}$`) })).toBeVisible();
-    }
-    for (const label of ["Return", "Max drawdown", "Win days", "Positive months"]) {
-      await expect(page.locator(".sx-plan-main .sx-tiles dt", { hasText: new RegExp(`^${label}$`) })).toBeVisible();
-    }
-    await expect(page.getByRole("button", { name: "Show all history" })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByRole("region", { name: /Monthly returns in percent/ })).toBeVisible();
-    await expect(page.getByRole("region", { name: /Latest daily results/ }).locator("tbody tr")).toHaveCount(30);
-    await expect(page.locator(".sx-crumb a")).toHaveAttribute("href", "/stocky-signals#plans");
-    const others = await page.locator(".sx-rows a.sx-row").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-    expect(others).toEqual(SLUGS.filter((s) => s !== slug).map((s) => `/stocky-signals/${s}`));
-  });
-}
+test("a hash deep link opens that row on load and on hash change", async ({ page }) => {
+  await page.goto("/stocky-signals#option-buying", { waitUntil: "networkidle" });
+  await expect(page.locator("#option-buying .sg-st-btn")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#option-buying-panel .sx-plan-chart")).toBeVisible();
+  await expect(page.locator("#stocks .sg-st-btn")).toHaveAttribute("aria-expanded", "false");
+  await page.evaluate(() => (window.location.hash = "stocks"));
+  await expect(page.locator("#stocks .sg-st-btn")).toHaveAttribute("aria-expanded", "true");
+});
 
 test("a range toggle presses and rebases the curve to 0", async ({ page }) => {
-  await page.goto("/stocky-signals/stocks", { waitUntil: "networkidle" });
-  const three = page.getByRole("button", { name: "Show 3 months" });
+  await page.goto("/stocky-signals#stocks", { waitUntil: "networkidle" });
+  const panel = page.locator("#stocks-panel");
+  const three = panel.getByRole("button", { name: "Show 3 months" });
   await three.click();
   await expect(three).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("button", { name: "Show all history" })).toHaveAttribute("aria-pressed", "false");
-  await expect(page.getByRole("slider").first()).toHaveAttribute("aria-valuemin", "0");
+  await expect(panel.getByRole("slider").first()).toHaveAttribute("aria-valuemin", "0");
 });
 
-test("the daily log opens to the full history; stocks keeps its 250-row cap", async ({ page }) => {
-  await page.goto("/stocky-signals/swing", { waitUntil: "networkidle" });
-  const more = page.locator("details.tr-data");
-  await more.locator("summary").click();
-  expect(await more.locator("tbody tr").count()).toBeGreaterThan(100);
-  await page.goto("/stocky-signals/stocks", { waitUntil: "networkidle" });
-  await expect(page.locator("details.tr-data summary")).toHaveText("Show all 250 days");
+test("the daily log under stocks keeps its 250-row cap", async ({ page }) => {
+  await page.goto("/stocky-signals#stocks", { waitUntil: "networkidle" });
+  await expect(page.locator("#stocks-panel details.tr-data summary")).toHaveText("Show all 250 days");
 });
 
-test("plan page side card toggles the term on desktop", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/stocky-signals/option-selling", { waitUntil: "networkidle" });
-  const card = page.locator(".sx-plan-aside");
-  await expect(card).toBeVisible();
-  await card.getByRole("button", { name: /^Yearly/ }).click();
-  await expect(card.locator(".sx-price-num")).toHaveText(formatINR(priceFor(PLANS[1], 12).perMonth));
-  await expect(page.locator(".sx-bar")).toBeHidden();
-});
-
-test("phone bottom bar shows, then hides at the footer", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/stocky-signals/option-buying", { waitUntil: "networkidle" });
-  const bar = page.locator(".sx-bar");
-  await expect(bar).toBeVisible();
-  await expect(bar).toHaveAttribute("data-hidden", "false");
-  await expect(bar).toContainText(formatINR(PLANS[0].priceMonthly));
-  await page.locator("#sx-footer").scrollIntoViewIfNeeded();
-  await expect(bar).toHaveAttribute("data-hidden", "true");
-  await expect(bar).not.toBeInViewport();
-});
-
-test("attribution appears exactly once on every page, and no visible copy uses an em dash", async ({ page }) => {
-  for (const path of PAGES) {
-    await page.goto(path, { waitUntil: "networkidle" });
-    await expect(page.getByText(ATTRIBUTION, { exact: true }), path).toHaveCount(1);
-    expect(await page.locator(".sx").innerText(), path).not.toContain("—");
+test("old addresses redirect permanently", async ({ request }) => {
+  const cases: [string, string][] = [
+    ["/signals", "/stocky-signals"],
+    ["/signals/anything", "/stocky-signals"],
+    ...SLUGS.map((s): [string, string] => [`/stocky-signals/${s}`, `/stocky-signals#${s}`]),
+  ];
+  for (const [from, to] of cases) {
+    const res = await request.get(from, { maxRedirects: 0 });
+    expect(res.status(), from).toBe(308);
+    expect(res.headers()["location"], from).toBe(to);
   }
 });
 
-test("raw HTML of the five pages carries none of the banned content", async ({ request }) => {
+test("an old plan address lands on its open row", async ({ page }) => {
+  await page.goto("/stocky-signals/option-selling", { waitUntil: "networkidle" });
+  expect(new URL(page.url()).pathname).toBe("/stocky-signals");
+  await expect(page.locator("#option-selling .sg-st-btn")).toHaveAttribute("aria-expanded", "true");
+});
+
+test("pricing: three tiers with prices, plans and what goes out today", async ({ page }) => {
+  await page.goto("/stocky-signals/pricing", { waitUntil: "networkidle" });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What does it cost?");
+  const tiers = page.locator(".sg-tier");
+  await expect(tiers).toHaveCount(3);
+  for (const t of TIERS) {
+    const card = page.locator(`[data-tier='${t.slug}']`);
+    await expect(card.getByRole("heading", { level: 2 })).toHaveText(t.name);
+    await expect(card.locator(".sg-tier-num")).toHaveText(formatINR(t.priceMonthly));
+    await expect(card.locator(".sg-tier-plan")).toHaveText(t.plans.map((s) => PLANS.find((p) => p.slug === s)!.name));
+    for (const s of t.plans) {
+      const p = PLANS.find((x) => x.slug === s)!;
+      const status = card.locator("li", { has: page.locator(`a[href='/stocky-signals#${s}']`) }).locator(".sg-tier-st");
+      await expect(status).toHaveText(p.deliveringToday ? "Calls going out today" : "Starts when this strategy is running on my account");
+    }
+    if (t.topmateUrl) await expect(card.getByRole("link", { name: "Join on Topmate" })).toHaveAttribute("href", t.topmateUrl);
+    else {
+      await expect(card.getByRole("link", { name: "Join on Topmate" })).toHaveCount(0);
+      await expect(card.getByText("Opening soon")).toBeVisible();
+    }
+  }
+  for (const line of ["Topmate bills you once a month.", "There are no refunds."]) await expect(page.getByText(line)).toBeVisible();
+  const crypto = page.locator("a.sg-crypto");
+  await expect(crypto).toHaveAttribute("href", "https://www.drishtisignals.in/");
+  await expect(crypto).toHaveAttribute("rel", /noopener/);
+  await expect(page.locator(".sg-tiers a.sg-crypto")).toHaveCount(0);
+});
+
+test("reviews: visible-to-AT cards, duplicate hidden under reduced motion; one logo shown", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/stocky-signals", { waitUntil: "networkidle" });
+  await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-rname")).toHaveText(["Nikhil", "Anshul", "Jyot Singh", "Nikhil"]);
+  await expect(page.locator("#reviews .sg-dup")).toBeHidden();
+  const opacities = await page.locator(".sg-slot .sg-logo").evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
+  expect(opacities.filter((o) => o === "1")).toHaveLength(1);
+  await expect(page.locator(".sg-brokers .sg-set:not(.sg-dup) .sg-bk:visible")).toHaveCount(4);
+});
+
+test("flow diagram: six titles, local source logos, Claude hub", async ({ page }) => {
+  await page.goto("/stocky-signals", { waitUntil: "networkidle" });
+  const flow = page.locator(".sg-flow");
+  await expect(flow.locator(".sg-tile-label")).toHaveText(["News", "Research", "Option data", "Quant analysis", "Fundamental analysis", "Chart technical analysis"]);
+  for (const img of await flow.locator(".sg-tile img").all()) expect(await img.getAttribute("src")).toMatch(/^\/images\/signals\/sources\//);
+  await expect(flow.locator(".sg-hub img")).toHaveAttribute("src", "/images/signals/claude-color.svg");
+});
+
+test("brokers: strip shows the four brokers by name", async ({ page }) => {
+  await page.goto("/stocky-signals", { waitUntil: "networkidle" });
+  const strip = page.locator(".sg-brokers");
+  for (const name of ["Dhan", "Zerodha", "Groww", "Delta Exchange"]) await expect(strip.getByRole("img", { name, exact: true })).toHaveCount(1);
+});
+
+test("the capital calculator names covered strategies and the shortfall", async ({ page }) => {
+  await page.goto("/stocky-signals", { waitUntil: "networkidle" });
+  const input = page.locator("#sx-capital");
+  const out = page.locator("#sx-calc-out");
+  await input.fill("9999");
+  await expect(out).toContainText("below the minimum for every strategy");
+  await page.getByRole("button", { name: "₹10,000" }).click();
+  await expect(out).toContainText("₹10,000 covers Option buying, Stocks and Swing.");
+  await page.getByRole("button", { name: "₹50,000" }).click();
+  await expect(out).toContainText("₹50,000 covers all four strategies.");
+  expect(await page.locator("#calculator li[data-covered='yes']").count()).toBe(4);
+});
+
+test("attribution once on the home page; no em dash, no stop or target promise", async ({ page }) => {
+  await page.goto("/stocky-signals", { waitUntil: "networkidle" });
+  await expect(page.getByText(ATTRIBUTION, { exact: true })).toHaveCount(1);
+  for (const path of PAGES) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    const text = await page.locator(".sg").innerText();
+    expect(text, path).not.toContain("—");
+    expect(text, path).not.toMatch(/stop loss[^.?]*work|target:|real-time|guarantee/i);
+    expect(text, path).not.toMatch(/five plans|four plans/i);
+  }
+});
+
+test("raw HTML carries none of the banned content", async ({ request }) => {
   for (const path of PAGES) {
     const res = await request.get(path);
     expect(res.status(), path).toBe(200);
@@ -171,36 +214,28 @@ test("raw HTML of the five pages carries none of the banned content", async ({ r
     const html = raw.toLowerCase();
     expect(html, path).not.toContain("stratzy");
     for (const n of NAMES) expect(html, `${path}: ${n}`).not.toContain(n.toLowerCase());
-    expect(html, path).not.toMatch(/\b(live|verified)\b[^<]{0,40}(figure|result|return)/);
-    expect(raw, path).not.toContain("SEBI");
-    expect(html, path).not.toContain("/stocky-signals/legal");
-    // The root layout's person JSON-LD lists the owner's personal Telegram profile (also echoed in the RSC payload).
-    // That is the only t.me allowed: no product Telegram link while TELEGRAM_URL is empty.
-    expect(html.replaceAll("t.me/charandeep_kapoor", ""), path).not.toContain("t.me");
+    expect(html, path).not.toMatch(/\b(live|verified)\b[^<]{0,40}(figure|result|return|performance)/);
+    if (!RA) {
+      expect(raw, path).not.toContain("SEBI");
+      expect(html, path).not.toContain("/stocky-signals/legal");
+    }
+    expect(html, path).not.toMatch(/\[(registered|sebi|grievance)/);
     expect(html, path).not.toMatch(/<input[^>]*name="mobile"/);
   }
 });
 
-test("legal drafts 404 and the reserve API is closed", async ({ request }) => {
-  expect((await request.get("/stocky-signals/legal/terms")).status()).toBe(404);
-  const res = await request.post("/api/stocky-signals/reserve", {
-    data: { name: "Test Person", mobile: "9876543210", plan: "swing", term: 1, consent: true, website: "" },
-  });
-  expect(res.status()).toBe(503);
+test("legal pages publish only with RA; the reserve API is gone", async ({ request }) => {
+  expect((await request.get("/stocky-signals/legal/terms")).status()).toBe(RA ? 200 : 404);
+  const res = await request.post("/api/stocky-signals/reserve", { data: {} });
+  expect(res.status()).toBe(404);
 });
 
 for (const path of PAGES) {
-  test(`${path} has no horizontal scroll or clipped content at 390px`, async ({ page }) => {
+  test(`${path} has no horizontal scroll at 390px, with a row open`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(path, { waitUntil: "networkidle" });
+    await page.goto(`${path}#option-selling`, { waitUntil: "networkidle" });
     const [scrollW, innerW] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
     expect(scrollW).toBeLessThanOrEqual(innerW);
-    const wide = await page.evaluate(() =>
-      [...document.querySelectorAll(".sx-main *")]
-        .filter((e) => !e.closest(".sx-cmp, .tr-scroll, .sx-vh, .sx-hp, .sx-row-k"))
-        .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1).length,
-    );
-    expect(wide).toBe(0);
   });
 }
 

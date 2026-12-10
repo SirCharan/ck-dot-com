@@ -45,12 +45,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     },
-    ...["option-buying", "option-selling", "stocks", "swing"].map((slug) => ({
-      url: `${SITE_URL}/stocky-signals/${slug}`,
+    {
+      url: `${SITE_URL}/stocky-signals/pricing`,
       lastModified: today,
       changeFrequency: "monthly" as const,
-      priority: 0.6,
-    })),
+      priority: 0.7,
+    },
     {
       url: `${SITE_URL}/claude-browse`,
       lastModified: today,

@@ -44,8 +44,8 @@ export default function WorkIndex({ drishti }: { drishti: DrishtiStats | null })
   // Stocky Signals is its own Telegram signals service, opening soon; distinct from the retired Stocky run.
   rows.push({
     title: "Stocky Signals",
-    line: "Telegram trade signals in four plans: option buying, option selling, stocks and swing.",
-    href: "/signals",
+    line: "Trade calls on Telegram from my own account: option buying, option selling, stocks and swing.",
+    href: "/stocky-signals",
     cover: "/images/stocky-signals/plan-cards.png",
     alt: "Stocky Signals plan table with returns, drawdowns, prices and trend lines",
     plain: false,
