@@ -5,7 +5,8 @@ import { fmtDay, signedPct } from "@/paper/pages/track-record/chartMath";
 import type { Trade } from "../trades";
 
 const STEP = 50;
-const px = (n: number | null) => (n == null ? "Open" : n.toLocaleString("en-IN", { maximumFractionDigits: 2 }));
+const SIDE = { BUY: "Buy", SELL: "Sell", SPREAD: "Spread", BASKET: "Basket" } as const;
+const px = (n: number | null) => (n == null ? "–" : n.toLocaleString("en-IN", { maximumFractionDigits: 2 }));
 
 /** Newest trades first, 50 at a time. */
 export default function TradesTable({ trades, label }: { trades: Trade[]; label: string }) {
@@ -14,7 +15,7 @@ export default function TradesTable({ trades, label }: { trades: Trade[]; label:
   return (
     <>
       <div className="tr-scroll" data-lenis-prevent tabIndex={0} role="region" aria-label={label}>
-        <table>
+        <table className="sg-trades">
           <thead>
             <tr>
               <th scope="col">Date</th>
@@ -29,8 +30,11 @@ export default function TradesTable({ trades, label }: { trades: Trade[]; label:
             {rows.map((t, i) => (
               <tr key={`${t.date}-${t.instrument}-${i}`}>
                 <th scope="row">{fmtDay(t.date)}</th>
-                <td>{t.instrument}</td>
-                <td>{t.side === "BUY" ? "Buy" : "Sell"}</td>
+                <td className="sg-ins">
+                  {t.instrument}
+                  {t.backtest && <span className="sg-bt">Backtest</span>}
+                </td>
+                <td>{SIDE[t.side]}</td>
                 <td className="tr-num">{px(t.entry)}</td>
                 <td className="tr-num">{px(t.exit)}</td>
                 <td className={`tr-num ${t.resultPct == null ? "" : t.resultPct > 0 ? "tr-pos" : t.resultPct < 0 ? "tr-neg" : ""}`}>

@@ -2,7 +2,6 @@ import { fmtDay, fmtMonth, signedPct } from "@/paper/pages/track-record/chartMat
 import { ATTRIBUTION, PLANS } from "@/stocky/config";
 import { getCurve, sample, thin } from "@/stocky/curves";
 import { formatINR } from "@/stocky/pricing";
-import { getTrades } from "@/stocky/trades";
 import MonthlyGrid from "@/stocky/components/MonthlyGrid";
 import PastTrades from "@/stocky/components/PastTrades";
 import RangeCurve from "@/stocky/components/RangeCurve";
@@ -74,7 +73,7 @@ export default function Strategies() {
                 </section>
                 <section className="sx-block" aria-labelledby={`${p.slug}-trades-h`}>
                   <h4 id={`${p.slug}-trades-h`} className="sx-h3">Past trades</h4>
-                  <PastTrades name={p.name} trades={getTrades(p.slug)} daily={c.daily} />
+                  <PastTrades slug={p.slug} name={p.name} daily={c.daily} />
                 </section>
               </Disclosure>
             );

@@ -57,7 +57,7 @@ test("strategy rows: four, in order, closed by default", async ({ page }) => {
   await expect(page.locator("#stocks .sg-st-tag")).toHaveText("Starts later");
 });
 
-test("a strategy row opens in place with chart, months and the past-trades fallback, and closes again", async ({ page }) => {
+test("a strategy row opens in place with chart, months and past trades, and closes again", async ({ page }) => {
   await page.goto("/stocky-signals", { waitUntil: "networkidle" });
   const btn = page.locator("#swing .sg-st-btn");
   await btn.click();
@@ -70,7 +70,9 @@ test("a strategy row opens in place with chart, months and the past-trades fallb
   }
   await expect(panel.getByRole("button", { name: "Show all history" })).toHaveAttribute("aria-pressed", "true");
   await expect(panel.getByRole("region", { name: /Monthly returns in percent/ })).toBeVisible();
-  await expect(panel.getByText("Trade-by-trade history is being added", { exact: false })).toBeVisible();
+  await expect(panel.getByRole("region", { name: /past trades/ }).locator("tbody tr")).toHaveCount(50);
+  await expect(panel.getByText("Trade-by-trade history is being added")).toHaveCount(0);
+  await panel.getByText("Daily results log").click();
   await expect(panel.getByRole("region", { name: /Latest daily results/ }).locator("tbody tr")).toHaveCount(30);
   await btn.click();
   await expect(btn).toHaveAttribute("aria-expanded", "false");
@@ -107,7 +109,8 @@ test("a range toggle presses and rebases the curve to 0", async ({ page }) => {
 
 test("the daily log under stocks keeps its 250-row cap", async ({ page }) => {
   await page.goto("/stocky-signals#stocks", { waitUntil: "networkidle" });
-  await expect(page.locator("#stocks-panel details.tr-data summary")).toHaveText("Show all 250 days");
+  await page.locator("#stocks-panel").getByText("Daily results log").click();
+  await expect(page.locator("#stocks-panel details.tr-data summary", { hasText: "Show all" })).toHaveText("Show all 250 days");
 });
 
 test("old addresses redirect permanently", async ({ request }) => {
@@ -256,4 +259,22 @@ test("is linked from the work index once", async ({ page }) => {
 test("the home page links to Stocky Signals once", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.locator("#work a[href='/stocky-signals']")).toHaveCount(1);
+});
+
+test("past trades: real only by default, backtest switch adds tagged rows, show more works", async ({ page }) => {
+  await page.goto("/stocky-signals#stocks", { waitUntil: "networkidle" });
+  const panel = page.locator("#stocks-panel");
+  const rows = panel.getByRole("region", { name: /past trades/ }).locator("tbody tr");
+  await expect(rows).toHaveCount(50);
+  await expect(panel.getByText("Backtest", { exact: true })).toHaveCount(0);
+  await panel.getByRole("button", { name: /Show 50 more/ }).click();
+  await expect(rows).toHaveCount(100);
+  await panel.getByRole("switch", { name: /Include backtest trades/ }).click();
+  await expect(rows).toHaveCount(50);
+  for (let i = 0; i < 3; i++) await panel.getByRole("button", { name: /Show 50 more/ }).click();
+  await expect(panel.getByText("Backtest", { exact: true }).first()).toBeVisible();
+  await page.locator("#option-selling .sg-st-btn").click();
+  const sell = page.locator("#option-selling-panel");
+  await expect(sell.getByRole("region", { name: /past trades/ }).getByRole("cell", { name: /^SELL NIFTY.* \/ BUY NIFTY/ }).first()).toBeVisible();
+  await expect(sell.getByText("Spread", { exact: true }).first()).toBeVisible();
 });
