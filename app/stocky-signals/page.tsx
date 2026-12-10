@@ -7,7 +7,6 @@ import Calculator from "@/stocky/components/Calculator";
 import Compare from "@/stocky/components/Compare";
 import Faq from "@/stocky/components/Faq";
 import HowItWorks from "@/stocky/components/HowItWorks";
-import { SHOW_REVIEWS } from "@/stocky/config";
 
 const title = "Stocky Signals: the trades I place, sent to Telegram";
 const description = `Calls for every entry, exit and hedge I place on my own account, in a private Telegram channel. Option buying, option selling, stocks and swing. From ${FROM_PRICE} a month. Not investment advice.`;
@@ -35,7 +34,7 @@ export default function StockySignalsPage() {
   return (
     <>
       <Hero />
-      {SHOW_REVIEWS && <Reviews />}
+      <Reviews />
       <Strategies />
       <Sec id="compare" hid="sx-compare-h" title="How do the strategies differ?" sub="Returns and drawdowns are percentages of each strategy's capital base."><Compare /></Sec>
       <Sec id="calculator" hid="sx-calc-h" title="Which strategies fit your capital?" sub="Enter what you would trade with."><Calculator /></Sec>

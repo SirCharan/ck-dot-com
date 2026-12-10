@@ -56,6 +56,3 @@ export const LEGAL_PUBLISHED = RA !== null;
 /** Shown exactly once on every Stocky Signals page that shows figures. */
 export const ATTRIBUTION =
   "Published results of the underlying strategies at full allocation, before brokerage and slippage. Not customer returns.";
-
-/** The review quotes name customers on plans with no paying members yet; off until the owner confirms they are real. */
-export const SHOW_REVIEWS = false;
