@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { PLANS, RA, TIERS } from "../src/stocky/config";
+import { PLANS, RA, SHOW_REVIEWS, TIERS } from "../src/stocky/config";
 import { formatINR } from "../src/stocky/pricing";
 
 /**
@@ -33,7 +33,7 @@ test("home: one h1, logos, CTA to pricing, indexable, dark ground", async ({ pag
 
 test("home: sections in order, nav to strategies, pricing page and FAQ", async ({ page }) => {
   await page.goto("/stocky-signals", { waitUntil: "networkidle" });
-  expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["reviews", "plans", "compare", "calculator", "how", "faq", "pricing"]);
+  expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual([...(SHOW_REVIEWS ? ["reviews"] : []), "plans", "compare", "calculator", "how", "faq", "pricing"]);
   for (const href of ["/stocky-signals#plans", "/stocky-signals/pricing", "/stocky-signals#faq"]) {
     await expect(page.locator(`header nav a[href='${href}']`)).toHaveCount(1);
   }
@@ -160,8 +160,12 @@ test("pricing: three tiers with prices, plans and what goes out today", async ({
 test("reviews: visible-to-AT cards, duplicate hidden under reduced motion; one logo shown", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/stocky-signals", { waitUntil: "networkidle" });
-  await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-rname")).toHaveText(["Nikhil", "Anshul", "Jyot Singh", "Nikhil"]);
-  await expect(page.locator("#reviews .sg-dup")).toBeHidden();
+  if (SHOW_REVIEWS) {
+    await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-rname")).toHaveText(["Nikhil", "Anshul", "Jyot Singh", "Nikhil"]);
+    await expect(page.locator("#reviews .sg-dup")).toBeHidden();
+  } else {
+    await expect(page.locator("#reviews")).toHaveCount(0);
+  }
   const opacities = await page.locator(".sg-slot .sg-logo").evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
   expect(opacities.filter((o) => o === "1")).toHaveLength(1);
   await expect(page.locator(".sg-brokers .sg-set:not(.sg-dup) .sg-bk:visible")).toHaveCount(4);
