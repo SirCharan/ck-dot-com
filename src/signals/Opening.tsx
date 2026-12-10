@@ -1,15 +1,19 @@
-import { FROM_PRICE } from "@/stocky/MainPage";
-import { Mark } from "./Hero";
+import { TIERS } from "@/stocky/config";
+import { formatINR } from "@/stocky/pricing";
+import { Mark, PRICING } from "./Shell";
 
+export const FROM_PRICE = formatINR(Math.min(...TIERS.map((t) => t.priceMonthly)));
+
+/** Closing panel and the home page's pointer to the pricing page. Keeps the old #pricing anchor. */
 export default function Opening() {
   return (
-    <section id="opening-soon" className="sg-open" aria-labelledby="sg-open-h">
+    <section id="pricing" className="sg-open" aria-labelledby="sg-open-h">
       <div className="sg-panel">
         <Mark className="sg-panel-mark" />
-        <p className="sg-kicker">Opening soon</p>
-        <h2 id="sg-open-h" className="sg-open-h">Reserve your spot before we go live</h2>
-        <a href="/stocky-signals#reserve" className="sg-btn sg-open-cta">Become a founding member</a>
-        <p className="sg-note">From {FROM_PRICE} a month · No payment until we launch</p>
+        <p className="sg-kicker">From {FROM_PRICE} a month</p>
+        <h2 id="sg-open-h" className="sg-open-h">Which tier fits you?</h2>
+        <a href={PRICING} className="sg-btn sg-open-cta">See pricing</a>
+        <p className="sg-note">Three tiers · Billed monthly on Topmate</p>
       </div>
     </section>
   );

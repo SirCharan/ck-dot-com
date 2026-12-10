@@ -1,0 +1,6 @@
+{
+  "option-buying": { "capturedAt": "", "trades": [] },
+  "option-selling": { "capturedAt": "", "trades": [] },
+  "stocks": { "capturedAt": "", "trades": [] },
+  "swing": { "capturedAt": "", "trades": [] }
+}

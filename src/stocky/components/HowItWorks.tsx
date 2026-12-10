@@ -1,19 +1,16 @@
-import { EXECUTION_LINE } from "../config";
-
 const STEPS = [
-  { h: "Pick a plan." },
-  { h: "Join its Telegram channel." },
-  { h: "Get each trade as one message." },
+  { h: "Pick a tier on the pricing page." },
+  { h: "Join it on Topmate." },
+  { h: "Get each call in a private Telegram channel." },
   { h: "Place it yourself, with any broker." },
 ];
 
+/** A call is what I did: instrument, side, price, time. No stop, no target. */
 const SIGNAL: [string, string][] = [
-  ["Instrument", "NIFTY 26000 CE, 8 Dec expiry"],
-  ["Direction", "Buy"],
-  ["Entry", "₹112 to ₹115"],
-  ["Stop loss", "₹92"],
-  ["Target", "₹150"],
-  ["Quantity", "1 lot"],
+  ["Instrument", "NIFTY 26000 CE, 16 Dec expiry"],
+  ["Side", "Sell"],
+  ["Price", "₹112.40"],
+  ["Time", "10:42:18 AM"],
 ];
 
 export default function HowItWorks() {
@@ -30,7 +27,6 @@ export default function HowItWorks() {
             </li>
           ))}
         </ol>
-        <p className="sx-how-exec">{EXECUTION_LINE}</p>
       </div>
 
       <figure className="sx-tg" aria-labelledby="sx-tg-cap">
@@ -40,8 +36,8 @@ export default function HowItWorks() {
         <div className="sx-tg-chat">
           <p className="sx-tg-day">Today</p>
           <div className="sx-tg-msg">
-            <p className="sx-tg-from">Stocky Signals · Option buying</p>
-            <p className="sx-tg-title">New trade</p>
+            <p className="sx-tg-from">Stocky Signals · Option selling</p>
+            <p className="sx-tg-title">Entry</p>
             <dl className="sx-tg-fields">
               {SIGNAL.map(([k, v]) => (
                 <div key={k}>
@@ -50,7 +46,7 @@ export default function HowItWorks() {
                 </div>
               ))}
             </dl>
-            <p className="sx-tg-note">Exit at the stop or the target, or at 3:15 PM if neither is hit.</p>
+            <p className="sx-tg-note">Exits and hedges come the same way, as their own messages.</p>
             <p className="sx-tg-time sx-n">
               <time>10:42 AM</time>
             </p>
