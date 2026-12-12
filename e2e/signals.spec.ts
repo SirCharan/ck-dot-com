@@ -184,18 +184,20 @@ test("imported sections: headings visible", async ({ page }) => {
   }
 });
 
-test("performance: heading, three tabs, tab switch, crypto tab", async ({ page }) => {
+test("performance: heading, four tabs, tab switch, crypto tab", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
   const sec = page.locator("#performance");
   await expect(sec.getByRole("heading", { level: 2 })).toHaveText("How has each plan done?");
   const tabs = sec.getByRole("tab");
-  await expect(tabs).toHaveText(["Option buying", "Option selling", "Crypto"]);
+  await expect(tabs).toHaveText(["My portfolio", "Option buying", "Option selling", "Crypto"]);
   await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
   await tabs.nth(1).click();
   await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "false");
   await tabs.nth(2).click();
   await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
+  await tabs.nth(3).click();
+  await expect(tabs.nth(3)).toHaveAttribute("aria-selected", "true");
 });
 
 test("subtitle stays on one line at 801px and up", async ({ page }) => {
@@ -354,4 +356,19 @@ test("guard: /stocky-signals still renders Stocks and Swing and its old sections
   await expect(page.locator(".sx-tg")).toContainText("Illustrative example.");
   await expect(page.locator(".sx-faq")).toContainText("Bought options can go to zero, and stocks can fall.");
   await expect(page.locator("figure.sg-phone-wrap")).toHaveCount(0);
+});
+
+test("performance: My portfolio tab first, selected, note with count and record link", async ({ page }) => {
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const tabs = page.locator("#performance [role=tab]");
+  await expect(tabs.first()).toHaveText("My portfolio");
+  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#sx-perf-panel svg").first()).toBeVisible();
+  const note = page.getByTestId("myport-note");
+  await expect(note).toBeVisible();
+  await expect(note).toContainText(/3 trades are left out/);
+  await expect(note).not.toContainText(/\b(live|verified)\b/i);
+  await expect(note.getByRole("link", { name: "See the full record" })).toHaveAttribute("href", "/track-record");
+  await page.getByRole("tab", { name: "Option buying" }).click();
+  await expect(page.getByTestId("myport-note")).toHaveCount(0);
 });

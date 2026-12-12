@@ -280,6 +280,11 @@ html body:has(.sg) { background: var(--sg-ground); }
   --sx-mono: var(--sg-mono);
 }
 
+/* My portfolio basis note, under the chart */
+.sg-mynote { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--sx-line); font-size: 14px; line-height: 21px; color: var(--sg-nav); text-wrap: pretty; }
+.sg-mynote a { color: var(--sg-lime-text); text-decoration: underline; text-underline-offset: 3px; }
+.sg-mynote a:hover { color: var(--sg-lime-hover); }
+
 @keyframes sg-flow { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
 @keyframes sg-marquee { to { transform: translateX(-50%); } }
 @keyframes sg-reveal { to { transform: translateY(0); } }

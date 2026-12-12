@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { Pt } from "@/paper/pages/track-record/chartMath";
 import type { Stats } from "../curves";
 import RangeCurve from "./RangeCurve";
@@ -15,7 +15,7 @@ export interface PerfPlan {
 }
 
 /** Plan chip-tabs over one large chart and the selected plan's four tiles. Server HTML shows the first plan in full. */
-export default function Performance({ plans, captionId }: { plans: PerfPlan[]; captionId: string }) {
+export default function Performance({ plans, captionId, notes }: { plans: PerfPlan[]; captionId: string; notes?: Record<string, ReactNode> }) {
   const [sel, setSel] = useState(0);
   const [touched, setTouched] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -71,6 +71,7 @@ export default function Performance({ plans, captionId }: { plans: PerfPlan[]; c
             captionId={captionId}
             label={`${p.name}, cumulative return in percent of the capital base`}
           />
+          {notes?.[p.slug]}
         </div>
         <Tiles stats={p.stats} start={p.start} />
       </div>
