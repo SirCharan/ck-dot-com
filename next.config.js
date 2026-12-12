@@ -13,10 +13,6 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/stocky-signals/all-three", destination: "/stocky-signals", permanent: false },
-      // The dark design moved from /signals to /stocky-signals; old plan pages open their row on the home page.
-      { source: "/signals", destination: "/stocky-signals", permanent: true },
-      { source: "/signals/:path*", destination: "/stocky-signals", permanent: true },
-      { source: "/stocky-signals/:plan(option-buying|option-selling|stocks|swing)", destination: "/stocky-signals#:plan", permanent: true },
       // /whispr kept as a redirect for old links; /openwispr is served in-place (rewrite below).
       {
         source: "/whispr",

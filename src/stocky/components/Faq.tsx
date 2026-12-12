@@ -1,28 +1,4 @@
-import { PLANS } from "../config";
-
-const list = (names: string[]) =>
-  names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-
-const running = PLANS.filter((p) => p.deliveringToday).map((p) => p.name);
-const later = PLANS.filter((p) => !p.deliveringToday).map((p) => p.name.toLowerCase());
-
 const ITEMS: { q: string; a: string }[] = [
-  {
-    q: "Do calls come with a stop loss or a target?",
-    a: "No. A call says what I did: the instrument, buy or sell, the price and the time. You set your own risk.",
-  },
-  {
-    q: "How soon after my trade does a call arrive?",
-    a: "Once my order fills, usually within a minute. The price can move in that time.",
-  },
-  ...(later.length
-    ? [
-        {
-          q: "Why do some strategies say they start later?",
-          a: `I only send trades I place on my own account. ${running.length ? `${list(running)} runs there today. ` : ""}Calls for ${list(later)} start when I run them too.`,
-        },
-      ]
-    : []),
   {
     q: "Can I lose more than I put in?",
     a: "Yes, with option selling. A sold option can lose far more than the premium collected. Bought options can go to zero, and stocks can fall.",
@@ -33,11 +9,15 @@ const ITEMS: { q: string; a: string }[] = [
   },
   {
     q: "Is this investment advice?",
-    a: "No. Every member gets the same calls. They do not consider your situation.",
+    a: "No. Every subscriber gets the same signals. They do not consider your situation.",
   },
   {
-    q: "Can I cancel?",
-    a: "Yes, anytime on Topmate. You keep access to the end of the month you paid for. There are no refunds.",
+    q: "Can I get my money back?",
+    a: "Yes, in full, within seven days of your first payment. After that, cancel anytime.",
+  },
+  {
+    q: "When does it start?",
+    a: "There is no date yet. Founding members hear first.",
   },
 ];
 

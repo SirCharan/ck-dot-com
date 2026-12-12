@@ -15,7 +15,7 @@ Track record: built Stocky, a fine-tuned Claude system trading the Indian stock 
 - [Writings](https://charandeepkapoor.com/blog): Essays on crypto, quant trading, protected perps, DeFi, markets, AI, life philosophy
 - [Delta Exchange](https://charandeepkapoor.com/delta): Current role — AI Product Manager
 - [Indian Stock Market](https://charandeepkapoor.com/markets): The Stocky story — Claude-driven Zerodha trading, verified
-- [Stocky Signals](https://charandeepkapoor.com/stocky-signals): Trade calls on Telegram for the entries, exits and hedges I place on my own account. Four strategies (option buying, option selling, stocks, swing) sold in three monthly tiers on Topmate from Rs 299 a month; pricing at https://charandeepkapoor.com/stocky-signals/pricing.
+- [Stocky Signals](https://charandeepkapoor.com/stocky-signals): Telegram trade signals in four plans (option buying, option selling, stocks, swing), from Rs 299 a month. Opening soon; founding members can reserve a plan and pay nothing until signals start.
 - [Résumé](https://charandeepkapoor.com/resume): Experience, skills, education, certifications
 - [Live Track Record](https://charandeepkapoor.com/track-record): Live Dhan trading P&L, Sharpe, drawdown, win rate — updated daily
 

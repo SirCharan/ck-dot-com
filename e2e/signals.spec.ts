@@ -1,0 +1,160 @@
+import { expect, test } from "@playwright/test";
+import { PLANS } from "../src/stocky/config";
+import { formatINR } from "../src/stocky/pricing";
+
+/** /signals: hero-only page. One h1, four rotating logos, noindex, no sideways scroll on a phone. */
+
+test("hero: one h1, four logos, CTA, noindex", async ({ page }) => {
+  const res = await page.goto("/signals", { waitUntil: "networkidle" });
+  expect(res?.status()).toBe(200);
+  const h1 = page.getByRole("heading", { level: 1 });
+  await expect(h1).toHaveCount(1);
+  await expect(h1).toContainText("Trade smarter.");
+  await expect(h1).toContainText("the best");
+  await expect(h1).toContainText("AI Agents.");
+  await expect(page.locator(".sg-slot .sg-logo")).toHaveCount(4);
+  await expect(page.locator("main a.sg-cta")).toHaveAttribute("href", "/stocky-signals#reserve");
+  await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", /noindex/);
+});
+
+test("375px: nothing scrolls sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+  expect(fits).toBe(true);
+});
+
+test("reduced motion: one logo visible", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const opacities = await page.locator(".sg-slot .sg-logo").evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
+  expect(opacities.filter((o) => o === "1")).toHaveLength(1);
+});
+
+test("reviews: five cards in order, opening-soon block, no tryjuice", async ({ page }) => {
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-review")).toHaveCount(5);
+  await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-rname")).toHaveText(["Nikhil", "Anshul", "Aman", "Jyot Singh", "Nikhil"]);
+  const open = page.locator("#opening-soon");
+  await expect(open.getByRole("heading", { level: 2 })).toHaveText("Reserve your spot before we go live");
+  await expect(open.locator("a[href='/stocky-signals#reserve']")).toHaveCount(1);
+  await expect(open.locator(".sg-note")).toContainText("No payment until we launch");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  expect(await page.content()).not.toContain("tryjuice");
+});
+
+test("subtitle row, six titles, source logos, Claude hub, no company names", async ({ page }) => {
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.locator(".sg-h1 .sg-line").nth(1)).toHaveText(/With signals from the best\s*Claude, ChatGPT, Grok, Gemini\s*AI Agents\./);
+  const flow = page.locator(".sg-flow");
+  await expect(flow).toHaveAttribute("aria-label", /from sources such as Moneycontrol, ET Now, LiveMint, Tijori, Tickertape, Sensibull, Opstra, Trendlyne, Screener, StockEdge, TradingView and Chartink flow into Claude/);
+  await expect(flow.locator(".sg-tile-label")).toHaveText(["News", "Research", "Option data", "Quant analysis", "Fundamental analysis", "Chart technical analysis"]);
+  const imgs = flow.locator(".sg-tile img");
+  expect(await imgs.count()).toBeGreaterThanOrEqual(12);
+  for (const img of await imgs.all()) {
+    await img.scrollIntoViewIfNeeded();
+    expect(await img.getAttribute("src")).toMatch(/^\/images\/signals\/sources\//);
+    await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
+  }
+  const hub = flow.locator(".sg-hub img");
+  await expect(hub).toHaveAttribute("src", "/images/signals/claude-color.svg");
+  await expect.poll(() => hub.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
+  const text = await flow.innerText();
+  for (const name of ["Tijori", "Sensibull", "TradingView", "Moneycontrol"]) expect(text).not.toContain(name);
+  const html = await page.content();
+  expect(html).not.toContain("google.com/s2");
+  expect(html).not.toContain("tryjuice");
+  const hero = await page.locator("section.sg-hero").innerText();
+  expect(hero).not.toContain("RELIANCE");
+  expect(hero.toUpperCase()).not.toContain("SAMPLE");
+});
+
+test("reviews marquee: five visible-to-AT cards in order, duplicate hidden under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-review")).toHaveCount(5);
+  await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-rname")).toHaveText(["Nikhil", "Anshul", "Aman", "Jyot Singh", "Nikhil"]);
+  await expect(page.locator("#reviews .sg-dup")).toBeHidden();
+});
+
+const PLAN_CARDS = [
+  ["Swing trading", "swing"],
+  ["Option buying", "option-buying"],
+  ["Option selling", "option-selling"],
+  ["Stocks", "stocks"],
+] as const;
+const CRYPTO_HREF = "https://www.drishtisignals.in/";
+
+test("sections in order, plan cards match config, dark ground", async ({ page }) => {
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["reviews", "plans", "performance", "compare", "calculator", "how", "faq", "opening-soon"]);
+  await expect(page.locator("header nav a[href='#plans']")).toHaveCount(1);
+  await expect(page.locator("header nav a[href='#performance']")).toHaveCount(1);
+  const cards = page.locator("#plans a.sg-pc");
+  await expect(cards).toHaveCount(5);
+  for (const [i, [title, slug]] of PLAN_CARDS.entries()) {
+    const card = cards.nth(i);
+    await expect(card.locator(".sg-pc-title")).toHaveText(title);
+    await expect(card).toHaveAttribute("href", `/stocky-signals/${slug}`);
+    const plan = PLANS.find((p) => p.slug === slug)!;
+    await expect(card.locator(".sg-pc-price")).toHaveText(`${formatINR(plan.priceMonthly)} a month`);
+  }
+  const crypto = cards.nth(4);
+  await expect(crypto.locator(".sg-pc-title")).toHaveText("Crypto");
+  await expect(crypto).toHaveAttribute("href", CRYPTO_HREF);
+  await expect(crypto).toHaveAttribute("rel", /noopener/);
+  await expect(crypto.locator(".sg-pc-price")).toHaveText(`${formatINR(499)} a month`);
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(30, 36, 37)");
+});
+
+test("imported sections: four headings visible", async ({ page }) => {
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  for (const [id, h] of [["compare", "How do the plans differ?"], ["calculator", "Which plans fit your capital?"], ["how", "How does it work?"], ["faq", "Other questions"]]) {
+    await expect(page.locator(`#${id}`).getByRole("heading", { level: 2, name: h })).toBeVisible();
+  }
+});
+
+test("performance: heading, five tabs, tab switch, crypto tab", async ({ page }) => {
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const sec = page.locator("#performance");
+  await expect(sec.getByRole("heading", { level: 2 })).toHaveText("How has each plan done?");
+  const tabs = sec.getByRole("tab");
+  await expect(tabs).toHaveCount(5);
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+  await tabs.nth(1).click();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "false");
+  await tabs.nth(4).click();
+  await expect(tabs.nth(4)).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.nth(4)).toHaveText("Crypto");
+});
+
+test("subtitle stays on one line at 801px and up", async ({ page }) => {
+  for (const w of [801, 900, 1024, 1440]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("/signals", { waitUntil: "networkidle" });
+    const { h, fs } = await page.evaluate(() => {
+      const el = document.querySelectorAll(".sg-line")[1].firstElementChild as HTMLElement;
+      return { h: el.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(el).fontSize) };
+    });
+    expect(h, `width ${w}`).toBeLessThan(fs * 1.25 * 1.5);
+  }
+});
+
+// brokers strip: logos only, named by alt text
+test("brokers: strip shows the four brokers by name", async ({ page }) => {
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const strip = page.locator(".sg-brokers");
+  await expect(strip).toHaveAttribute("aria-label", "Brokers");
+  for (const name of ["Dhan", "Zerodha", "Groww", "Delta Exchange"]) {
+    await expect(strip.getByRole("img", { name, exact: true })).toHaveCount(1);
+  }
+});
+
+test("brokers: duplicate set is hidden under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  await expect(page.locator(".sg-brokers .sg-dup")).toBeHidden();
+  await expect(page.locator(".sg-brokers .sg-set:not(.sg-dup) .sg-bk:visible")).toHaveCount(4);
+});

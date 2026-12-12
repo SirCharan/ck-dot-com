@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { describeCapital, groupINR, parseRupees } from "../calc";
-import { PLANS } from "../config";
+import { BUNDLE, PLANS } from "../config";
 import { formatINR } from "../pricing";
 
 const CHIPS = [10000, 50000, 100000];
+const ITEMS = [...PLANS, BUNDLE];
 
 /** Rupee input → the plans it covers and what the next one needs. Server HTML shows the ₹10,000 result. */
 export default function Calculator({ initial = 10000 }: { initial?: number }) {
@@ -45,7 +46,7 @@ export default function Calculator({ initial = 10000 }: { initial?: number }) {
           {r.next && <p className="sx-calc-next">{r.next}</p>}
         </div>
         <ul className="sx-calc-list">
-          {PLANS.map((it) => {
+          {ITEMS.map((it) => {
             const ok = r.covered.includes(it.slug);
             return (
               <li key={it.slug} className={ok ? "is-ok" : undefined} data-covered={ok ? "yes" : "no"}>

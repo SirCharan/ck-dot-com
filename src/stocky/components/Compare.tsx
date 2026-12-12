@@ -3,7 +3,7 @@ import { PLANS } from "../config";
 import { getCurve } from "../curves";
 import { formatINR } from "../pricing";
 
-/** One table across the four strategies. On phones it scrolls inside its own box with the row labels pinned. */
+/** One table across the four plans. On phones it scrolls inside its own box with the row labels pinned. */
 export default function Compare() {
   const cols = PLANS.map((p) => ({ p, c: getCurve(p.slug) }));
   const rows: { label: string; cell: (x: (typeof cols)[number]) => React.ReactNode; num?: boolean }[] = [
@@ -23,11 +23,12 @@ export default function Compare() {
     },
     { label: "Max drawdown", num: true, cell: ({ c }) => <span className="sx-neg">{signedPct(c.stats.maxDrawdown)}</span> },
     { label: "Positive months", num: true, cell: ({ c }) => `${c.stats.positiveMonths} of ${c.stats.months}` },
+    { label: "Price", num: true, cell: ({ p }) => `${formatINR(p.priceMonthly)} a month` },
   ];
   return (
     <div className="sx-cmp" role="region" aria-labelledby="sx-compare-h" tabIndex={0} data-lenis-prevent>
       <table>
-        <caption className="sx-vh">The four strategies side by side. Returns and drawdowns are percentages of each strategy&apos;s capital base.</caption>
+        <caption className="sx-vh">The four plans side by side. Returns and drawdowns are percentages of each plan&apos;s capital base.</caption>
         <thead>
           <tr>
             <td />
