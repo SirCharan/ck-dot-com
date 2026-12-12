@@ -1,0 +1,59 @@
+"use client";
+
+import { useState } from "react";
+import { formatINR } from "@/stocky/pricing";
+import { TIERS, YEARLY_PCT, yearlyPrice } from "./pricing";
+
+type Billing = "monthly" | "yearly";
+
+export default function PricingTiers() {
+  const [billing, setBilling] = useState<Billing>("monthly");
+  const yearly = billing === "yearly";
+
+  return (
+    <>
+      <div className="sg-bill" role="group" aria-label="Billing period">
+        {(["monthly", "yearly"] as const).map((b) => (
+          <button key={b} type="button" className="sg-bill-btn" aria-pressed={billing === b} onClick={() => setBilling(b)}>
+            {b === "monthly" ? "Monthly" : <>Yearly <span className="sg-bill-off">save {YEARLY_PCT}%</span></>}
+          </button>
+        ))}
+      </div>
+
+      <ul className="sg-tiers">
+        {TIERS.map((t) => {
+          const y = yearlyPrice(t.monthly);
+          const featured = !!t.includes;
+          return (
+            <li key={t.slug} className={featured ? "sg-tier sg-tier-full" : "sg-tier"} data-tier={t.slug}>
+              <h2 className="sg-tier-name">{t.name}</h2>
+              <p className="sg-tier-desc">{t.desc}</p>
+
+              <div className="sg-tier-price">
+                <span className="sg-tier-num">{formatINR(yearly ? y.perMonth : t.monthly)}</span>
+                <span className="sg-tier-per">a month</span>
+              </div>
+              <p className="sg-tier-billed">{yearly ? `Billed ${formatINR(y.total)} once a year` : "Billed every month"}</p>
+              <p className="sg-tier-saved">{yearly ? `You save ${formatINR(y.saved)} a year` : `Pay yearly and save ${formatINR(y.saved)}`}</p>
+
+              {t.includes && (
+                <ul className="sg-tier-inc" aria-label={`${t.name} includes`}>
+                  {t.includes.map((i) => (
+                    <li key={i.name}>
+                      <span className="sg-tier-inc-name">{i.name}</span>
+                      <span className="sg-tier-inc-note">{i.note}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <a href="/stocky-signals#reserve" className={featured ? "sg-btn sg-tier-cta" : "sg-btn sg-tier-cta sg-btn-ghost"}>
+                Reserve your spot
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}

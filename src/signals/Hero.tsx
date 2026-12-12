@@ -1,32 +1,15 @@
 import Flow from "./Flow";
+import Header from "./Header";
 import Phone from "./Phone";
 
-const LOGOS = ["claude", "chatgpt", "grok", "gemini"];
+export { Mark } from "./Mark";
 
-export function Mark({ className = "sg-mark" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M18.36 6.64A9 9 0 1 0 21 12" />
-      <line x1="12" y1="12" x2="20" y2="4" />
-    </svg>
-  );
-}
+const LOGOS = ["claude", "chatgpt", "grok", "gemini"];
 
 export default function Hero({ children }: { children?: React.ReactNode }) {
   return (
     <>
-      <header className="sg-header">
-        <a href="/stocky-signals" className="sg-brand">
-          <Mark />
-          <span>Stocky Signals</span>
-        </a>
-        <nav className="sg-nav" aria-label="Primary">
-          <a href="#plans">Plans</a>
-          <a href="#performance">Performance</a>
-          <a href="/stocky-signals#pricing">Pricing</a>
-        </nav>
-        <a href="/stocky-signals#reserve" className="sg-btn sg-header-cta">Reserve your spot</a>
-      </header>
+      <Header />
 
       <main>
         <section className="sg-hero" aria-label="Stocky Signals">

@@ -431,3 +431,69 @@ html body:has(.sg) { background: var(--sg-ground); }
 @media (prefers-reduced-motion: reduce) {
   .sg-phone-wrap, .sg-thread > .sg-msg { animation: none; transform: none; opacity: 1; }
 }
+
+/* pricing page (/signals/pricing, Pricing.tsx): billing switch and three tiers, the last one emphasised */
+.sg-pricing { margin-top: 48px; }
+.sg-pricing-h { margin: 0 0 16px; font-size: clamp(40px, 5vw, 56px); line-height: 1.05; font-weight: 500; letter-spacing: -0.03em; }
+.sg-pricing .sg-sub { margin: 0 0 40px; }
+.sg-nav a[aria-current="page"] { color: var(--sg-ink); }
+
+.sg-bill { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 32px; border: 1px solid var(--sg-card-line); border-radius: 9999px; background: var(--sg-panel); }
+.sg-bill-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 20px; border: 0; border-radius: 9999px;
+  background: transparent; color: var(--sg-nav); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.sg-bill-btn:hover { color: var(--sg-ink); }
+.sg-bill-btn[aria-pressed="true"] { background: var(--sg-card-inner); color: var(--sg-ink); }
+.sg-bill-off { font-family: var(--sg-mono); font-size: 12px; color: var(--sg-lime-text); }
+
+.sg-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; list-style: none; margin: 0; padding: 0; }
+.sg-tier {
+  display: flex; flex-direction: column; padding: 28px; border-radius: 16px;
+  background: var(--sg-card); border: 1px solid var(--sg-card-line);
+}
+.sg-tier-full {
+  background-color: var(--sg-panel);
+  background-image: radial-gradient(var(--sg-dots) 1px, transparent 1px); background-size: 24px 24px;
+  border-color: var(--sg-lime-border);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sg-lime-text) 8%, transparent);
+}
+.sg-tier-name { margin: 0; font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: -0.5px; }
+.sg-tier-full .sg-tier-name { color: var(--sg-lime-text); }
+.sg-tier-desc { margin-top: 8px; min-height: 60px; font-size: 15px; line-height: 20px; color: var(--sg-nav); }
+.sg-tier-price { margin-top: 24px; display: flex; align-items: baseline; gap: 6px; }
+.sg-tier-num { font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.sg-tier-per { font-size: 15px; color: var(--sg-nav); }
+.sg-tier-billed, .sg-tier-saved { font-family: var(--sg-mono); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.sg-tier-billed { margin-top: 8px; color: var(--sg-nav); }
+.sg-tier-saved { margin: 2px 0 28px; color: var(--sg-gain); }
+.sg-tier-inc { list-style: none; margin: 0 0 28px; padding: 0; border-top: 1px solid var(--sg-card-line); }
+.sg-tier-inc li { display: grid; grid-template-columns: 14px minmax(0, 1fr); column-gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--sg-card-line); }
+.sg-tier-inc li::before { content: ""; grid-row: 1 / span 2; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--sg-lime-text); }
+.sg-tier-inc-name { font-size: 15px; line-height: 22px; font-weight: 500; }
+.sg-tier-inc-note { font-size: 13px; line-height: 18px; color: var(--sg-mute); }
+.sg-tier-cta { margin-top: auto; height: 52px; padding: 0 24px; }
+.sg-btn-ghost { background: transparent; color: var(--sg-ink); border-color: var(--sg-nav-rule); }
+.sg-btn-ghost:hover { background: var(--sg-card-inner); border-color: var(--sg-card-inner); }
+
+/* wide: the full portfolio card gets more room and lays its four parts out two by two */
+@media (min-width: 1100px) {
+  .sg-tiers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.45fr); }
+  .sg-tier-inc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+}
+@media (max-width: 899px) {
+  .sg-tiers { grid-template-columns: minmax(0, 1fr); }
+  .sg-tier-full { order: -1; }
+  .sg-tier-desc { min-height: 0; }
+}
+
+/* home plan cards: the card title is the link (stretched over the card) so the price slot can link to /signals/pricing */
+.sg-pc { position: relative; }
+.sg-pc-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.sg-pc-link:focus-visible { outline: none; }
+.sg-pc:has(.sg-pc-link:focus-visible) { outline: 2px solid var(--sg-lime-text); outline-offset: 3px; }
+.sg-pc:has(.sg-pc-link:hover) { border-color: var(--sg-lime-text); }
+a.sg-pc-price { position: relative; z-index: 1; align-self: flex-start; color: var(--sg-nav); text-decoration: underline; text-decoration-color: var(--sg-nav-rule); text-underline-offset: 4px; transition: color 150ms ease; }
+a.sg-pc-price:hover { color: var(--sg-lime-text); }
+span.sg-pc-price.sg-pc-quiet { color: var(--sg-nav); }
