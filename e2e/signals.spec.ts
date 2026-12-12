@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { PLANS } from "../src/stocky/config";
-import { formatINR } from "../src/stocky/pricing";
 
 /** /signals: hero-only page. One h1, four rotating logos, noindex, no sideways scroll on a phone. */
 
@@ -86,26 +85,37 @@ const PLAN_CARDS = [
 ] as const;
 const CRYPTO_HREF = "https://www.drishtisignals.in/";
 
-test("sections in order, plan cards match config, dark ground", async ({ page }) => {
+test("sections in order, plan cards link to plans and pricing, dark ground", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
   expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["reviews", "plans", "performance", "compare", "calculator", "how", "faq", "opening-soon"]);
   await expect(page.locator("header nav a[href='#plans']")).toHaveCount(1);
   await expect(page.locator("header nav a[href='#performance']")).toHaveCount(1);
-  const cards = page.locator("#plans a.sg-pc");
+  await expect(page.locator("#sg-plans-h")).toHaveText("Five strategies");
+  const cards = page.locator("#plans .sg-pc");
   await expect(cards).toHaveCount(5);
   for (const [i, [title, slug]] of PLAN_CARDS.entries()) {
     const card = cards.nth(i);
     await expect(card.locator(".sg-pc-title")).toHaveText(title);
-    await expect(card).toHaveAttribute("href", `/stocky-signals/${slug}`);
+    await expect(card.locator("a.sg-pc-link")).toHaveAttribute("href", `/stocky-signals/${slug}`);
     const plan = PLANS.find((p) => p.slug === slug)!;
-    await expect(card.locator(".sg-pc-price")).toHaveText(`${formatINR(plan.priceMonthly)} a month`);
+    await expect(card.locator(".sg-pc-desc")).toHaveText(plan.instruments);
+    await expect(card.locator("a.sg-pc-price")).toHaveText("See pricing");
+    await expect(card.locator("a.sg-pc-price")).toHaveAttribute("href", "/signals/pricing");
   }
   const crypto = cards.nth(4);
   await expect(crypto.locator(".sg-pc-title")).toHaveText("Crypto");
   await expect(crypto).toHaveAttribute("href", CRYPTO_HREF);
   await expect(crypto).toHaveAttribute("rel", /noopener/);
-  await expect(crypto.locator(".sg-pc-price")).toHaveText(`${formatINR(499)} a month`);
+  await expect(crypto.locator(".sg-pc-price")).toHaveText("See pricing");
+  expect(await page.locator("#plans").innerText()).not.toMatch(/₹/);
+  await expect(page.locator("#opening-soon .sg-note")).toContainText("From ₹499 a month");
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(30, 36, 37)");
+});
+
+test("plan card: clicking the title opens the plan, See pricing opens the pricing page", async ({ page }) => {
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  await page.locator("#plans .sg-pc").first().locator("a.sg-pc-price").click();
+  await expect(page).toHaveURL(/\/signals\/pricing$/);
 });
 
 test("imported sections: four headings visible", async ({ page }) => {
