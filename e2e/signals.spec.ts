@@ -158,3 +158,26 @@ test("brokers: duplicate set is hidden under reduced motion", async ({ page }) =
   await expect(page.locator(".sg-brokers .sg-dup")).toBeHidden();
   await expect(page.locator(".sg-brokers .sg-set:not(.sg-dup) .sg-bk:visible")).toHaveCount(4);
 });
+
+test("phone mock: right of the flow at 1440 with the signal and lots exchange; no overflow at 390", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const phone = page.locator("section.sg-hero figure.sg-phone-wrap");
+  await expect(phone).toBeVisible();
+  await expect(phone).toHaveAttribute("aria-label", /Claude bot/);
+  await expect(phone).toContainText("NIFTY 26000 CE");
+  await expect(phone).toContainText("How many lots?");
+  await expect(phone).toContainText("take 2 lots");
+  await expect(phone).toContainText("keep the SL");
+  await expect(phone.getByRole("heading")).toHaveCount(0);
+  const p = (await phone.boundingBox())!;
+  const flow = (await page.locator(".sg-flow").boundingBox())!;
+  expect(p.x).toBeGreaterThan(flow.x + flow.width);
+  expect(p.y + p.height).toBeLessThanOrEqual(900);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  await expect(phone).toBeVisible();
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+  expect(fits).toBe(true);
+});
