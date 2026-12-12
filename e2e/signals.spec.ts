@@ -77,6 +77,31 @@ test("reviews marquee: five visible-to-AT cards in order, duplicate hidden under
   await expect(page.locator("#reviews .sg-dup")).toBeHidden();
 });
 
+const REVIEW_NAMES = ["Nikhil", "Anshul", "Aman", "Jyot Singh", "Nikhil"];
+const REVIEW_QUOTES = [
+  "Best trading signals I've followed. Clear entries, clear exits.",
+  "Actually made money this month for the first time in years.",
+  "The risk management is what sets this apart. Stop losses actually work.",
+  "I placed every trade myself, on my own broker. Just followed the signals.",
+  "Clear entries, clear exits. No noise, no reels, no hype.",
+];
+
+test("reviews cards: one list to assistive tech, text unchanged, keyboard reachable, no overflow at 390", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const strip = page.getByRole("group", { name: "Trader reviews" });
+  await expect(page.locator("#sg-reviews-h")).toBeVisible();
+  const lists = strip.getByRole("list");
+  await expect(lists).toHaveCount(1);
+  await expect(lists.getByRole("listitem")).toHaveCount(5);
+  await expect(strip.locator("ul:not([aria-hidden]) .sg-rname")).toHaveText(REVIEW_NAMES);
+  await expect(strip.locator("ul:not([aria-hidden]) blockquote")).toHaveText(REVIEW_QUOTES.map((q) => `“${q}”`));
+  await expect(strip.locator("ul:not([aria-hidden]) .sg-plan")).toHaveText(["Option Selling", "Stocks", "Option Buying", "Option Selling", "Option Buying"]);
+  await strip.focus();
+  await expect(strip).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
 const PLAN_CARDS = [
   ["Option buying", "option-buying"],
   ["Option selling", "option-selling"],

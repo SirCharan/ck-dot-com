@@ -11,20 +11,24 @@ const initials = (name: string) => name.split(" ").map((w) => w[0]).join("");
 export default function Reviews() {
   return (
     <section id="reviews" className="sg-reviews" aria-labelledby="sg-reviews-h">
-      <h2 id="sg-reviews-h" className="sg-vh">What traders say</h2>
+      <h2 id="sg-reviews-h" className="sg-h2 sg-reviews-h">What do traders say?</h2>
       <div className="sg-strip" role="group" aria-label="Trader reviews" tabIndex={0}>
         <div className="sg-track">
           {[false, true].map((dup) => (
-            <div key={String(dup)} className={dup ? "sg-set sg-dup" : "sg-set"} aria-hidden={dup || undefined}>
+            <ul key={String(dup)} role="list" className={dup ? "sg-set sg-dup" : "sg-set"} aria-hidden={dup || undefined}>
               {REVIEWS.map((r, i) => (
-                <figure key={i} className="sg-review">
-                  <span className="sg-initials" aria-hidden="true">{initials(r.name)}</span>
-                  <figcaption className="sg-rname">{r.name}</figcaption>
-                  <blockquote className="sg-quote">“{r.quote}”</blockquote>
-                  <span className="sg-plan">{r.plan}</span>
-                </figure>
+                <li key={i} className="sg-review">
+                  <figure className="sg-rcard">
+                    <blockquote className="sg-quote">“{r.quote}”</blockquote>
+                    <figcaption className="sg-rfoot">
+                      <span className="sg-initials" aria-hidden="true">{initials(r.name)}</span>
+                      <span className="sg-rname">{r.name}</span>
+                      <span className="sg-plan">{r.plan}</span>
+                    </figcaption>
+                  </figure>
+                </li>
               ))}
-            </div>
+            </ul>
           ))}
         </div>
       </div>
