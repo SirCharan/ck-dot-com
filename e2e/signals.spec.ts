@@ -220,3 +220,54 @@ test("stocks and swing are gone from plan cards, performance tabs and FAQ", asyn
   await expect(page.locator("#plans [data-plan='stocks'], #plans [data-plan='swing']")).toHaveCount(0);
   expect(await page.locator("main").innerText()).not.toMatch(/five strategies|four plans|all four/i);
 });
+
+test("how it works: four steps beside the animated phone, the acted-out step lit, notice shown", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const how = page.locator("#how");
+  await how.scrollIntoViewIfNeeded();
+  await expect(how.locator(".sg-step-h")).toHaveText([
+    "Pick a plan and join its channel.",
+    "Get each trade as one message.",
+    "Ask the bot about it.",
+    "Place it yourself, with any broker.",
+  ]);
+  await expect(how).toContainText("One-tap execution on Dhan is coming.");
+  await expect(how.locator(".sg-how-cap")).toHaveText("Illustrative example. Not a real trade or a recommendation.");
+  const phone = how.locator("figure.sg-phone-wrap");
+  await expect(phone).toBeVisible();
+  await expect(how.locator(".sg-step[data-active]")).toHaveCount(1);
+  // the signal card lights step 2, the lots question lights step 3
+  await expect(phone.locator(".sg-signal")).toBeVisible({ timeout: 10_000 });
+  await expect(how.locator(".sg-step").nth(1)).toHaveAttribute("data-active", "true");
+  await expect(how.locator(".sg-step").nth(2)).toHaveAttribute("data-active", "true", { timeout: 20_000 });
+  const p = (await phone.boundingBox())!;
+  const steps = (await how.locator(".sg-steps").boundingBox())!;
+  expect(p.x).toBeGreaterThan(steps.x + steps.width);
+});
+
+test("two phones keep their own state; only the one in view plays", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const hero = page.locator("section.sg-hero figure.sg-phone-wrap");
+  const how = page.locator("#how figure.sg-phone-wrap");
+  await expect(page.locator("figure.sg-phone-wrap")).toHaveCount(2);
+  await expect(how).toHaveAttribute("data-step", "0"); // off-screen: waiting at the start
+  await how.scrollIntoViewIfNeeded();
+  await expect.poll(async () => Number(await how.getAttribute("data-step")), { timeout: 15_000 }).toBeGreaterThan(3);
+  const heroStep = await hero.getAttribute("data-step"); // hero is off-screen now, so it must hold still
+  await page.waitForTimeout(3000);
+  expect(await hero.getAttribute("data-step")).toBe(heroStep);
+});
+
+test("how it works at 390: phone sits below the steps, nothing scrolls sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const how = page.locator("#how");
+  const phone = (await how.locator("figure.sg-phone-wrap").boundingBox())!;
+  const steps = (await how.locator(".sg-steps").boundingBox())!;
+  expect(phone.y).toBeGreaterThan(steps.y + steps.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});

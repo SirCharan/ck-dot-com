@@ -313,21 +313,40 @@ html body:has(.sg) { background: var(--sg-ground); }
   .sg-sx .sg-cmp thead th { font-size: 0.9375rem; }
 }
 .sg-sx .sx-cmp:focus-visible, .sg-sx .sx-faq-item summary:focus-visible { outline-offset: -2px; }
-.sg-sx .sx-tg-cap { background: var(--sg-card); box-shadow: inset 0 0 0 1px var(--sg-card-line); }
-.sg-sx .sx-tg-cap strong { color: var(--sg-ink); }
 .sg-sx .sx-faq-item summary { transition: color 150ms ease; }
 .sg-sx .sx-faq-item summary:hover { color: var(--sg-lime-text); }
 .sg-sx .sx-calc-in, .sg-sx .sx-calc-out { border-radius: 12px; }
 
-/* how it works: steps as one ruled list that fills the height of the sample message */
-.sg-sx .sx-how { align-items: stretch; }
-.sg-sx .sx-how-steps { display: flex; flex-direction: column; }
-.sg-sx .sx-steps { flex: 1; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 0; }
-.sg-sx .sx-steps li { grid-template-columns: 3rem minmax(0, 1fr); align-items: center; gap: 0; border-top: 1px solid var(--sg-card-line); }
-.sg-sx .sx-steps li:last-child { border-bottom: 1px solid var(--sg-card-line); }
-.sg-sx .sx-steps h3 { margin: 0; font-size: 1.25rem; font-weight: 500; }
-.sg-sx .sx-how-exec { margin-top: 20px; padding-top: 0; box-shadow: none; color: var(--sg-nav); font-weight: 400; }
-@media (max-width: 899px) { .sg-sx .sx-steps li { padding-block: 16px; } }
+/* how it works (How.tsx): four steps beside the hero phone; the step the phone is acting out is lit */
+.sg-how { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
+.sg-steps { list-style: none; margin: 0; padding: 0; }
+.sg-step {
+  position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); padding: 24px 0;
+  border-top: 1px solid var(--sg-card-line);
+}
+.sg-step:last-child { border-bottom: 1px solid var(--sg-card-line); }
+.sg-step::before {
+  content: ""; position: absolute; left: 0; top: -1px; height: 2px; width: 100%; background: var(--sg-lime-text);
+  transform: scaleX(0); transform-origin: left; transition: transform 500ms var(--sg-ease);
+}
+.sg-step-n { font-family: var(--sg-mono); font-size: 20px; line-height: 28px; color: var(--sg-lime-text); font-variant-numeric: tabular-nums; }
+.sg-step-h { margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.4px; }
+.sg-step-s { margin-top: 4px; max-width: 30rem; font-size: 15px; line-height: 22px; color: var(--sg-nav); }
+.sg-step-n, .sg-step-h, .sg-step-s { transition: opacity 300ms ease; }
+.sg-how.is-live .sg-step:not([data-active]) :is(.sg-step-n, .sg-step-h, .sg-step-s) { opacity: 0.45; }
+.sg-how.is-live .sg-step[data-active]::before { transform: scaleX(1); }
+.sg-how-exec { margin-top: 20px; color: var(--sg-nav); font-size: 15px; line-height: 22px; }
+.sg-how-phone { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.sg-how-phone .sg-phone-wrap { margin: 0; }
+.sg-how-cap {
+  width: min(300px, 100%); padding: 8px 12px; border-radius: 10px; background: var(--sg-card); border: 1px solid var(--sg-card-line);
+  font-size: 12.5px; line-height: 18px; color: var(--sg-nav); text-align: center;
+}
+.sg-how-cap strong { color: var(--sg-ink); font-weight: 600; }
+@media (min-width: 900px) {
+  .sg-how { grid-template-columns: minmax(0, 1fr) 300px; column-gap: clamp(48px, 7vw, 112px); align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) { .sg-step::before, .sg-step-n, .sg-step-h, .sg-step-s { transition: none; } }
 
 /* FAQ: heading left, questions right */
 @media (min-width: 900px) {

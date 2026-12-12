@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { sxMono, sxSans } from "@/stocky/fonts";
 import Hero from "@/signals/Hero";
+import How from "@/signals/How";
 import Perf from "@/signals/Perf";
 import Plans from "@/signals/Plans";
 import Opening from "@/signals/Opening";
@@ -8,7 +9,6 @@ import Reviews from "@/signals/Reviews";
 import Sec from "@/signals/Sec";
 import { SIGNALS_FAQ } from "@/signals/faq";
 import Faq from "@/stocky/components/Faq";
-import HowItWorks from "@/stocky/components/HowItWorks";
 import "@/paper/pages/track-record/track-record.css";
 import "@/stocky/tokens.css";
 import "@/stocky/sx.css";
@@ -31,7 +31,7 @@ export default function SignalsPage() {
         <Reviews />
         <Plans />
         <Perf />
-        <Sec id="how" hid="sx-how-h" title="How does it work?"><HowItWorks /></Sec>
+        <How />
         <Sec id="faq" hid="sx-faq-h" title="Other questions" split><Faq items={SIGNALS_FAQ} /></Sec>
         <Opening />
       </Hero>

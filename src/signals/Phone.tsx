@@ -21,7 +21,7 @@ const ASK_EXIT = "Remind me to exit at day end";
  * `typing` adds Claude's dots in slot n; `compose` types a line into the input bar before it is sent.
  * Messages: 0 new trade, 1 signal, 2 lots question, 3 lots answer, 4 reminder request, 5 reminder set.
  */
-type Phase = { n: number; ms: number; typing?: boolean; compose?: string; tap?: boolean; open?: boolean; ring?: boolean; out?: boolean };
+export type Phase = { n: number; ms: number; typing?: boolean; compose?: string; tap?: boolean; open?: boolean; ring?: boolean; out?: boolean };
 const SCRIPT: Phase[] = [
   { n: 0, ms: 400 },
   { n: 0, ms: 800, typing: true },
@@ -42,7 +42,8 @@ const SCRIPT: Phase[] = [
 ];
 const FINAL = SCRIPT.length - 2; // the full conversation, used for reduced motion and before JS runs
 
-export default function Phone() {
+/** `onPhase` hears each phase as it plays, so a section beside the phone can follow the conversation. */
+export default function Phone({ onPhase }: { onPhase?: (p: Phase) => void } = {}) {
   const ref = useRef<HTMLElement>(null);
   const [step, setStep] = useState(FINAL);
   const [live, setLive] = useState(false); // false: static final state (no JS yet, or reduced motion)
@@ -65,6 +66,10 @@ export default function Phone() {
     const t = setTimeout(() => setStep((s) => (s + 1) % SCRIPT.length), SCRIPT[step].ms);
     return () => clearTimeout(t);
   }, [live, run, step]);
+
+  useEffect(() => {
+    if (live) onPhase?.(SCRIPT[step]);
+  }, [live, step, onPhase]);
 
   const p = live ? SCRIPT[step] : { ...SCRIPT[FINAL], ring: false };
   const slots = p.n + (p.typing ? 1 : 0);
