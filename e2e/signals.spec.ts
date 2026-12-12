@@ -150,11 +150,11 @@ test("subtitle stays on one line at 801px and up", async ({ page }) => {
 });
 
 // brokers strip: logos only, named by alt text
-test("brokers: strip shows the four brokers by name", async ({ page }) => {
+test("brokers: strip shows the five brokers by name, Angel One included", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
   const strip = page.locator(".sg-brokers");
   await expect(strip).toHaveAttribute("aria-label", "Brokers");
-  for (const name of ["Dhan", "Zerodha", "Groww", "Delta Exchange"]) {
+  for (const name of ["Dhan", "Zerodha", "Groww", "Angel One", "Delta Exchange"]) {
     await expect(strip.getByRole("img", { name, exact: true })).toHaveCount(1);
   }
 });
@@ -163,7 +163,10 @@ test("brokers: duplicate set is hidden under reduced motion", async ({ page }) =
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/signals", { waitUntil: "networkidle" });
   await expect(page.locator(".sg-brokers .sg-dup")).toBeHidden();
-  await expect(page.locator(".sg-brokers .sg-set:not(.sg-dup) .sg-bk:visible")).toHaveCount(4);
+  await expect(page.locator(".sg-brokers .sg-set:not(.sg-dup) .sg-bk:visible")).toHaveCount(5);
+  const ao = page.locator(".sg-brokers img[alt='Angel One']");
+  await expect(ao).toHaveAttribute("src", "/images/signals/brokers/angel-one.svg");
+  await expect.poll(() => ao.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
 });
 
 test("phone mock: right of the flow at 1440, full conversation under reduced motion; no overflow at 390", async ({ page }) => {

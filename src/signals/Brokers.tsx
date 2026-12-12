@@ -2,9 +2,11 @@ const BROKERS = [
   { name: "Dhan", file: "dhan", w: 80, h: 28 },
   { name: "Zerodha", file: "zerodha", w: 152, h: 20 },
   { name: "Groww", file: "groww", w: 108, h: 36 },
+  // Angel One mark from Wikimedia Commons (File:Angel_One_Logo.svg, sourced from angelone.in), saved as is
+  { name: "Angel One", file: "angel-one", w: 136, h: 28 },
   { name: "Delta Exchange", file: "delta-exchange", w: 130, h: 28 },
 ];
-// four logos are short: repeat them so one set is wider than a 1920px screen
+// five logos are short: repeat them so one set is wider than a 1920px screen
 const REPEATS = 4;
 
 export default function Brokers() {
