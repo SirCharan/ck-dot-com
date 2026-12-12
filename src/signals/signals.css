@@ -344,7 +344,7 @@ html body:has(.sg) { background: var(--sg-ground); }
 }
 .sg-how-cap strong { color: var(--sg-ink); font-weight: 600; }
 @media (min-width: 900px) {
-  .sg-how { grid-template-columns: minmax(0, 1fr) 300px; column-gap: clamp(48px, 7vw, 112px); align-items: center; }
+  .sg-how { grid-template-columns: minmax(0, 1fr) 300px; column-gap: clamp(48px, 7vw, 112px); align-items: start; }
 }
 @media (prefers-reduced-motion: reduce) { .sg-step::before, .sg-step-n, .sg-step-h, .sg-step-s { transition: none; } }
 
