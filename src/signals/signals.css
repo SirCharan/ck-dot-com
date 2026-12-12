@@ -634,3 +634,64 @@ span.sg-pc-price.sg-pc-quiet { color: var(--sg-nav); }
 @keyframes sg-ring { 0% { transform: rotate(0); } 15% { transform: rotate(16deg); } 30% { transform: rotate(-14deg); } 45% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } 100% { transform: rotate(0); } }
 @keyframes sg-pulse { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.9); } }
 @keyframes sg-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* against (Against.tsx): what the service won't do. Phone in the middle, eight tilted statement cards flanking it
+   at 1200px and up; below that a plain list above the phone. Cards enter once in view, then float a few px. */
+.sg-ag { text-align: center; }
+.sg-ag .sg-ag-h { margin-inline: auto; }
+.sg-ag .sg-ag-sub { margin-inline: auto; margin-bottom: 40px; }
+.sg-ag-stage { position: relative; }
+.sg-ag-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; text-align: left; }
+.sg-ag-card {
+  display: flex; align-items: center; gap: 12px; height: 100%; padding: 14px 16px;
+  background: var(--sg-card); border: 1px solid var(--sg-card-line); border-radius: 14px;
+}
+.sg-ag-ico {
+  position: relative; display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px;
+  background: var(--sg-panel); border: 1px solid var(--sg-card-line); color: var(--sg-nav);
+}
+/* the cross-out: one diagonal stroke in the page's loss colour */
+.sg-ag-ico::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 26px; height: 2px; border-radius: 1px;
+  background: var(--sg-loss); box-shadow: 0 0 0 1.5px var(--sg-panel); transform: translate(-50%, -50%) rotate(-45deg);
+}
+.sg-ag-text { font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: -0.2px; color: var(--sg-ink); text-wrap: balance; }
+.sg-ag-no { color: var(--sg-lime-text); }
+.sg-ag-phone { display: flex; justify-content: center; margin-top: 48px; }
+.sg-ag .sg-phone-wrap { margin: 0; }
+@media (max-width: 599px) { .sg-ag-list { grid-template-columns: minmax(0, 1fr); } }
+
+@media (min-width: 1200px) {
+  .sg-ag-stage { min-height: 600px; }
+  .sg-ag-list {
+    grid-template-columns: minmax(0, 1fr) 300px minmax(0, 1fr); grid-template-rows: repeat(4, auto);
+    column-gap: 48px; row-gap: 0; align-content: space-between; min-height: 600px; padding-block: 24px;
+  }
+  .sg-ag-item { grid-column: 1; justify-self: end; width: min(260px, 100%); }
+  .sg-ag-item:nth-child(n + 5) { grid-column: 3; justify-self: start; }
+  .sg-ag-item:nth-child(4n + 1) { grid-row: 1; }
+  .sg-ag-item:nth-child(4n + 2) { grid-row: 2; }
+  .sg-ag-item:nth-child(4n + 3) { grid-row: 3; }
+  .sg-ag-item:nth-child(4n + 4) { grid-row: 4; }
+  /* varied tilt and a sideways nudge so the columns read as scattered, never touching the phone */
+  .sg-ag-item:nth-child(1) { --r: -4deg; --x: -32px; }
+  .sg-ag-item:nth-child(2) { --r: 2deg; --x: 0px; }
+  .sg-ag-item:nth-child(3) { --r: -1.5deg; --x: -16px; }
+  .sg-ag-item:nth-child(4) { --r: 3.5deg; --x: -40px; }
+  .sg-ag-item:nth-child(5) { --r: 3deg; --x: 28px; }
+  .sg-ag-item:nth-child(6) { --r: -2deg; --x: 40px; }
+  .sg-ag-item:nth-child(7) { --r: 2.5deg; --x: 8px; }
+  .sg-ag-item:nth-child(8) { --r: -3.5deg; --x: 28px; }
+  .sg-ag-item { translate: var(--x) 0; }
+  .sg-ag-card { rotate: var(--r); box-shadow: 0 18px 36px -20px var(--sg-panel); animation: sg-float 7s ease-in-out infinite; animation-delay: calc(var(--i) * -0.9s); }
+  .sg-ag-phone { position: absolute; inset: 0 auto auto 50%; width: 300px; margin: 0; translate: -50% 0; }
+}
+
+/* entrance: only once JS has armed it, so the cards are never stuck invisible */
+.sg-ag.is-armed .sg-ag-item { opacity: 0; }
+.sg-ag.is-in .sg-ag-item { animation: sg-ag-in 600ms var(--sg-ease) both; animation-delay: calc(var(--i) * 70ms); }
+@keyframes sg-ag-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes sg-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@media (prefers-reduced-motion: reduce) {
+  .sg-ag .sg-ag-item, .sg-ag .sg-ag-card { animation: none; opacity: 1; }
+}

@@ -102,6 +102,18 @@ test("reviews cards: one list to assistive tech, text unchanged, keyboard reacha
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
+test("against: heading, at least six statements in a list, the phone, no overflow at 390", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const sec = page.locator("section#against");
+  await expect(sec.getByRole("heading", { level: 2 })).toHaveText("What won’t you find here?");
+  const items = sec.getByRole("list").getByRole("listitem");
+  expect(await items.count()).toBeGreaterThanOrEqual(6);
+  for (const t of await items.allInnerTexts()) expect(t.trim()).toMatch(/^No /);
+  await expect(sec.locator(".sg-phone-wrap")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
 const PLAN_CARDS = [
   ["Option buying", "option-buying"],
   ["Option selling", "option-selling"],
@@ -110,7 +122,7 @@ const CRYPTO_HREF = "https://www.drishtisignals.in/";
 
 test("sections in order, plan cards link to plans and pricing, dark ground", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
-  expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["reviews", "plans", "performance", "how", "faq", "opening-soon"]);
+  expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["reviews", "against", "plans", "performance", "how", "faq", "opening-soon"]);
   await expect(page.locator("header nav a[href='#plans']")).toHaveCount(1);
   await expect(page.locator("header nav a[href='#performance']")).toHaveCount(1);
   await expect(page.locator("#sg-plans-h")).toHaveText("Three strategies");
@@ -272,19 +284,22 @@ test("how it works: four steps beside the animated phone, the acted-out step lit
   expect(p.x).toBeGreaterThan(steps.x + steps.width);
 });
 
-test("two phones keep their own state; only the one in view plays", async ({ page }) => {
+test("three phones keep their own state; only the one in view plays", async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/signals", { waitUntil: "networkidle" });
   const hero = page.locator("section.sg-hero figure.sg-phone-wrap");
   const how = page.locator("#how figure.sg-phone-wrap");
-  await expect(page.locator("figure.sg-phone-wrap")).toHaveCount(2);
+  const against = page.locator("#against figure.sg-phone-wrap");
+  await expect(page.locator("figure.sg-phone-wrap")).toHaveCount(3);
   await expect(how).toHaveAttribute("data-step", "0"); // off-screen: waiting at the start
   await how.scrollIntoViewIfNeeded();
   await expect.poll(async () => Number(await how.getAttribute("data-step")), { timeout: 15_000 }).toBeGreaterThan(3);
-  const heroStep = await hero.getAttribute("data-step"); // hero is off-screen now, so it must hold still
+  const heroStep = await hero.getAttribute("data-step"); // hero and against are off-screen now, so they must hold still
+  const agStep = await against.getAttribute("data-step");
   await page.waitForTimeout(3000);
   expect(await hero.getAttribute("data-step")).toBe(heroStep);
+  expect(await against.getAttribute("data-step")).toBe(agStep);
 });
 
 test("how it works at 390: phone sits below the steps, nothing scrolls sideways", async ({ page }) => {

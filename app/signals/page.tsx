@@ -6,6 +6,7 @@ import Perf from "@/signals/Perf";
 import Plans from "@/signals/Plans";
 import Opening from "@/signals/Opening";
 import Reviews from "@/signals/Reviews";
+import Against from "@/signals/Against";
 import Sec from "@/signals/Sec";
 import { SIGNALS_FAQ } from "@/signals/faq";
 import Faq from "@/stocky/components/Faq";
@@ -29,6 +30,7 @@ export default function SignalsPage() {
     <div className={`sg ${sxSans.variable} ${sxMono.variable}`} data-pc="">
       <Hero>
         <Reviews />
+        <Against />
         <Plans />
         <Perf />
         <How />
