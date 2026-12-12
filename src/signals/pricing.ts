@@ -3,14 +3,14 @@
 /** Yearly discount as a fraction. Change this one line to change every yearly price. */
 export const YEARLY_DISCOUNT = 0.4;
 
-export type TierSlug = "nifty-option-buying" | "nifty-option-selling" | "full-portfolio";
+export type TierSlug = "nifty-option-buying" | "nifty-option-selling" | "copy-my-portfolio";
 
 export interface Tier {
   slug: TierSlug;
   name: string;
   monthly: number;
   desc: string;
-  /** What the tier bundles; only the full portfolio has this. */
+  /** What the tier bundles; only Copy my portfolio has this. */
   includes?: { name: string; note: string }[];
 }
 
@@ -28,15 +28,16 @@ export const TIERS: Tier[] = [
     desc: "About 16 NIFTY credit spread calls a week, some held to weekly expiry. Works from ₹50,000.",
   },
   {
-    slug: "full-portfolio",
-    name: "Full portfolio",
+    slug: "copy-my-portfolio",
+    name: "Copy my portfolio",
     monthly: 1299,
-    desc: "Every call we send, across four markets.",
+    desc: "Every call I take, sent to you.",
     includes: [
       { name: "Nifty option buying", note: "Intraday NIFTY options" },
       { name: "Nifty option selling", note: "NIFTY credit spreads" },
-      { name: "Stocks", note: "NSE stocks, rebalanced monthly or quarterly" },
-      { name: "Commodities", note: "Commodity calls, sent the same way" },
+      { name: "Sensex", note: "SENSEX options calls" },
+      { name: "Commodities", note: "Commodity calls" },
+      { name: "Stock options", note: "Options on individual stocks" },
     ],
   },
 ];

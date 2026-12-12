@@ -218,22 +218,44 @@ html body:has(.sg) { background: var(--sg-ground); }
 .sg-h2 { margin: 0 0 32px; font-size: 36px; line-height: 40px; font-weight: 500; letter-spacing: -1.2px; text-wrap: balance; }
 .sg-sub { margin: -20px 0 32px; max-width: 36rem; color: var(--sg-nav); font-size: 16px; line-height: 24px; }
 
-/* plans */
-.sg-pcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
-.sg-pc {
-  display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 168px; padding: 24px;
-  background: var(--sg-card); border: 1px solid var(--sg-card-line); border-radius: 12px; transition: border-color 150ms ease;
+/* plans: a flowchart. One question, three branches; the copy branch is widest and opens a second level. */
+.sg-fc { display: flex; flex-direction: column; align-items: center; }
+.sg-fc-start {
+  margin: 0; padding: 12px 24px; border-radius: 9999px; background: var(--sg-card); border: 1px solid var(--sg-lime-text);
+  font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.3px; text-align: center;
 }
-.sg-pc:hover { border-color: var(--sg-lime-text); }
-.sg-pc-title { font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: -0.5px; }
-.sg-pc-desc { font-size: 14px; line-height: 20px; color: var(--sg-nav); }
-.sg-pc-price { margin-top: auto; padding-top: 16px; font-family: var(--sg-mono); font-size: 14px; line-height: 20px; color: var(--sg-lime-text); }
-/* 3 across, then 2+1 with the last card full width, then one column */
-@media (max-width: 799px) {
-  .sg-pcs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sg-pcs > li:last-child { grid-column: 1 / -1; }
+.sg-fc-stem { display: block; flex: none; }
+.sg-fc-opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr); width: 100%; margin: 0; padding: 0; list-style: none; }
+.sg-fc-opt { display: flex; flex-direction: column; min-width: 0; padding-inline: 8px; }
+.sg-fc-wire { display: block; width: calc(100% + 16px); margin-inline: -8px; height: 28px; overflow: visible; flex: none; }
+.sg-fc-node {
+  position: relative; display: flex; flex-direction: column; gap: 6px; padding: 20px 22px;
+  background: var(--sg-card); border: 1px solid var(--sg-card-line); border-radius: 12px; color: inherit; text-decoration: none;
+  transition: border-color 150ms ease;
 }
-@media (max-width: 599px) { .sg-pcs { grid-template-columns: minmax(0, 1fr); } .sg-pcs > li:last-child { grid-column: auto; } .sg-pc { min-height: 0; } }
+.sg-fc-node:hover { border-color: var(--sg-lime-text); }
+.sg-fc-node:focus-visible { outline: 2px solid var(--sg-lime-text); outline-offset: 3px; }
+.sg-fc-title { font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: -0.5px; }
+.sg-fc-line { font-size: 14px; line-height: 20px; color: var(--sg-nav); }
+.sg-fc-price { margin-top: 8px; font-family: var(--sg-mono); font-size: 13px; line-height: 18px; color: var(--sg-lime-text); }
+.sg-fc-go { font-size: 14px; line-height: 20px; color: var(--sg-nav); text-decoration: underline; text-decoration-color: var(--sg-nav-rule); text-underline-offset: 4px; transition: color 150ms ease; }
+.sg-fc-node:hover .sg-fc-go, .sg-fc-node:focus-visible .sg-fc-go { color: var(--sg-lime-text); }
+.sg-fc-opt-wide .sg-fc-node { background: color-mix(in srgb, var(--sg-lime-text) 6%, var(--sg-card)); border-color: color-mix(in srgb, var(--sg-lime-text) 45%, transparent); padding-block: 24px; }
+.sg-fc-opt-wide .sg-fc-title { font-size: 24px; line-height: 28px; }
+.sg-fc-drop { display: block; align-self: center; flex: none; }
+.sg-fc-inc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sg-fc-inc li { display: inline-flex; align-items: center; }
+.sg-fc-chip { padding: 4px 12px; border-radius: 9999px; background: var(--sg-card); border: 1px solid var(--sg-card-inner); font-size: 14px; line-height: 20px; }
+.sg-fc-inc li:not(:first-child) .sg-fc-chip::before { content: "+" / ""; margin-right: 8px; font-family: var(--sg-mono); color: var(--sg-lime-text); }
+@media (max-width: 899px) {
+  .sg-fc-stem, .sg-fc-bar { display: none; }
+  .sg-fc-opts { grid-template-columns: minmax(0, 1fr); }
+  .sg-fc-opt { padding-inline: 0; width: 100%; max-width: 560px; margin-inline: auto; }
+  .sg-fc-wire { width: 100%; margin-inline: 0; height: 24px; }
+  .sg-fc-start { margin-bottom: 0; }
+  .sg-fc > .sg-fc-start + .sg-fc-opts { margin-top: 0; }
+}
+@media (max-width: 599px) { .sg-fc-start { font-size: 17px; } }
 
 /* performance: the reused stocky component, re-themed dark. Higher specificity than .sx / tokens.css. */
 .sg .sx.sg-perf, .sg .sx.sg-sx {
@@ -526,7 +548,7 @@ html body:has(.sg) { background: var(--sg-ground); }
 .sg-btn-ghost { background: transparent; color: var(--sg-ink); border-color: var(--sg-nav-rule); }
 .sg-btn-ghost:hover { background: var(--sg-card-inner); border-color: var(--sg-card-inner); }
 
-/* wide: the full portfolio card gets more room and lays its four parts out two by two */
+/* wide: the Copy my portfolio card gets more room and lays its five parts out two by two */
 @media (min-width: 1100px) {
   .sg-tiers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.45fr); }
   .sg-tier-inc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
@@ -537,15 +559,6 @@ html body:has(.sg) { background: var(--sg-ground); }
   .sg-tier-desc { min-height: 0; }
 }
 
-/* home plan cards: the card title is the link (stretched over the card) so the price slot can link to /signals/pricing */
-.sg-pc { position: relative; }
-.sg-pc-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.sg-pc-link:focus-visible { outline: none; }
-.sg-pc:has(.sg-pc-link:focus-visible) { outline: 2px solid var(--sg-lime-text); outline-offset: 3px; }
-.sg-pc:has(.sg-pc-link:hover) { border-color: var(--sg-lime-text); }
-a.sg-pc-price { position: relative; z-index: 1; align-self: flex-start; color: var(--sg-nav); text-decoration: underline; text-decoration-color: var(--sg-nav-rule); text-underline-offset: 4px; transition: color 150ms ease; }
-a.sg-pc-price:hover { color: var(--sg-lime-text); }
-span.sg-pc-price.sg-pc-quiet { color: var(--sg-nav); }
 
 /* phone conversation (Phone.tsx): a scripted loop. The thread is pinned to the bottom, so older messages slide off the top under the header. */
 .sg-thread.is-out { opacity: 0; }

@@ -14,7 +14,7 @@ import "@/stocky/sx.css";
 import "@/signals/signals.css";
 
 const title = "Pricing · Stocky Signals";
-const description = "Three plans: Nifty option buying, Nifty option selling, or the full portfolio. Pay yearly and save.";
+const description = "Three plans: Nifty option buying, Nifty option selling, or Copy my portfolio. Pay yearly and save.";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/signals/pricing" },

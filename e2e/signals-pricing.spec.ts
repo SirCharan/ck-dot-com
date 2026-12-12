@@ -11,11 +11,11 @@ test("three tiers at the asked monthly prices, noindex, one h1", async ({ page }
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   const tiers = page.locator(".sg-tier");
   await expect(tiers).toHaveCount(3);
-  await expect(tiers.locator(".sg-tier-name")).toHaveText(["Nifty option buying", "Nifty option selling", "Full portfolio"]);
+  await expect(tiers.locator(".sg-tier-name")).toHaveText(["Nifty option buying", "Nifty option selling", "Copy my portfolio"]);
   await expect(tiers.locator(".sg-tier-num")).toHaveText(["₹499", "₹799", "₹1,299"]);
   await expect(page.getByRole("button", { name: "Monthly" })).toHaveAttribute("aria-pressed", "true");
-  const full = page.locator("[data-tier='full-portfolio']");
-  await expect(full.locator(".sg-tier-inc-name")).toHaveText(["Nifty option buying", "Nifty option selling", "Stocks", "Commodities"]);
+  const full = page.locator("[data-tier='copy-my-portfolio']");
+  await expect(full.locator(".sg-tier-inc-name")).toHaveText(["Nifty option buying", "Nifty option selling", "Sensex", "Commodities", "Stock options"]);
   for (const t of await tiers.all()) {
     await expect(t.locator("a.sg-tier-cta")).toHaveText("Reserve your spot");
     await expect(t.locator("a.sg-tier-cta")).toHaveAttribute("href", "/stocky-signals#reserve");
@@ -118,15 +118,15 @@ test("calculator: on pricing after the table, three rows, grammatical summary, n
   expect(ids).toEqual(["pricing", "compare", "calculator", "opening-soon"]);
   const sec = page.locator("#calculator");
   await expect(sec.getByRole("heading", { level: 2 })).toHaveText("Which plans fit your capital?");
-  await expect(sec.locator(".sx-calc-name")).toHaveText(["Option buying", "Option selling", "Full portfolio"]);
+  await expect(sec.locator(".sx-calc-name")).toHaveText(["Option buying", "Option selling", "Copy my portfolio"]);
   await expect(sec.locator(".sx-calc-min")).toContainText(["₹10,000", "₹50,000", "₹1,00,000"]);
   const out = sec.locator("#sg-calc-out");
   await expect(out).toContainText("₹10,000 covers Option buying.");
   await sec.getByRole("button", { name: "₹50,000" }).click();
   await expect(out).toContainText("₹50,000 covers Option buying and Option selling.");
-  await expect(out).toContainText("the minimum for the Full portfolio.");
+  await expect(out).toContainText("the minimum for Copy my portfolio.");
   await sec.getByRole("button", { name: "₹1,00,000" }).click();
-  await expect(out).toContainText("₹1,00,000 covers every plan, including the Full portfolio.");
+  await expect(out).toContainText("₹1,00,000 covers every plan, including Copy my portfolio.");
   await expect(sec.locator("[data-covered='yes']")).toHaveCount(3);
   expect(await sec.innerText()).not.toMatch(/stocks|swing|all four/i);
   await page.goto("/signals", { waitUntil: "networkidle" });

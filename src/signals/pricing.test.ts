@@ -6,7 +6,7 @@ describe("signals pricing", () => {
     expect(TIERS.map((t) => [t.name, t.monthly])).toEqual([
       ["Nifty option buying", 499],
       ["Nifty option selling", 799],
-      ["Full portfolio", 1299],
+      ["Copy my portfolio", 1299],
     ]);
     expect(FROM_MONTHLY).toBe(499);
   });

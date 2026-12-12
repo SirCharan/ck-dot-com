@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { PLANS } from "../src/stocky/config";
+import { formatINR } from "../src/stocky/pricing";
+import { TIERS } from "../src/signals/pricing";
 
 /** /signals: hero-only page. One h1, four rotating logos, noindex, no sideways scroll on a phone. */
 
@@ -131,42 +132,48 @@ test("against: heading, at least six statements in a list, the phone, no overflo
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
-const PLAN_CARDS = [
-  ["Option buying", "option-buying"],
-  ["Option selling", "option-selling"],
+const FLOW_OPTIONS = [
+  ["Nifty option buying", "nifty-option-buying"],
+  ["Nifty option selling", "nifty-option-selling"],
+  ["Copy my portfolio", "copy-my-portfolio"],
 ] as const;
-const CRYPTO_HREF = "https://www.drishtisignals.in/";
 
-test("sections in order, plan cards link to plans and pricing, dark ground", async ({ page }) => {
+test("sections in order, flowchart options link to pricing, dark ground", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
   expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["reviews", "against", "plans", "performance", "how", "faq", "opening-soon"]);
   await expect(page.locator("header nav a[href='#plans']")).toHaveCount(1);
   await expect(page.locator("header nav a[href='#performance']")).toHaveCount(1);
-  await expect(page.locator("#sg-plans-h")).toHaveText("Three strategies");
-  const cards = page.locator("#plans .sg-pc");
-  await expect(cards).toHaveCount(3);
-  for (const [i, [title, slug]] of PLAN_CARDS.entries()) {
-    const card = cards.nth(i);
-    await expect(card.locator(".sg-pc-title")).toHaveText(title);
-    await expect(card.locator("a.sg-pc-link")).toHaveAttribute("href", `/stocky-signals/${slug}`);
-    const plan = PLANS.find((p) => p.slug === slug)!;
-    await expect(card.locator(".sg-pc-desc")).toHaveText(plan.instruments);
-    await expect(card.locator("a.sg-pc-price")).toHaveText("See pricing");
-    await expect(card.locator("a.sg-pc-price")).toHaveAttribute("href", "/signals/pricing");
-  }
-  const crypto = cards.nth(2);
-  await expect(crypto.locator(".sg-pc-title")).toHaveText("Crypto");
-  await expect(crypto).toHaveAttribute("href", CRYPTO_HREF);
-  await expect(crypto).toHaveAttribute("rel", /noopener/);
-  await expect(crypto.locator(".sg-pc-price")).toHaveText("See pricing");
-  expect(await page.locator("#plans").innerText()).not.toMatch(/₹/);
-  await expect(page.locator("#opening-soon .sg-note")).toContainText("From ₹499 a month");
+  await expect(page.locator("#sg-plans-h")).toHaveText("Which one fits you?");
+  await expect(page.locator("#plans .sg-fc-start")).toHaveText("What do you want to trade?");
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(30, 36, 37)");
 });
 
-test("plan card: clicking the title opens the plan, See pricing opens the pricing page", async ({ page }) => {
+test("flowchart: three options with prices from pricing.ts, five inclusions, every node links to /signals/pricing", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
-  await page.locator("#plans .sg-pc").first().locator("a.sg-pc-price").click();
+  const opts = page.locator("#plans .sg-fc-opts > li");
+  await expect(opts).toHaveCount(3);
+  for (const [i, [title, slug]] of FLOW_OPTIONS.entries()) {
+    const o = opts.nth(i);
+    await expect(o).toHaveAttribute("data-option", slug);
+    await expect(o.locator(".sg-fc-title")).toHaveText(title);
+    await expect(o.locator(".sg-fc-price")).toHaveText(`From ${formatINR(TIERS.find((t) => t.slug === slug)!.monthly)} a month`);
+    await expect(o.locator("a.sg-fc-node")).toHaveAttribute("href", "/signals/pricing");
+    await expect(o.locator(".sg-fc-go")).toHaveText("See pricing");
+  }
+  await expect(opts.nth(2).locator(".sg-fc-line")).toHaveText("Every call I take, sent to you");
+  await expect(page.locator("#plans .sg-fc-inc > li")).toHaveText(["Nifty option buying", "Nifty option selling", "Sensex", "Commodities", "Stock options"]);
+  await expect(page.locator("#plans [data-plan='stocks'], #plans [data-plan='swing'], #plans a[href*='drishtisignals']")).toHaveCount(0);
+});
+
+test("flowchart: keyboard focusable, whole node opens pricing, no overflow at 390", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const node = page.locator("#plans a.sg-fc-node").first();
+  await node.focus();
+  await expect(node).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  const box = (await node.boundingBox())!;
+  await node.click({ position: { x: box.width - 8, y: 8 } });
   await expect(page).toHaveURL(/\/signals\/pricing$/);
 });
 
@@ -266,9 +273,9 @@ test("phone mock animates: first message appears, reason hidden, then revealed",
   expect((await phone.boundingBox())!.height).toBe(h);
 });
 
-test("stocks and swing are gone from plan cards, performance tabs and FAQ", async ({ page }) => {
+test("stocks and swing are gone from the plans flowchart, performance tabs and FAQ", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
-  for (const sel of ["#plans .sg-pcs", "#performance [role=tablist]", "#faq"]) {
+  for (const sel of ["#performance [role=tablist]", "#faq"]) {
     expect(await page.locator(sel).innerText(), sel).not.toMatch(/stocks?\b|swing/i);
   }
   await expect(page.locator("#plans [data-plan='stocks'], #plans [data-plan='swing']")).toHaveCount(0);

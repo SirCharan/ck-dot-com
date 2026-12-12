@@ -5,7 +5,7 @@ import { EXECUTION_LINE } from "@/stocky/config";
 import Phone, { type Phase } from "./Phone";
 
 const STEPS = [
-  { h: "Pick a plan and join its channel.", s: "Option buying, option selling or the full portfolio. Calls arrive on Telegram." },
+  { h: "Pick a plan and join its channel.", s: "Option buying, option selling or Copy my portfolio. Calls arrive on Telegram." },
   { h: "Get each trade as one message.", s: "Entry, stop loss and target on one card. Tap Show reason to see why." },
   { h: "Ask the bot about it.", s: "How many lots fit your capital, or a reminder to exit on time." },
   { h: "Place it yourself, with any broker.", s: "Nothing is placed for you, so every order is your call." },
