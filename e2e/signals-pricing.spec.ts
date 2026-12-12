@@ -87,3 +87,27 @@ test("guard: /stocky-signals still shows its own monthly prices", async ({ page 
   await expect(pricing.locator("[data-plan='all-four'] .sx-price-num")).toHaveText("₹899");
   await expect(page.locator("header nav a[href='/stocky-signals#pricing']")).toHaveCount(1);
 });
+
+test("compare table: on pricing below the tiers, two columns at the pricing prices, not on /signals", async ({ page }) => {
+  await page.goto("/signals/pricing", { waitUntil: "networkidle" });
+  const sec = page.locator("#compare");
+  await expect(sec.getByRole("heading", { level: 2 })).toHaveText("How do the plans differ?");
+  expect(await page.locator("main > section[id]").evaluateAll((els) => els.map((e) => e.id)).then((ids) => ids.indexOf("compare") > ids.indexOf("pricing"))).toBe(true);
+  await expect(sec.locator("thead th")).toHaveText(["Option buying", "Option selling"]);
+  const row = (label: string) => sec.locator("tbody tr").filter({ has: page.getByRole("rowheader", { name: label, exact: true }) }).locator("td");
+  await expect(row("Price")).toHaveText(["₹499 a month", "₹799 a month"]);
+  await expect(row("Minimum capital")).toHaveText(["₹10,000", "₹50,000"]);
+  await expect(row("Return").first()).toContainText("since");
+  const text = await sec.innerText();
+  expect(text).not.toMatch(/stocks|swing|four plans/i);
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  await expect(page.locator("#compare")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "How do the plans differ?" })).toHaveCount(0);
+});
+
+test("390px: compare table fits without its own sideways scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/signals/pricing", { waitUntil: "networkidle" });
+  const box = page.locator("#compare .sx-cmp");
+  expect(await box.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+});

@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import { sxMono, sxSans } from "@/stocky/fonts";
+import Compare from "@/signals/Compare";
 import Header from "@/signals/Header";
 import Opening from "@/signals/Opening";
 import PricingTiers from "@/signals/PricingTiers";
+import Sec from "@/signals/Sec";
 import { YEARLY_PCT } from "@/signals/pricing";
+import { ATTRIBUTION } from "@/stocky/config";
+import "@/paper/pages/track-record/track-record.css";
 import "@/stocky/tokens.css";
+import "@/stocky/sx.css";
 import "@/signals/signals.css";
 
 const title = "Pricing · Stocky Signals";
@@ -30,6 +35,10 @@ export default function SignalsPricingPage() {
           </p>
           <PricingTiers />
         </section>
+        <Sec id="compare" hid="sg-compare-h" title="How do the plans differ?" sub="Returns and drawdowns are percentages of each plan's capital base.">
+          <Compare />
+          <p className="sg-cmp-note">{ATTRIBUTION}</p>
+        </Sec>
         <Opening />
       </main>
     </div>

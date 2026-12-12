@@ -87,7 +87,7 @@ const CRYPTO_HREF = "https://www.drishtisignals.in/";
 
 test("sections in order, plan cards link to plans and pricing, dark ground", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
-  expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["reviews", "plans", "performance", "compare", "calculator", "how", "faq", "opening-soon"]);
+  expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["reviews", "plans", "performance", "calculator", "how", "faq", "opening-soon"]);
   await expect(page.locator("header nav a[href='#plans']")).toHaveCount(1);
   await expect(page.locator("header nav a[href='#performance']")).toHaveCount(1);
   await expect(page.locator("#sg-plans-h")).toHaveText("Five strategies");
@@ -118,9 +118,9 @@ test("plan card: clicking the title opens the plan, See pricing opens the pricin
   await expect(page).toHaveURL(/\/signals\/pricing$/);
 });
 
-test("imported sections: four headings visible", async ({ page }) => {
+test("imported sections: headings visible", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
-  for (const [id, h] of [["compare", "How do the plans differ?"], ["calculator", "Which plans fit your capital?"], ["how", "How does it work?"], ["faq", "Other questions"]]) {
+  for (const [id, h] of [["calculator", "Which plans fit your capital?"], ["how", "How does it work?"], ["faq", "Other questions"]]) {
     await expect(page.locator(`#${id}`).getByRole("heading", { level: 2, name: h })).toBeVisible();
   }
 });
