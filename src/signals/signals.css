@@ -179,7 +179,7 @@ html body:has(.sg) { background: var(--sg-ground); }
 }
 .sg-rphoto { flex: none; width: 36px; height: 36px; border-radius: 9999px; object-fit: cover; box-shadow: 0 0 0 1px var(--sg-card-inner); }
 .sg-who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.sg-role { font-size: 12px; line-height: 16px; color: var(--sg-nav); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg-role { font-size: 12px; line-height: 16px; color: var(--sg-nav); overflow-wrap: anywhere; }
 .sg-rname { min-width: 0; font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sg-plan {
   margin-left: auto; flex: none; padding: 3px 9px; border-radius: 9999px; border: 1px solid var(--sg-card-inner);

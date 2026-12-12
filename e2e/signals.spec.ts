@@ -372,3 +372,13 @@ test("performance: My portfolio tab first, selected, note with count and record 
   await page.getByRole("tab", { name: "Option buying" }).click();
   await expect(page.getByTestId("myport-note")).toHaveCount(0);
 });
+
+test("reviews: role line is fully visible at 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const role = page.locator("#reviews .sg-set:not([aria-hidden]) .sg-role", { hasText: "Business Analyst, Accenture" });
+  await expect(role).toHaveCount(1);
+  expect(await role.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+  const clipped = await page.locator("#reviews .sg-role").evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).length);
+  expect(clipped).toBe(0);
+});
