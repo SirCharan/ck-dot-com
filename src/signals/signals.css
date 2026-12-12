@@ -348,7 +348,7 @@ html body:has(.sg) { background: var(--sg-ground); }
 .sg-phone::before { right: -4px; top: 128px; height: 64px; }
 .sg-phone::after { left: -4px; top: 104px; height: 44px; box-shadow: 0 60px 0 var(--sg-card-inner); }
 .sg-screen {
-  display: flex; flex-direction: column; min-height: 540px; overflow: hidden; border-radius: 38px;
+  position: relative; display: flex; flex-direction: column; height: 540px; overflow: hidden; border-radius: 38px;
   background: var(--sg-ground); border: 1px solid var(--sg-card-line); text-align: left;
 }
 .sg-status {
@@ -365,7 +365,10 @@ html body:has(.sg) { background: var(--sg-ground); }
   padding: 1px 6px; border-radius: 5px; font-family: var(--sg-mono); font-size: 10px; line-height: 14px; color: var(--sg-mute);
   border: 1px solid var(--sg-card-line);
 }
-.sg-thread { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 14px 12px 10px; }
+.sg-thread {
+  flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 14px 12px 10px;
+  transition: opacity 400ms ease;
+}
 /* home indicator */
 .sg-screen::after { content: ""; align-self: center; width: 104px; height: 4px; margin: 6px 0 8px; border-radius: 9999px; background: var(--sg-card-inner); }
 .sg-msg { max-width: 88%; padding: 9px 12px; border-radius: 16px; font-size: 12.5px; line-height: 17px; }
@@ -395,11 +398,6 @@ html body:has(.sg) { background: var(--sg-ground); }
 .sg-why { margin-top: 10px; padding-left: 10px; border-left: 2px solid var(--sg-card-inner); font-size: 12px; line-height: 16px; color: var(--sg-nav); }
 .sg-why + .sg-why { margin-top: 6px; }
 
-/* message-by-message reveal after the phone lands */
-.sg-thread > .sg-msg { opacity: 0; transform: translateY(8px); animation: sg-rise 360ms var(--sg-ease) forwards; }
-.sg-thread > .sg-msg:nth-child(1) { animation-delay: 1000ms; }
-.sg-thread > .sg-msg:nth-child(2) { animation-delay: 1900ms; }
-.sg-thread > .sg-msg:nth-child(3) { animation-delay: 2700ms; }
 
 @media (min-width: 1200px) {
   .sg-hero {
@@ -429,7 +427,7 @@ html body:has(.sg) { background: var(--sg-ground); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sg-phone-wrap, .sg-thread > .sg-msg { animation: none; transform: none; opacity: 1; }
+  .sg-phone-wrap { animation: none; transform: none; opacity: 1; }
 }
 
 /* pricing page (/signals/pricing, Pricing.tsx): billing switch and three tiers, the last one emphasised */
@@ -497,3 +495,94 @@ html body:has(.sg) { background: var(--sg-ground); }
 a.sg-pc-price { position: relative; z-index: 1; align-self: flex-start; color: var(--sg-nav); text-decoration: underline; text-decoration-color: var(--sg-nav-rule); text-underline-offset: 4px; transition: color 150ms ease; }
 a.sg-pc-price:hover { color: var(--sg-lime-text); }
 span.sg-pc-price.sg-pc-quiet { color: var(--sg-nav); }
+
+/* phone conversation (Phone.tsx): a scripted loop. The thread is pinned to the bottom, so older messages slide off the top under the header. */
+.sg-thread.is-out { opacity: 0; }
+.sg-slot-row { display: grid; grid-template-rows: 1fr; flex-shrink: 0; }
+.sg-slot-in { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.sg-row-you .sg-slot-in { align-items: flex-end; }
+.sg-row-bot .sg-slot-in { align-items: flex-start; }
+.is-live .sg-slot-row { animation: sg-grow 320ms var(--sg-ease) both; }
+.is-live .sg-slot-in > .sg-msg { animation: sg-pop 320ms var(--sg-ease) both; }
+.sg-slot-in > .sg-signal { width: 94%; }
+
+.sg-dots { display: inline-flex; gap: 4px; padding: 11px 12px; }
+.sg-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--sg-mute); animation: sg-dot 1s ease-in-out infinite; }
+.sg-dots i:nth-child(2) { animation-delay: 150ms; }
+.sg-dots i:nth-child(3) { animation-delay: 300ms; }
+
+.sg-newtrade { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.sg-newtrade-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sg-lime-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sg-lime-text) 18%, transparent); }
+
+/* signal card: chart draws in, then the levels */
+.is-live .sg-signal .sg-price { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sg-draw 1100ms var(--sg-ease) 250ms forwards; }
+.is-live .sg-signal .sg-price-dot { animation: sg-in 300ms ease 1300ms both; }
+.is-live .sg-signal .sg-lvl, .is-live .sg-signal .sg-lvl-txt { animation: sg-in 400ms ease 150ms both; }
+.is-live .sg-signal .sg-levels div { animation: sg-pop 320ms var(--sg-ease) both; }
+.is-live .sg-signal .sg-levels div:nth-child(1) { animation-delay: 700ms; }
+.is-live .sg-signal .sg-levels div:nth-child(2) { animation-delay: 850ms; }
+.is-live .sg-signal .sg-levels div:nth-child(3) { animation-delay: 1000ms; }
+
+.sg-reason { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 480ms var(--sg-ease); }
+.sg-reason > div { min-height: 0; overflow: hidden; opacity: 0; transition: opacity 300ms ease 120ms; }
+.sg-reason.is-open { grid-template-rows: 1fr; }
+.sg-reason.is-open > div { opacity: 1; }
+.sg-why-btn {
+  position: relative; overflow: hidden; display: inline-flex; margin-top: 10px; padding: 5px 12px; border-radius: 9999px;
+  border: 1px solid var(--sg-card-inner); font-size: 11px; line-height: 14px; font-weight: 500; color: var(--sg-lime-text);
+  transition: transform 140ms ease-out, background-color 140ms ease-out;
+}
+.sg-why-btn.is-tap { transform: scale(0.94); background: color-mix(in srgb, var(--sg-lime-text) 14%, transparent); }
+.sg-why-btn.is-tap::before {
+  content: ""; position: absolute; left: 58%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+  background: color-mix(in srgb, var(--sg-ink) 55%, transparent); animation: sg-in 120ms ease-out both;
+}
+.sg-why-btn.is-tap::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%;
+  background: color-mix(in srgb, var(--sg-ink) 40%, transparent); animation: sg-ripple 500ms ease-out forwards;
+}
+
+/* reminder: bell swings, a ring pulses out, and a banner drops in from the top of the screen */
+.sg-remind { display: flex; align-items: flex-start; gap: 8px; }
+.sg-remind strong { font-weight: 600; }
+.sg-bell {
+  position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-top: -3px;
+  border-radius: 50%; color: var(--sg-lime-text); background: color-mix(in srgb, var(--sg-lime-text) 14%, transparent);
+}
+.sg-remind.is-ring .sg-bell svg { transform-origin: 50% 15%; animation: sg-ring 900ms ease-out 250ms; }
+.sg-remind.is-ring .sg-bell::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--sg-lime-text); opacity: 0;
+  animation: sg-pulse 900ms ease-out 350ms;
+}
+.sg-banner {
+  position: absolute; z-index: 2; top: 8px; left: 10px; right: 10px; display: flex; align-items: center; gap: 8px; padding: 9px 12px;
+  border-radius: 16px; background: var(--sg-card); border: 1px solid var(--sg-card-inner); color: var(--sg-ink);
+  font-size: 11px; line-height: 14px; opacity: 0; transform: translateY(-130%);
+  transition: transform 450ms var(--sg-ease), opacity 300ms ease;
+}
+.sg-banner span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg-banner svg { flex: none; color: var(--sg-lime-text); }
+.sg-banner.is-on { opacity: 1; transform: none; transition-delay: 900ms; }
+
+/* input bar: user lines are typed here, then sent */
+.sg-compose {
+  display: flex; align-items: center; gap: 8px; margin: 2px 10px 0; padding: 5px 5px 5px 14px; border-radius: 9999px;
+  background: var(--sg-panel); border: 1px solid var(--sg-card-line); font-size: 12px; line-height: 16px; color: var(--sg-mute);
+}
+.sg-compose-field { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.sg-compose-txt { display: inline-block; color: var(--sg-ink); animation: sg-type calc(var(--n) * 40ms) steps(var(--n)) both; }
+.sg-send {
+  flex: none; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--sg-card-inner); color: var(--sg-mute); transition: background-color 200ms ease, color 200ms ease;
+}
+.sg-compose.is-typing .sg-send { background: var(--sg-lime-btn); color: var(--sg-on-lime); }
+
+@keyframes sg-grow { from { grid-template-rows: 0fr; } }
+@keyframes sg-pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+@keyframes sg-in { from { opacity: 0; } }
+@keyframes sg-draw { to { stroke-dashoffset: 0; } }
+@keyframes sg-dot { 0%, 60%, 100% { opacity: 0.35; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
+@keyframes sg-ripple { from { transform: scale(0.3); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
+@keyframes sg-ring { 0% { transform: rotate(0); } 15% { transform: rotate(16deg); } 30% { transform: rotate(-14deg); } 45% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } 100% { transform: rotate(0); } }
+@keyframes sg-pulse { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.9); } }
+@keyframes sg-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

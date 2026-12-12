@@ -169,17 +169,23 @@ test("brokers: duplicate set is hidden under reduced motion", async ({ page }) =
   await expect(page.locator(".sg-brokers .sg-set:not(.sg-dup) .sg-bk:visible")).toHaveCount(4);
 });
 
-test("phone mock: right of the flow at 1440 with the signal and lots exchange; no overflow at 390", async ({ page }) => {
+test("phone mock: right of the flow at 1440, full conversation under reduced motion; no overflow at 390", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/signals", { waitUntil: "networkidle" });
   const phone = page.locator("section.sg-hero figure.sg-phone-wrap");
   await expect(phone).toBeVisible();
   await expect(phone).toHaveAttribute("aria-label", /Claude bot/);
-  await expect(phone).toContainText("NIFTY 26000 CE");
-  await expect(phone).toContainText("How many lots?");
-  await expect(phone).toContainText("take 2 lots");
-  await expect(phone).toContainText("keep the SL");
+  await expect(phone).toHaveAttribute("data-step", "final");
+  for (const t of [
+    "New trade", "BUY", "NIFTY 26000 CE", "118", "190",
+    "Put writers are holding 25,900, so dips are getting bought.",
+    "Price just broke this morning's range high on rising volume.",
+    "How many lots?", "2 lots", "Remind me to exit at day end", "Reminder set",
+  ]) await expect(phone).toContainText(t);
+  await expect(phone.locator(".sg-reason")).toHaveClass(/is-open/);
   await expect(phone.getByRole("heading")).toHaveCount(0);
+  expect(await phone.locator("button, a, [tabindex]").count()).toBe(0);
   const p = (await phone.boundingBox())!;
   const flow = (await page.locator(".sg-flow").boundingBox())!;
   expect(p.x).toBeGreaterThan(flow.x + flow.width);
@@ -190,4 +196,18 @@ test("phone mock: right of the flow at 1440 with the signal and lots exchange; n
   await expect(phone).toBeVisible();
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
   expect(fits).toBe(true);
+});
+
+test("phone mock animates: first message appears, reason hidden, then revealed", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const phone = page.locator("section.sg-hero figure.sg-phone-wrap");
+  await expect(phone.locator(".sg-newtrade")).toBeVisible({ timeout: 10_000 });
+  await expect(phone.locator(".sg-reason")).not.toHaveClass(/is-open/);
+  await expect(phone.locator(".sg-reason")).toHaveClass(/is-open/, { timeout: 25_000 });
+  await expect(phone.locator(".sg-why").first()).toBeVisible();
+  const h = (await phone.boundingBox())!.height;
+  await expect(phone.locator(".sg-remind")).toBeVisible({ timeout: 25_000 });
+  expect((await phone.boundingBox())!.height).toBe(h);
 });
