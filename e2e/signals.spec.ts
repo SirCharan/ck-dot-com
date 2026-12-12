@@ -78,10 +78,8 @@ test("reviews marquee: five visible-to-AT cards in order, duplicate hidden under
 });
 
 const PLAN_CARDS = [
-  ["Swing trading", "swing"],
   ["Option buying", "option-buying"],
   ["Option selling", "option-selling"],
-  ["Stocks", "stocks"],
 ] as const;
 const CRYPTO_HREF = "https://www.drishtisignals.in/";
 
@@ -90,9 +88,9 @@ test("sections in order, plan cards link to plans and pricing, dark ground", asy
   expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["reviews", "plans", "performance", "how", "faq", "opening-soon"]);
   await expect(page.locator("header nav a[href='#plans']")).toHaveCount(1);
   await expect(page.locator("header nav a[href='#performance']")).toHaveCount(1);
-  await expect(page.locator("#sg-plans-h")).toHaveText("Five strategies");
+  await expect(page.locator("#sg-plans-h")).toHaveText("Three strategies");
   const cards = page.locator("#plans .sg-pc");
-  await expect(cards).toHaveCount(5);
+  await expect(cards).toHaveCount(3);
   for (const [i, [title, slug]] of PLAN_CARDS.entries()) {
     const card = cards.nth(i);
     await expect(card.locator(".sg-pc-title")).toHaveText(title);
@@ -102,7 +100,7 @@ test("sections in order, plan cards link to plans and pricing, dark ground", asy
     await expect(card.locator("a.sg-pc-price")).toHaveText("See pricing");
     await expect(card.locator("a.sg-pc-price")).toHaveAttribute("href", "/signals/pricing");
   }
-  const crypto = cards.nth(4);
+  const crypto = cards.nth(2);
   await expect(crypto.locator(".sg-pc-title")).toHaveText("Crypto");
   await expect(crypto).toHaveAttribute("href", CRYPTO_HREF);
   await expect(crypto).toHaveAttribute("rel", /noopener/);
@@ -125,19 +123,18 @@ test("imported sections: headings visible", async ({ page }) => {
   }
 });
 
-test("performance: heading, five tabs, tab switch, crypto tab", async ({ page }) => {
+test("performance: heading, three tabs, tab switch, crypto tab", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
   const sec = page.locator("#performance");
   await expect(sec.getByRole("heading", { level: 2 })).toHaveText("How has each plan done?");
   const tabs = sec.getByRole("tab");
-  await expect(tabs).toHaveCount(5);
+  await expect(tabs).toHaveText(["Option buying", "Option selling", "Crypto"]);
   await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
   await tabs.nth(1).click();
   await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "false");
-  await tabs.nth(4).click();
-  await expect(tabs.nth(4)).toHaveAttribute("aria-selected", "true");
-  await expect(tabs.nth(4)).toHaveText("Crypto");
+  await tabs.nth(2).click();
+  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
 });
 
 test("subtitle stays on one line at 801px and up", async ({ page }) => {
@@ -210,4 +207,13 @@ test("phone mock animates: first message appears, reason hidden, then revealed",
   const h = (await phone.boundingBox())!.height;
   await expect(phone.locator(".sg-remind")).toBeVisible({ timeout: 25_000 });
   expect((await phone.boundingBox())!.height).toBe(h);
+});
+
+test("stocks and swing are gone from plan cards, performance tabs and FAQ", async ({ page }) => {
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  for (const sel of ["#plans .sg-pcs", "#performance [role=tablist]", "#faq"]) {
+    expect(await page.locator(sel).innerText(), sel).not.toMatch(/stocks?\b|swing/i);
+  }
+  await expect(page.locator("#plans [data-plan='stocks'], #plans [data-plan='swing']")).toHaveCount(0);
+  expect(await page.locator("main").innerText()).not.toMatch(/five strategies|four plans|all four/i);
 });

@@ -1,4 +1,4 @@
-const ITEMS: { q: string; a: string }[] = [
+export const FAQ_ITEMS: { q: string; a: string }[] = [
   {
     q: "Can I lose more than I put in?",
     a: "Yes, with option selling. A sold option can lose far more than the premium collected. Bought options can go to zero, and stocks can fall.",
@@ -21,10 +21,11 @@ const ITEMS: { q: string; a: string }[] = [
   },
 ];
 
-export default function Faq() {
+/** `items` defaults to the /stocky-signals list; /signals passes its own. */
+export default function Faq({ items = FAQ_ITEMS }: { items?: { q: string; a: string }[] }) {
   return (
     <div className="sx-faq">
-      {ITEMS.map((it) => (
+      {items.map((it) => (
         <details key={it.q} className="sx-faq-item">
           <summary>
             <span>{it.q}</span>

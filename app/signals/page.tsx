@@ -6,6 +6,7 @@ import Plans from "@/signals/Plans";
 import Opening from "@/signals/Opening";
 import Reviews from "@/signals/Reviews";
 import Sec from "@/signals/Sec";
+import { SIGNALS_FAQ } from "@/signals/faq";
 import Faq from "@/stocky/components/Faq";
 import HowItWorks from "@/stocky/components/HowItWorks";
 import "@/paper/pages/track-record/track-record.css";
@@ -31,7 +32,7 @@ export default function SignalsPage() {
         <Plans />
         <Perf />
         <Sec id="how" hid="sx-how-h" title="How does it work?"><HowItWorks /></Sec>
-        <Sec id="faq" hid="sx-faq-h" title="Other questions" split><Faq /></Sec>
+        <Sec id="faq" hid="sx-faq-h" title="Other questions" split><Faq items={SIGNALS_FAQ} /></Sec>
         <Opening />
       </Hero>
     </div>

@@ -3,10 +3,8 @@ import Brokers from "./Brokers";
 
 // Display order and titles; the description line comes from the existing plan config. Prices live on /signals/pricing.
 const ORDER: { slug: PlanSlug; title: string }[] = [
-  { slug: "swing", title: "Swing trading" },
   { slug: "option-buying", title: "Option buying" },
   { slug: "option-selling", title: "Option selling" },
-  { slug: "stocks", title: "Stocks" },
 ];
 
 // Crypto is not a stocky plan: it links out to Drishti Signals.
@@ -15,7 +13,7 @@ const CRYPTO = { slug: "crypto", title: "Crypto", instruments: "Crypto perpetual
 export default function Plans() {
   return (
     <section id="plans" className="sg-sec" aria-labelledby="sg-plans-h">
-      <h2 id="sg-plans-h" className="sg-h2">Five strategies</h2>
+      <h2 id="sg-plans-h" className="sg-h2">Three strategies</h2>
       <ul className="sg-pcs">
         {ORDER.map(({ slug, title }) => {
           const p = PLANS.find((x) => x.slug === slug)!;
