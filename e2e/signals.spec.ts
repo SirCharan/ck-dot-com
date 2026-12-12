@@ -102,6 +102,23 @@ test("reviews cards: one list to assistive tech, text unchanged, keyboard reacha
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
+test("reviews photos: four avatars load, roles visible, Anshul keeps initials, no overflow at 390", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const set = page.locator("#reviews .sg-set:not([aria-hidden])");
+  const imgs = set.locator("img.sg-rphoto");
+  await expect(imgs).toHaveCount(4);
+  for (let i = 0; i < 4; i++) {
+    const img = imgs.nth(i);
+    await img.evaluate((el) => (el as HTMLImageElement).scrollIntoView({ inline: "center", block: "center" }));
+    await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(set.locator(".sg-role")).toHaveText(["Sr Analyst, HSBC", "Business Analyst, Accenture", "Analyst, Goldman Sachs", "AVP, Google"]);
+  await expect(set.locator(".sg-review").nth(1).locator(".sg-initials")).toHaveText("A");
+  await expect(set.locator(".sg-review").nth(1).locator("img")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
 test("against: heading, at least six statements in a list, the phone, no overflow at 390", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/signals", { waitUntil: "networkidle" });

@@ -177,6 +177,9 @@ html body:has(.sg) { background: var(--sg-ground); }
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sg-lime-text) 28%, transparent);
   color: var(--sg-lime-text); font-family: var(--sg-mono); font-size: 13px; line-height: 1; font-weight: 600; letter-spacing: 0.04em;
 }
+.sg-rphoto { flex: none; width: 36px; height: 36px; border-radius: 9999px; object-fit: cover; box-shadow: 0 0 0 1px var(--sg-card-inner); }
+.sg-who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.sg-role { font-size: 12px; line-height: 16px; color: var(--sg-nav); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sg-rname { min-width: 0; font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sg-plan {
   margin-left: auto; flex: none; padding: 3px 9px; border-radius: 9999px; border: 1px solid var(--sg-card-inner);
