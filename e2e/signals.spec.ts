@@ -271,3 +271,23 @@ test("how it works at 390: phone sits below the steps, nothing scrolls sideways"
   expect(phone.y).toBeGreaterThan(steps.y + steps.height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
+
+test("390px: /signals and /signals/pricing do not scroll sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/signals", "/signals/pricing"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), path).toBe(true);
+  }
+});
+
+// Guard: /stocky-signals keeps all four plans in its table, calculator, FAQ and how-it-works card.
+test("guard: /stocky-signals still renders Stocks and Swing and its old sections", async ({ page }) => {
+  await page.goto("/stocky-signals", { waitUntil: "networkidle" });
+  await expect(page.locator("#compare thead th")).toHaveText(["Option buying", "Option selling", "Stocks", "Swing"]);
+  await expect(page.locator("#compare tbody tr").last().locator("td")).toHaveText(["₹499 a month", "₹799 a month", "₹299 a month", "₹299 a month"]);
+  await expect(page.locator("#calculator .sx-calc-name")).toHaveText(["Option buying", "Option selling", "Stocks", "Swing", "All four plans"]);
+  await expect(page.locator("#calculator #sx-calc-out")).toContainText("₹10,000 covers Option buying, Stocks and Swing.");
+  await expect(page.locator(".sx-tg")).toContainText("Illustrative example.");
+  await expect(page.locator(".sx-faq")).toContainText("Bought options can go to zero, and stocks can fall.");
+  await expect(page.locator("figure.sg-phone-wrap")).toHaveCount(0);
+});
