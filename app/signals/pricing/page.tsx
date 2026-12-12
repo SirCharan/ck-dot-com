@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { sxMono, sxSans } from "@/stocky/fonts";
+import Calculator from "@/signals/Calculator";
 import Compare from "@/signals/Compare";
 import Header from "@/signals/Header";
 import Opening from "@/signals/Opening";
@@ -38,6 +39,9 @@ export default function SignalsPricingPage() {
         <Sec id="compare" hid="sg-compare-h" title="How do the plans differ?" sub="Returns and drawdowns are percentages of each plan's capital base.">
           <Compare />
           <p className="sg-cmp-note">{ATTRIBUTION}</p>
+        </Sec>
+        <Sec id="calculator" hid="sg-calc-h" title="Which plans fit your capital?" sub="Enter what you would trade with.">
+          <Calculator />
         </Sec>
         <Opening />
       </main>

@@ -6,7 +6,6 @@ import Plans from "@/signals/Plans";
 import Opening from "@/signals/Opening";
 import Reviews from "@/signals/Reviews";
 import Sec from "@/signals/Sec";
-import Calculator from "@/stocky/components/Calculator";
 import Faq from "@/stocky/components/Faq";
 import HowItWorks from "@/stocky/components/HowItWorks";
 import "@/paper/pages/track-record/track-record.css";
@@ -31,7 +30,6 @@ export default function SignalsPage() {
         <Reviews />
         <Plans />
         <Perf />
-        <Sec id="calculator" hid="sx-calc-h" title="Which plans fit your capital?" sub="Enter what you would trade with."><Calculator /></Sec>
         <Sec id="how" hid="sx-how-h" title="How does it work?"><HowItWorks /></Sec>
         <Sec id="faq" hid="sx-faq-h" title="Other questions" split><Faq /></Sec>
         <Opening />

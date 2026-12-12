@@ -111,3 +111,24 @@ test("390px: compare table fits without its own sideways scroll", async ({ page 
   const box = page.locator("#compare .sx-cmp");
   expect(await box.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
 });
+
+test("calculator: on pricing after the table, three rows, grammatical summary, not on /signals", async ({ page }) => {
+  await page.goto("/signals/pricing", { waitUntil: "networkidle" });
+  const ids = await page.locator("main > section[id]").evaluateAll((els) => els.map((e) => e.id));
+  expect(ids).toEqual(["pricing", "compare", "calculator", "opening-soon"]);
+  const sec = page.locator("#calculator");
+  await expect(sec.getByRole("heading", { level: 2 })).toHaveText("Which plans fit your capital?");
+  await expect(sec.locator(".sx-calc-name")).toHaveText(["Option buying", "Option selling", "Full portfolio"]);
+  await expect(sec.locator(".sx-calc-min")).toContainText(["₹10,000", "₹50,000", "₹1,00,000"]);
+  const out = sec.locator("#sg-calc-out");
+  await expect(out).toContainText("₹10,000 covers Option buying.");
+  await sec.getByRole("button", { name: "₹50,000" }).click();
+  await expect(out).toContainText("₹50,000 covers Option buying and Option selling.");
+  await expect(out).toContainText("the minimum for the Full portfolio.");
+  await sec.getByRole("button", { name: "₹1,00,000" }).click();
+  await expect(out).toContainText("₹1,00,000 covers every plan, including the Full portfolio.");
+  await expect(sec.locator("[data-covered='yes']")).toHaveCount(3);
+  expect(await sec.innerText()).not.toMatch(/stocks|swing|all four/i);
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  await expect(page.locator("#calculator")).toHaveCount(0);
+});
