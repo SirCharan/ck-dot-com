@@ -7,7 +7,7 @@ import ProjectIndex, { type IndexRow } from "./ProjectIndex";
 const ORDER = ["Drishti", "OpenWispr", "Claude Browse", "Second Brain"];
 
 // Stocky is retired; its row is shown as "Stocky Terminal" and goes to the live terminal.
-const STOCKY_TERMINAL = "https://stocky-terminal-six.vercel.app/";
+const STOCKY_TERMINAL = "https://stockyai.in";
 
 // The home Drishti row goes straight to the live app; the case page stays reachable from /work.
 const DRISHTI_APP = "https://drishtisignals.in/app";
