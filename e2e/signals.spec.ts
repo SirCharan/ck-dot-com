@@ -162,7 +162,29 @@ test("flowchart: three options with prices from pricing.ts, five inclusions, eve
   }
   await expect(opts.nth(2).locator(".sg-fc-line")).toHaveText("Every call I take, sent to you");
   await expect(page.locator("#plans .sg-fc-inc > li")).toHaveText(["Nifty option buying", "Nifty option selling", "Sensex", "Commodities", "Stock options"]);
+  await expect(opts.nth(2).locator("a.sg-fc-node ul.sg-fc-inc")).toHaveCount(1); // chips sit inside the card
+  await expect(page.locator("#plans .sg-fc-drop")).toHaveCount(0);
   await expect(page.locator("#plans [data-plan='stocks'], #plans [data-plan='swing'], #plans a[href*='drishtisignals']")).toHaveCount(0);
+});
+
+test("flowchart: chips between the line and the price, price lines aligned, no overflow at 1280, 820, 390", async ({ page }) => {
+  for (const [w, h] of [[1280, 900], [820, 1180], [390, 844]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto("/signals", { waitUntil: "networkidle" });
+    const card = page.locator("#plans .sg-fc-opts > li").nth(2).locator("a.sg-fc-node");
+    const line = (await card.locator(".sg-fc-line").boundingBox())!;
+    const inc = (await card.locator(".sg-fc-inc").boundingBox())!;
+    const price = (await card.locator(".sg-fc-price").boundingBox())!;
+    const box = (await card.boundingBox())!;
+    expect(inc.y).toBeGreaterThan(line.y + line.height - 1);
+    expect(price.y).toBeGreaterThan(inc.y + inc.height - 1);
+    expect(inc.x + inc.width).toBeLessThanOrEqual(box.x + box.width);
+    if (w === 1280) {
+      const ys = await page.locator("#plans .sg-fc-price").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+      expect(new Set(ys).size, String(ys)).toBe(1);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), String(w)).toBe(true);
+  }
 });
 
 test("flowchart: keyboard focusable, whole node opens pricing, no overflow at 390", async ({ page }) => {

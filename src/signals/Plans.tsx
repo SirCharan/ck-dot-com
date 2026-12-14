@@ -32,19 +32,16 @@ export default function Plans() {
               <a href="/signals/pricing" className="sg-fc-node">
                 <span className="sg-fc-title">{o.title}</span>
                 <span className="sg-fc-line">{o.line}</span>
-                <span className="sg-fc-price">From {formatINR(price(o.slug).monthly)} a month</span>
-                <span className="sg-fc-go">See pricing</span>
-              </a>
-              {o.branch === "last" && (
-                <>
-                  <svg className="sg-fc-drop" width="2" height="24" viewBox="0 0 2 24" aria-hidden="true"><line className="sg-dash sg-dash-out" x1="1" y1="0" x2="1" y2="24" /></svg>
+                {o.branch === "last" && (
                   <ul className="sg-fc-inc" aria-label="Copy my portfolio includes">
                     {inc.map((i) => (
                       <li key={i.name}><span className="sg-fc-chip">{i.name}</span></li>
                     ))}
                   </ul>
-                </>
-              )}
+                )}
+                <span className="sg-fc-price">From {formatINR(price(o.slug).monthly)} a month</span>
+                <span className="sg-fc-go">See pricing</span>
+              </a>
             </li>
           ))}
         </ul>
