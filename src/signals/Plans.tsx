@@ -1,5 +1,5 @@
-import { formatINR } from "@/stocky/pricing";
 import { TIERS, type TierSlug } from "./pricing";
+import { FromLine } from "./Offer";
 import Brokers from "./Brokers";
 
 const price = (slug: TierSlug) => TIERS.find((t) => t.slug === slug)!;
@@ -39,7 +39,7 @@ export default function Plans() {
                     ))}
                   </ul>
                 )}
-                <span className="sg-fc-price">From {formatINR(price(o.slug).monthly)} a month</span>
+                <FromLine className="sg-fc-price" tier={price(o.slug)} />
                 <span className="sg-fc-go">See pricing</span>
               </a>
             </li>

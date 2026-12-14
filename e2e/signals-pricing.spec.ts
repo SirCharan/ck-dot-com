@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { TIERS, yearlyPrice } from "../src/signals/pricing";
-import { formatINR } from "../src/stocky/pricing";
 
-/** /signals/pricing: three tiers, monthly by default, yearly switch, noindex, same header as /signals. */
+/** /signals/pricing: three tiers with the EARLY50 launch offer, no yearly switch (YEARLY_ENABLED is false), noindex, same header as /signals. */
 
 test("three tiers at the asked monthly prices, noindex, one h1", async ({ page }) => {
   const res = await page.goto("/signals/pricing", { waitUntil: "networkidle" });
@@ -12,8 +10,11 @@ test("three tiers at the asked monthly prices, noindex, one h1", async ({ page }
   const tiers = page.locator(".sg-tier");
   await expect(tiers).toHaveCount(3);
   await expect(tiers.locator(".sg-tier-name")).toHaveText(["Nifty option buying", "Nifty option selling", "Copy my portfolio"]);
-  await expect(tiers.locator(".sg-tier-num")).toHaveText(["₹499", "₹799", "₹1,299"]);
-  await expect(page.getByRole("button", { name: "Monthly" })).toHaveAttribute("aria-pressed", "true");
+  await expect(tiers.locator(".sg-tier-was s")).toHaveText(["₹999", "₹1,499", "₹2,499"]);
+  await expect(tiers.locator(".sg-tier-num")).toHaveText(["₹499", "₹749", "₹1,249"]);
+  await expect(tiers.locator(".sg-pill")).toHaveText(Array(3).fill("EARLY50 launch offer · 50% off"));
+  await expect(page.getByRole("button", { name: /^Yearly/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Monthly" })).toHaveCount(0);
   const full = page.locator("[data-tier='copy-my-portfolio']");
   await expect(full.locator(".sg-tier-inc-name")).toHaveText(["Nifty option buying", "Nifty option selling", "Sensex", "Commodities", "Stock options"]);
   for (const t of await tiers.all()) {
@@ -24,33 +25,13 @@ test("three tiers at the asked monthly prices, noindex, one h1", async ({ page }
   expect(text.toLowerCase()).not.toMatch(/\blive\b|verified|refund|trial|guarantee/);
 });
 
-test("yearly switch changes the numbers without moving the layout, and the keyboard works", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test("launch offer is already applied: banner on top, no code to enter", async ({ page }) => {
   await page.goto("/signals/pricing", { waitUntil: "networkidle" });
-  const tiers = page.locator(".sg-tier");
-  const before = await tiers.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
-  const ctaBefore = await page.locator(".sg-tier-cta").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
-
-  const yearlyBtn = page.getByRole("button", { name: /^Yearly/ });
-  await yearlyBtn.focus();
-  await page.keyboard.press("Enter");
-  await expect(yearlyBtn).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("button", { name: "Monthly" })).toHaveAttribute("aria-pressed", "false");
-
-  for (const [i, t] of TIERS.entries()) {
-    const y = yearlyPrice(t.monthly);
-    const card = tiers.nth(i);
-    await expect(card.locator(".sg-tier-num")).toHaveText(formatINR(y.perMonth));
-    await expect(card.locator(".sg-tier-billed")).toHaveText(`Billed ${formatINR(y.total)} once a year`);
-    await expect(card.locator(".sg-tier-saved")).toHaveText(`You save ${formatINR(y.saved)} a year`);
-  }
-  await expect(tiers.locator(".sg-tier-num")).toHaveText(["₹299", "₹479", "₹779"]);
-
-  expect(await tiers.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))).toEqual(before);
-  expect(await page.locator(".sg-tier-cta").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top))).toEqual(ctaBefore);
-
-  await page.getByRole("button", { name: "Monthly" }).click();
-  await expect(tiers.locator(".sg-tier-num")).toHaveText(["₹499", "₹799", "₹1,299"]);
+  await expect(page.locator("main > .sg-offer-line")).toHaveText("EARLY50 launch offer: 50% off every plan, already applied.");
+  await expect(page.locator(".sg-tier-use")).toHaveText(Array(3).fill("Already applied. No code needed."));
+  const text = await page.locator("main").innerText();
+  expect(text).not.toMatch(/at checkout|copy code|\.50\b/i);
+  await expect(page.getByRole("button", { name: /copy code/i })).toHaveCount(0);
 });
 
 test("nav Pricing on /signals goes to the pricing page; pricing nav links back", async ({ page }) => {
@@ -69,7 +50,6 @@ test("nav Pricing on /signals goes to the pricing page; pricing nav links back",
 test("390px: nothing scrolls sideways", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/signals/pricing", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /^Yearly/ }).click();
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
   expect(fits).toBe(true);
 });
@@ -95,7 +75,8 @@ test("compare table: on pricing below the tiers, two columns at the pricing pric
   expect(await page.locator("main > section[id]").evaluateAll((els) => els.map((e) => e.id)).then((ids) => ids.indexOf("compare") > ids.indexOf("pricing"))).toBe(true);
   await expect(sec.locator("thead th")).toHaveText(["Option buying", "Option selling"]);
   const row = (label: string) => sec.locator("tbody tr").filter({ has: page.getByRole("rowheader", { name: label, exact: true }) }).locator("td");
-  await expect(row("Price")).toHaveText(["₹499 a month", "₹799 a month"]);
+  await expect(row("Price")).toHaveText([/₹999.*₹499 a month/, /₹1,499.*₹749 a month/]);
+  await expect(row("Price").locator("s")).toHaveText(["₹999", "₹1,499"]);
   await expect(row("Minimum capital")).toHaveText(["₹10,000", "₹50,000"]);
   await expect(row("Return").first()).toContainText("since");
   const text = await sec.innerText();

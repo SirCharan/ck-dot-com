@@ -2,6 +2,7 @@ import { fmtMonth, signedPct } from "@/paper/pages/track-record/chartMath";
 import { PLANS, type PlanSlug } from "@/stocky/config";
 import { getCurve } from "@/stocky/curves";
 import { formatINR } from "@/stocky/pricing";
+import { PriceNow } from "./Offer";
 import { TIERS, type TierSlug } from "./pricing";
 
 /** The two NIFTY plans and the pricing tier that sells each one. */
@@ -15,7 +16,7 @@ export default function Compare() {
   const cols = COMPARE_PLANS.map(({ slug, tier }) => ({
     p: PLANS.find((x) => x.slug === slug)!,
     c: getCurve(slug),
-    monthly: TIERS.find((t) => t.slug === tier)!.monthly,
+    tier: TIERS.find((t) => t.slug === tier)!,
   }));
   const rows: { label: string; cell: (x: (typeof cols)[number]) => React.ReactNode; num?: boolean }[] = [
     { label: "Trades", cell: ({ p }) => p.instruments },
@@ -34,7 +35,7 @@ export default function Compare() {
     },
     { label: "Max drawdown", num: true, cell: ({ c }) => <span className="sx-neg">{signedPct(c.stats.maxDrawdown)}</span> },
     { label: "Positive months", num: true, cell: ({ c }) => `${c.stats.positiveMonths} of ${c.stats.months}` },
-    { label: "Price", num: true, cell: ({ monthly }) => `${formatINR(monthly)} a month` },
+    { label: "Price", num: true, cell: ({ tier }) => <><PriceNow tier={tier} /> a month</> },
   ];
   return (
     <div className="sx-cmp sg-cmp" role="region" aria-labelledby="sg-compare-h" tabIndex={0}>

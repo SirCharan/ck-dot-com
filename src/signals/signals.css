@@ -238,7 +238,7 @@ html body:has(.sg) { background: var(--sg-ground); }
 .sg-fc-node:focus-visible { outline: 2px solid var(--sg-lime-text); outline-offset: 3px; }
 .sg-fc-title { font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: -0.5px; }
 .sg-fc-line { font-size: 14px; line-height: 20px; color: var(--sg-nav); }
-.sg-fc-price { margin-top: auto; padding-top: 8px; font-family: var(--sg-mono); font-size: 13px; line-height: 18px; color: var(--sg-lime-text); }
+.sg-fc-price { margin-top: auto; text-wrap: balance; padding-top: 8px; font-family: var(--sg-mono); font-size: 13px; line-height: 18px; color: var(--sg-lime-text); }
 .sg-fc-go { font-size: 14px; line-height: 20px; color: var(--sg-nav); text-decoration: underline; text-decoration-color: var(--sg-nav-rule); text-underline-offset: 4px; transition: color 150ms ease; }
 .sg-fc-node:hover .sg-fc-go, .sg-fc-node:focus-visible .sg-fc-go { color: var(--sg-lime-text); }
 .sg-fc-opt-wide .sg-fc-node { background: color-mix(in srgb, var(--sg-lime-text) 6%, var(--sg-card)); border-color: color-mix(in srgb, var(--sg-lime-text) 45%, transparent); padding-block: 24px 20px; }
@@ -692,3 +692,16 @@ html body:has(.sg) { background: var(--sg-ground); }
 @media (prefers-reduced-motion: reduce) {
   .sg-ag .sg-ag-item, .sg-ag .sg-ag-card { animation: none; opacity: 1; }
 }
+
+/* Launch offer: banner, struck list price, coupon pill and code button. */
+.sg-offer-line { width: var(--sg-w); margin: 16px auto 0; padding: 10px 0; font-family: var(--sg-mono); font-size: 13px; line-height: 18px; color: var(--sg-ink); border-bottom: 1px solid var(--sg-card-line); }
+.sg-offer-line a { margin-left: 8px; color: var(--sg-lime-text); text-decoration: underline; text-underline-offset: 4px; }
+.sg-was { color: var(--sg-nav); text-decoration-thickness: 1.5px; text-decoration-color: var(--sg-nav); }
+.sg-tier-was { margin-top: 24px; font-size: 20px; line-height: 24px; color: var(--sg-nav); font-variant-numeric: tabular-nums; }
+.sg-tier-was + .sg-tier-price { margin-top: 2px; }
+.sg-tier-deal { margin: 12px 0 28px; }
+.sg-pill {
+  display: inline-block; padding: 4px 10px; border-radius: 9999px; background: var(--sg-lime-btn); color: var(--sg-on-lime);
+  font-family: var(--sg-mono); font-size: 12px; line-height: 16px; font-weight: 600;
+}
+.sg-tier-use { margin: 8px 0 0; font-size: 14px; line-height: 20px; color: var(--sg-nav); }

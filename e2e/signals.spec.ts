@@ -159,7 +159,9 @@ test("flowchart: three options with prices from pricing.ts, five inclusions, eve
     const o = opts.nth(i);
     await expect(o).toHaveAttribute("data-option", slug);
     await expect(o.locator(".sg-fc-title")).toHaveText(title);
-    await expect(o.locator(".sg-fc-price")).toHaveText(`From ${formatINR(TIERS.find((t) => t.slug === slug)!.monthly)} a month`);
+    const list = TIERS.find((t) => t.slug === slug)!.listPrice;
+    await expect(o.locator(".sg-fc-price s")).toHaveText(formatINR(list));
+    await expect(o.locator(".sg-fc-price")).toContainText(formatINR(TIERS.find((t) => t.slug === slug)!.launchPrice));
     await expect(o.locator("a.sg-fc-node")).toHaveAttribute("href", "/signals/pricing");
     await expect(o.locator(".sg-fc-go")).toHaveText("See pricing");
   }
@@ -334,6 +336,14 @@ test("390px: /signals and /signals/pricing do not scroll sideways", async ({ pag
     await page.goto(path, { waitUntil: "networkidle" });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), path).toBe(true);
   }
+});
+
+test("home: launch banner at the top links to pricing; closing note shows the struck price", async ({ page }) => {
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  await expect(page.locator("main > .sg-offer-line")).toContainText("EARLY50 launch offer: 50% off every plan, already applied.");
+  await expect(page.locator("main > .sg-offer-line a")).toHaveAttribute("href", "/signals/pricing");
+  await expect(page.locator(".sg-note s")).toHaveText("₹999");
+  await expect(page.locator(".sg-note")).toContainText("₹499 a month");
 });
 
 // Guard: /stocky-signals keeps all four plans in its table, calculator, FAQ and how-it-works card.

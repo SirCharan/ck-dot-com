@@ -44,7 +44,7 @@ describe("signals CTAs", () => {
   });
 
   it("pricing cards, on: Join links open Topmate in a new tab; Yearly disables them", () => {
-    const { container } = render(<PricingTiers live />);
+    const { container } = render(<PricingTiers live yearlyEnabled />);
     const links = screen.getAllByRole("link");
     expect(links.map((a) => a.textContent)).toEqual(["Join Option buying", "Join Option selling", "Join Copy my portfolio"]);
     for (const a of links) {
@@ -80,7 +80,7 @@ describe("signals CTAs", () => {
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Ready to get the calls?");
     expect(screen.getByRole("link")).toHaveAttribute("href", "/signals/pricing");
     expect(screen.getByRole("link")).toHaveTextContent("Pick your plan");
-    expect(container.textContent).toContain("From ₹499 a month · Cancel anytime");
+    expect(container.textContent).toContain("From List price ₹999 Launch price ₹499 a month · Cancel anytime");
     expect(container.textContent).not.toMatch(/opening soon|no payment/i);
     expect(container.textContent).not.toMatch(BANNED);
   });

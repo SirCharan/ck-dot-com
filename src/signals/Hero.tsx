@@ -1,5 +1,6 @@
 import Flow from "./Flow";
 import Header from "./Header";
+import { LaunchBanner } from "./Offer";
 import { PICK_PLAN } from "./pricing";
 
 export { Mark } from "./Mark";
@@ -12,6 +13,7 @@ export default function Hero({ children }: { children?: React.ReactNode }) {
       <Header />
 
       <main>
+        <LaunchBanner seePricing />
         <section className="sg-hero" aria-label="Stocky Signals">
         <div className="sg-top">
           <h1 className="sg-h1">
