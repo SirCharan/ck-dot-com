@@ -1,5 +1,6 @@
 import Flow from "./Flow";
 import Header from "./Header";
+import { PICK_PLAN } from "./pricing";
 
 export { Mark } from "./Mark";
 
@@ -37,7 +38,7 @@ export default function Hero({ children }: { children?: React.ReactNode }) {
         <Flow />
 
         <div className="sg-cta-wrap">
-          <a href="/stocky-signals#reserve" className="sg-btn sg-cta">Reserve your spot</a>
+          <a href={PICK_PLAN.href} className="sg-btn sg-cta">{PICK_PLAN.label}</a>
         </div>
         </section>
         {children}

@@ -1,4 +1,5 @@
 import { Mark } from "./Mark";
+import { PICK_PLAN } from "./pricing";
 
 /** Site header for /signals and /signals/pricing. Off the home page, the section links point back to /signals. */
 export default function Header({ page = "home" }: { page?: "home" | "pricing" }) {
@@ -14,7 +15,7 @@ export default function Header({ page = "home" }: { page?: "home" | "pricing" })
         <a href={`${base}#performance`}>Performance</a>
         <a href="/signals/pricing" aria-current={page === "pricing" ? "page" : undefined}>Pricing</a>
       </nav>
-      <a href="/stocky-signals#reserve" className="sg-btn sg-header-cta">Reserve your spot</a>
+      <a href={PICK_PLAN.href} className="sg-btn sg-header-cta">{PICK_PLAN.label}</a>
     </header>
   );
 }

@@ -522,6 +522,10 @@ html body:has(.sg) { background: var(--sg-ground); }
 .sg-tier-inc-name { font-size: 15px; line-height: 22px; font-weight: 500; }
 .sg-tier-inc-note { font-size: 13px; line-height: 18px; color: var(--sg-mute); }
 .sg-tier-cta { margin-top: auto; height: 52px; padding: 0 24px; }
+.sg-tier-cta:disabled { cursor: not-allowed; opacity: 0.55; transform: none; }
+.sg-tier-cta:disabled:hover { background: var(--sg-lime-btn); }
+.sg-btn-ghost.sg-tier-cta:disabled:hover { background: transparent; border-color: var(--sg-nav-rule); }
+.sg-tier-note { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--sg-mute); text-align: center; }
 .sg-btn-ghost { background: transparent; color: var(--sg-ink); border-color: var(--sg-nav-rule); }
 .sg-btn-ghost:hover { background: var(--sg-card-inner); border-color: var(--sg-card-inner); }
 

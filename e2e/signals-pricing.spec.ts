@@ -17,7 +17,7 @@ test("three tiers at the asked monthly prices, noindex, one h1", async ({ page }
   const full = page.locator("[data-tier='copy-my-portfolio']");
   await expect(full.locator(".sg-tier-inc-name")).toHaveText(["Nifty option buying", "Nifty option selling", "Sensex", "Commodities", "Stock options"]);
   for (const t of await tiers.all()) {
-    await expect(t.locator("a.sg-tier-cta")).toHaveText("Reserve your spot");
+    await expect(t.locator("a.sg-tier-cta")).toHaveText("Get early access");
     await expect(t.locator("a.sg-tier-cta")).toHaveAttribute("href", "/stocky-signals#reserve");
   }
   const text = await page.locator("#pricing").innerText(); // the closing panel's "go live" is existing /signals copy

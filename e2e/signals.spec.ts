@@ -13,7 +13,10 @@ test("hero: one h1, four logos, CTA, noindex", async ({ page }) => {
   await expect(h1).toContainText("the best");
   await expect(h1).toContainText("AI Agents.");
   await expect(page.locator(".sg-slot .sg-logo")).toHaveCount(4);
-  await expect(page.locator("main a.sg-cta")).toHaveAttribute("href", "/stocky-signals#reserve");
+  await expect(page.locator("main a.sg-cta")).toHaveAttribute("href", "/signals/pricing");
+  await expect(page.locator("main a.sg-cta")).toHaveText("Pick your plan");
+  await expect(page.locator("header a.sg-header-cta")).toHaveText("Pick your plan");
+  await expect(page.locator("header a.sg-header-cta")).toHaveAttribute("href", "/signals/pricing");
   await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", /noindex/);
 });
 
@@ -37,7 +40,7 @@ test("reviews: five cards in order, opening-soon block, no tryjuice", async ({ p
   await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-rname")).toHaveText(["Nikhil", "Anshul", "Aman", "Jyot Singh", "Nikhil"]);
   const open = page.locator("#opening-soon");
   await expect(open.getByRole("heading", { level: 2 })).toHaveText("Reserve your spot before we go live");
-  await expect(open.locator("a[href='/stocky-signals#reserve']")).toHaveCount(1);
+  await expect(open.locator("a[href='/signals/pricing']")).toHaveText("Pick your plan");
   await expect(open.locator(".sg-note")).toContainText("No payment until we launch");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   expect(await page.content()).not.toContain("tryjuice");

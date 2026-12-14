@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { formatINR } from "@/stocky/pricing";
-import { TIERS, YEARLY_PCT, yearlyPrice } from "./pricing";
+import { TIERS, TOPMATE_LIVE, YEARLY_PCT, tierCta, yearlyPrice } from "./pricing";
 
 type Billing = "monthly" | "yearly";
 
-export default function PricingTiers() {
+export default function PricingTiers({ live = TOPMATE_LIVE }: { live?: boolean }) {
   const [billing, setBilling] = useState<Billing>("monthly");
   const yearly = billing === "yearly";
 
@@ -47,9 +47,28 @@ export default function PricingTiers() {
                 </ul>
               )}
 
-              <a href="/stocky-signals#reserve" className={featured ? "sg-btn sg-tier-cta" : "sg-btn sg-tier-cta sg-btn-ghost"}>
-                Reserve your spot
-              </a>
+              {(() => {
+                const cta = tierCta(t, yearly, live);
+                const cls = featured ? "sg-btn sg-tier-cta" : "sg-btn sg-tier-cta sg-btn-ghost";
+                if (cta.kind === "disabled") {
+                  return (
+                    <>
+                      <button type="button" className={cls} disabled aria-disabled="true" title={cta.title}>
+                        {cta.label}
+                      </button>
+                      <p className="sg-tier-note">{cta.note}</p>
+                    </>
+                  );
+                }
+                return (
+                  <>
+                    <a href={cta.href} className={cls} {...(cta.external ? { target: "_blank", rel: "noopener" } : {})}>
+                      {cta.label}
+                    </a>
+                    {cta.note && <p className="sg-tier-note">{cta.note}</p>}
+                  </>
+                );
+              })()}
             </li>
           );
         })}
