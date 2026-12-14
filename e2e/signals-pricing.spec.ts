@@ -41,9 +41,9 @@ test("nav Pricing on /signals goes to the pricing page; pricing nav links back",
   await expect(link).toHaveAttribute("href", "/signals/pricing");
   await link.click();
   await expect(page).toHaveURL(/\/signals\/pricing$/);
-  await expect(page.locator("header nav a[href='/signals#plans']")).toHaveCount(1);
-  await expect(page.locator("header nav a[href='/signals/performance']")).toHaveCount(1);
-  await expect(page.locator("header nav a[aria-current='page']")).toHaveText("Pricing");
+  await expect(page.locator("header .sg-nav a[href='/signals#plans']")).toHaveCount(1);
+  await expect(page.locator("header .sg-nav a[href='/signals/performance']")).toHaveCount(1);
+  await expect(page.locator("header .sg-nav a[aria-current='page']")).toHaveText("Pricing");
   expect(await page.content()).not.toContain("/stocky-signals#pricing");
 });
 

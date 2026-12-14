@@ -7,6 +7,7 @@ import Plans from "@/signals/Plans";
 import Opening from "@/signals/Opening";
 import Reviews from "@/signals/Reviews";
 import Against from "@/signals/Against";
+import Phone from "@/signals/Phone";
 import Sec from "@/signals/Sec";
 import { SIGNALS_FAQ } from "@/signals/faq";
 import Faq from "@/stocky/components/Faq";
@@ -29,6 +30,11 @@ export default function SignalsPage() {
   return (
     <div className={`sg ${sxSans.variable} ${sxMono.variable}`} data-pc="">
       <Hero>
+        {/* Phones only: the chat mock from "What won't you find here?" moves up to sit just before the reviews. Hidden from 600px. */}
+        <div className="sg-mphone">
+          <p className="sg-how-cap"><strong>Illustrative example.</strong> Not a real trade or a recommendation.</p>
+          <Phone />
+        </div>
         <Reviews />
         <Against />
         <Plans />

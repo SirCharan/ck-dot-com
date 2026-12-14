@@ -42,14 +42,21 @@ export default function Flow() {
             <path key={t.label} className="sg-dash sg-dash-in" d={funnel(i)} style={{ animationDelay: `${i * 0.2}s` }} />
           ))}
         </svg>
-        <svg className="sg-wire sg-wire-in" width="2" height="28" viewBox="0 0 2 28"><line className="sg-dash sg-dash-in" x1="1" y1="0" x2="1" y2="28" /></svg>
-        <div className="sg-hub"><img src="/images/signals/claude-color.svg" width={40} height={40} alt="" /></div>
-        <svg className="sg-wire" width="2" height="28" viewBox="0 0 2 28"><line className="sg-dash sg-dash-out" x1="1" y1="0" x2="1" y2="28" /></svg>
-        <div className="sg-pill"><span className="sg-buy">BUY</span> / <span className="sg-sell">SELL</span></div>
-        <svg className="sg-wire" width="2" height="28" viewBox="0 0 2 28"><line className="sg-dash sg-dash-out" x1="1" y1="0" x2="1" y2="28" /></svg>
-        <div className="sg-you">
-          <span className="sg-you-ico"><User size={20} strokeWidth={1.75} /></span>
-          <span className="sg-you-label">You</span>
+        <svg className="sg-wire sg-wire-in" width="2" height="28" viewBox="0 0 2 28" preserveAspectRatio="none"><line className="sg-dash sg-dash-in" x1="1" y1="0" x2="1" y2="28" /></svg>
+        {/* phones: the inputs meet above the middle and turn left into the hub, which leads the row */}
+        <svg className="sg-elbow" width="112" height="18" viewBox="0 0 112 18" preserveAspectRatio="none"><path className="sg-dash sg-dash-in" d="M111 0 V5 Q111 9 107 9 H5 Q1 9 1 13 V18" /></svg>
+        {/* hub, signal and you: a column on wide screens (display: contents), one row on phones */}
+        <div className="sg-out">
+          <div className="sg-hub"><img src="/images/signals/claude-color.svg" width={40} height={40} alt="" /></div>
+          <svg className="sg-wire" width="2" height="28" viewBox="0 0 2 28" preserveAspectRatio="none"><line className="sg-dash sg-dash-out" x1="1" y1="0" x2="1" y2="28" /></svg>
+          <svg className="sg-hwire" width="24" height="2" viewBox="0 0 24 2" preserveAspectRatio="none"><line className="sg-dash sg-dash-out" x1="0" y1="1" x2="24" y2="1" /></svg>
+          <div className="sg-pill"><span className="sg-buy">BUY</span> / <span className="sg-sell">SELL</span></div>
+          <svg className="sg-wire" width="2" height="28" viewBox="0 0 2 28" preserveAspectRatio="none"><line className="sg-dash sg-dash-out" x1="1" y1="0" x2="1" y2="28" /></svg>
+          <svg className="sg-hwire" width="24" height="2" viewBox="0 0 24 2" preserveAspectRatio="none"><line className="sg-dash sg-dash-out" x1="0" y1="1" x2="24" y2="1" /></svg>
+          <div className="sg-you">
+            <span className="sg-you-ico"><User size={20} strokeWidth={1.75} /></span>
+            <span className="sg-you-label">You</span>
+          </div>
         </div>
       </div>
     </div>

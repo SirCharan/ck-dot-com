@@ -131,7 +131,12 @@ test("against: heading, at least six statements in a list, the phone, no overflo
   const items = sec.getByRole("list").getByRole("listitem");
   expect(await items.count()).toBeGreaterThanOrEqual(6);
   for (const t of await items.allInnerTexts()) expect(t.trim()).toMatch(/^No /);
-  await expect(sec.locator(".sg-phone-wrap")).toBeVisible();
+  // on phones the section's chat mock moves up to sit just before the reviews; it is shown once, not twice
+  await expect(sec.locator(".sg-phone-wrap")).toBeHidden();
+  const moved = page.locator(".sg-mphone .sg-phone-wrap");
+  await expect(moved).toBeVisible();
+  const reviewsTop = (await page.locator("#reviews").boundingBox())!.y;
+  expect((await moved.boundingBox())!.y).toBeLessThan(reviewsTop);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
@@ -144,8 +149,8 @@ const FLOW_OPTIONS = [
 test("sections in order, flowchart options link to pricing, dark ground", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
   expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["reviews", "against", "plans", "performance", "how", "faq", "opening-soon"]);
-  await expect(page.locator("header nav a[href='#plans']")).toHaveCount(1);
-  await expect(page.locator("header nav a[href='/signals/performance']")).toHaveCount(1);
+  await expect(page.locator("header .sg-nav a[href='#plans']")).toHaveCount(1);
+  await expect(page.locator("header .sg-nav a[href='/signals/performance']")).toHaveCount(1);
   await expect(page.locator("#sg-plans-h")).toHaveText("Which one fits you?");
   await expect(page.locator("#plans .sg-fc-start")).toHaveText("What do you want to trade?");
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(30, 36, 37)");
@@ -311,7 +316,8 @@ test("two phones keep their own state; only the one in view plays", async ({ pag
   await page.goto("/signals", { waitUntil: "networkidle" });
   const how = page.locator("#how figure.sg-phone-wrap");
   const against = page.locator("#against figure.sg-phone-wrap");
-  await expect(page.locator("figure.sg-phone-wrap")).toHaveCount(2);
+  await expect(page.locator("figure.sg-phone-wrap:visible")).toHaveCount(2); // the phone-only copy above the reviews is hidden here
+  await expect(page.locator(".sg-mphone")).toBeHidden();
   await expect(how).toHaveAttribute("data-step", "0"); // off-screen: waiting at the start
   await how.scrollIntoViewIfNeeded();
   await expect.poll(async () => Number(await how.getAttribute("data-step")), { timeout: 15_000 }).toBeGreaterThan(3);
@@ -381,4 +387,71 @@ test("reviews: role line is fully visible at 1440", async ({ page }) => {
   expect(await role.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
   const clipped = await page.locator("#reviews .sg-role").evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).length);
   expect(clipped).toBe(0);
+});
+
+// Phone layout (390 unless stated): hero in one screen, compact reviews, struck prices, menu, no sideways scroll.
+test("phone: the whole hero, primary button included, fits the first screen at 390x844 and 360x740", async ({ page }) => {
+  for (const [w, h] of [[390, 844], [360, 740]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto("/signals", { waitUntil: "networkidle" });
+    const cta = (await page.locator("main a.sg-cta").boundingBox())!;
+    expect(cta.y + cta.height, `${w}x${h}`).toBeLessThanOrEqual(h);
+    const you = (await page.locator(".sg-flow .sg-you").boundingBox())!;
+    expect(you.y + you.height).toBeLessThan(cta.y);
+  }
+});
+
+test("phone: at least two review cards fully in view at once, all five reachable", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  await page.locator("#sg-reviews-h").evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY - 16, behavior: "instant" }));
+  await page.waitForTimeout(300);
+  const cards = page.locator("#reviews .sg-set:not([aria-hidden]) .sg-rcard");
+  await expect(cards).toHaveCount(5);
+  const inView = await cards.evaluateAll((els) =>
+    els.filter((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; }).length,
+  );
+  expect(inView).toBeGreaterThanOrEqual(2);
+  for (let i = 0; i < 5; i++) await expect(cards.nth(i)).toBeVisible();
+});
+
+test("phone: plans show the struck list price and the launch price", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/signals", { waitUntil: "networkidle" });
+  const was = page.locator("#plans .sg-fc-price s.sg-was");
+  await expect(was).toHaveText(["₹999", "₹1,499", "₹2,499"]);
+  for (let i = 0; i < 3; i++) await expect(was.nth(i)).toBeVisible();
+  await expect(page.locator("#plans .sg-fc-price")).toContainText(["₹499 a month", "₹749 a month", "₹1,249 a month"]);
+});
+
+test("phone: header menu opens with the three links and closes on Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/signals/pricing", { waitUntil: "networkidle" });
+  await expect(page.getByRole("navigation", { name: "Primary" })).toBeHidden();
+  const btn = page.locator("summary.sg-menu-btn");
+  await btn.click();
+  const menu = page.getByRole("navigation", { name: "Menu" });
+  await expect(menu.getByRole("link")).toHaveText(["Plans", "Performance", "Pricing"]);
+  await expect(menu.getByRole("link", { name: "Pricing" })).toHaveAttribute("aria-current", "page");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+});
+
+test("phone: no sideways scroll on the three signals pages at 360, 390 and 430", async ({ page }) => {
+  for (const w of [360, 390, 430]) {
+    await page.setViewportSize({ width: w, height: 844 });
+    for (const path of ["/signals", "/signals/pricing", "/signals/performance"]) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${path} at ${w}`).toBe(true);
+      // nothing in the page sticks out past the right edge, apart from the clipped marquees and the closing panel's mark
+      const out = await page.evaluate(() =>
+        [...document.querySelectorAll(".sg main *")].filter((e) => {
+          if (e.closest(".sg-strip, .sg-brokers, .sg-panel, .tr-scroll")) return false;
+          const r = e.getBoundingClientRect();
+          return r.width > 0 && r.right > innerWidth + 1;
+        }).length,
+      );
+      expect(out, `${path} at ${w}`).toBe(0);
+    }
+  }
 });

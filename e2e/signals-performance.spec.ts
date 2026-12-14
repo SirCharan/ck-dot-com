@@ -9,7 +9,7 @@ test("each tab renders from its URL; default is My portfolio; noindex; one h1", 
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.locator(".sg-ptab")).toHaveText(TABS);
   await expect(page.locator(".sg-ptab[aria-current=page]")).toHaveText("My portfolio");
-  await expect(page.locator("header nav a[aria-current=page]")).toHaveText("Performance");
+  await expect(page.locator("header .sg-nav a[aria-current=page]")).toHaveText("Performance");
   for (const [slug, name] of [["my-portfolio", "My portfolio"], ["option-buying", "Option buying"], ["option-selling", "Option selling"], ["crypto", "Crypto"]]) {
     await page.goto(`/signals/performance?plan=${slug}`, { waitUntil: "networkidle" });
     await expect(page.locator(".sg-ptab[aria-current=page]")).toHaveText(name);
@@ -81,7 +81,7 @@ test("390px: no sideways scroll on any tab, trade rows become cards", async ({ p
     expect(fits, slug).toBe(true);
   }
   await page.goto("/signals/performance?plan=option-buying", { waitUntil: "networkidle" });
-  expect(await page.locator(".sg-log tbody tr").first().evaluate((e) => getComputedStyle(e).display)).toBe("block");
+  expect(await page.locator(".sg-log tbody tr").first().evaluate((e) => getComputedStyle(e).display)).toBe("grid"); // a compact card: date and result, instrument, then side, entry, exit
 });
 
 test("home: summary stays, link under it follows the selected tab", async ({ page }) => {

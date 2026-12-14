@@ -755,3 +755,207 @@ html body:has(.sg) { background: var(--sg-ground); }
   .sg-log-flag { border-color: color-mix(in srgb, var(--sg-lime-text) 40%, transparent); }
   .sg-log-foot { flex-direction: column; align-items: stretch; }
 }
+
+/* ---------- phones ----------
+   Everything below sits under max-width queries, so 1024px and up is untouched. Default (wide) rules for the
+   phone-only parts come first: the header menu, the row wires in the hero flow and the phone before the reviews. */
+.sg-menu, .sg-hwire, .sg-elbow, .sg-mphone { display: none; }
+.sg-out { display: contents; }
+
+/* The token block sets --sg-gap on .sg itself, so the old :root override never reached the page. Set it on .sg. */
+@media (max-width: 800px) { .sg { --sg-gap: 80px; } }
+
+@media (max-width: 800px) {
+  /* header: brand, plan button, menu. The menu holds the nav links that are hidden at this width. */
+  .sg-header { position: relative; z-index: 20; gap: 8px; }
+  .sg-header-cta { margin-left: auto; }
+  .sg-menu { display: block; position: relative; flex: none; }
+  .sg-menu-btn {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; list-style: none; cursor: pointer;
+    border: 1px solid var(--sg-nav-rule); color: var(--sg-ink);
+  }
+  .sg-menu-btn::-webkit-details-marker { display: none; }
+  .sg-menu-close, .sg-menu[open] .sg-menu-open { display: none; }
+  .sg-menu[open] .sg-menu-close { display: block; }
+  .sg-menu-pop {
+    position: absolute; right: 0; top: calc(100% + 8px); display: flex; flex-direction: column; min-width: 200px; padding: 6px;
+    background: var(--sg-panel); border: 1px solid var(--sg-card-line); border-radius: 14px;
+    box-shadow: 0 24px 48px -20px var(--sg-panel);
+  }
+  .sg-menu-pop a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; font-size: 16px; color: var(--sg-nav); }
+  .sg-menu-pop a:hover, .sg-menu-pop a[aria-current="page"] { color: var(--sg-ink); background: var(--sg-card); }
+}
+
+@media (max-width: 599px) {
+  .sg { --sg-gap: 56px; --sg-w: calc(100% - 32px); }
+  /* phones never inflate text on their own (iOS landscape), and long words wrap instead of running past the frame */
+  html:has(.sg) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  .sg-sub, .sg-lead { overflow-wrap: break-word; }
+
+  /* header */
+  .sg-header { height: 64px; padding-inline: 16px; }
+  .sg-brand { min-height: 44px; font-size: 16px; line-height: 22px; }
+  .sg-header-cta { height: 44px; padding: 0 12px; font-size: 13px; }
+
+  /* section frame */
+  .sg-h2 { margin-bottom: 20px; font-size: 28px; line-height: 32px; letter-spacing: -0.8px; }
+  .sg-sub { margin: -10px 0 20px; font-size: 15px; line-height: 22px; }
+  .sg-offer-line { margin-top: 0; padding: 8px 0; font-size: 14px; line-height: 20px; }
+
+  /* hero: header to button in one phone screen. The headline keeps its size; the diagram shrinks. */
+  .sg-hero { padding: 16px 16px 0; }
+  .sg-line:nth-child(2) { margin-top: 0.4em; }
+  .sg-lead { margin-top: 12px; font-size: 15px; line-height: 22px; }
+  .sg-flow { --chip: 26px; margin-top: 16px; }
+  .sg-tiles { max-width: none; gap: 10px 4px; }
+  .sg-tile { gap: 4px; padding-inline: 0; }
+  .sg-chip { border-width: 1.5px; }
+  .sg-tile-label { min-height: 0; max-width: none; font-size: 12px; line-height: 15px; }
+  .sg-flow-in > .sg-wire-in { display: none; }
+  /* fixed widths in the row put the hub's centre 112px left of the middle, where the elbow lands */
+  .sg-elbow { display: block; flex: none; margin-top: 4px; overflow: visible; translate: -56px 0; }
+  .sg-out { display: flex; align-items: center; justify-content: center; }
+  .sg-out .sg-pill { width: 104px; text-align: center; }
+  .sg-you { width: 72px; }
+  .sg-out > .sg-wire { display: none; }
+  .sg-hwire { display: block; flex: none; width: 24px; height: 2px; overflow: visible; }
+  .sg-hub { width: 48px; height: 48px; border-radius: 14px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--sg-lime-text) 12%, transparent), 0 0 20px color-mix(in srgb, var(--sg-lime-text) 18%, transparent); }
+  .sg-hub img { width: 26px; height: 26px; }
+  .sg-out .sg-pill { padding: 4px 10px; font-size: 12px; line-height: 16px; }
+  .sg-you { flex-direction: row; gap: 6px; }
+  .sg-you-ico { width: 36px; height: 36px; }
+  .sg-you-ico svg { width: 18px; height: 18px; }
+  .sg-you-label { font-size: 14px; line-height: 18px; color: var(--sg-ink); }
+  .sg-cta-wrap { margin-top: 18px; }
+  .sg-cta { height: 48px; padding: 0 28px; font-size: 15px; }
+
+  /* the chat mock, moved up from "What won't you find here?" to sit before the reviews */
+  .sg-mphone { display: flex; flex-direction: column; align-items: center; gap: 12px; width: var(--sg-w); margin: var(--sg-gap) auto 0; }
+  .sg-mphone .sg-phone-wrap { margin: 0; width: min(272px, 100%); }
+  .sg-mphone .sg-screen, .sg-how-phone .sg-screen { height: 480px; }
+  .sg-how-phone .sg-phone-wrap { width: min(272px, 100%); }
+  .sg-ag-phone { display: none; }
+  .sg-how-cap { font-size: 14px; line-height: 20px; }
+
+  /* reviews: the marquee becomes a still stack of compact cards, all five, two or more per screen */
+  .sg-strip { width: var(--sg-w); margin-inline: auto; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .sg-reviews .sg-track { display: block; width: auto; animation: none; will-change: auto; }
+  .sg-reviews .sg-dup { display: none; }
+  .sg-reviews .sg-set { flex-direction: column; gap: 10px; padding: 0; }
+  .sg-review { flex: none; }
+  .sg-rcard { min-height: 0; padding: 14px 16px 12px; border-radius: 14px; }
+  .sg-quote { margin: 0 0 12px; font-size: 15px; line-height: 22px; }
+  .sg-rfoot { gap: 10px; padding-top: 10px; }
+  .sg-rphoto, .sg-initials { width: 32px; height: 32px; }
+  .sg-role { font-size: 13px; line-height: 17px; }
+
+  /* what won't you find here: eight small tiles, two by four */
+  .sg-ag .sg-ag-sub { margin-bottom: 20px; }
+  .sg-ag-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sg-ag-card { align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px; }
+  .sg-ag-ico { width: 28px; height: 28px; border-radius: 8px; }
+  .sg-ag-ico svg { width: 15px; height: 15px; }
+  .sg-ag-ico::after { width: 20px; }
+  .sg-ag-text { padding-top: 4px; font-size: 14px; line-height: 18px; text-wrap: pretty; }
+
+  /* which one fits you: the question, then a dashed rail with three compact option rows off it */
+  .sg-fc { align-items: stretch; }
+  .sg-fc-start { align-self: flex-start; padding: 10px 16px; font-size: 16px; line-height: 22px; }
+  .sg-fc-opts { display: flex; flex-direction: column; gap: 10px; padding: 12px 0 0 36px; }
+  .sg-fc-opt { position: relative; max-width: none; }
+  .sg-fc-wire { display: none; }
+  .sg-fc-opt::before, .sg-fc-opt::after { content: ""; position: absolute; pointer-events: none; }
+  /* rail: from the question (or the row above) down to this row's elbow; it runs on past every row but the last */
+  .sg-fc-opt::before {
+    left: -20px; top: -12px; bottom: -10px; width: 1.5px;
+    background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--sg-lime-text) 70%, transparent) 0 6px, transparent 6px 10px);
+    animation: sg-rail-y 1.4s linear infinite;
+  }
+  .sg-fc-opt:last-child::before { bottom: auto; height: 40px; }
+  .sg-fc-opt::after {
+    left: -20px; top: 27px; width: 20px; height: 1.5px;
+    background: repeating-linear-gradient(to right, color-mix(in srgb, var(--sg-lime-text) 70%, transparent) 0 6px, transparent 6px 10px);
+    animation: sg-rail-x 1.4s linear infinite;
+  }
+  .sg-fc-node { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; padding: 14px 16px; }
+  .sg-fc-node > * { grid-column: 1 / -1; }
+  .sg-fc-title { grid-column: 1; font-size: 17px; line-height: 24px; }
+  .sg-fc-go { grid-column: 2; grid-row: 1; align-self: center; }
+  .sg-fc-opt-wide .sg-fc-node { padding-block: 14px; }
+  .sg-fc-opt-wide .sg-fc-title { font-size: 19px; line-height: 24px; }
+  .sg-fc-inc { gap: 6px; margin: 6px 0 2px; }
+  .sg-fc-chip { padding: 3px 10px; font-size: 13px; line-height: 18px; }
+  .sg-fc-inc li:not(:first-child) .sg-fc-chip::before { margin-right: 6px; }
+  .sg-fc-price { padding-top: 6px; font-size: 14px; line-height: 20px; }
+  .sg-brokers { margin-top: 28px; }
+
+  /* how it works */
+  .sg-how { gap: 28px; }
+  .sg-step { padding: 16px 0; grid-template-columns: 2.25rem minmax(0, 1fr); }
+  .sg-step-h { font-size: 18px; line-height: 24px; }
+  .sg-how-exec { margin-top: 14px; }
+
+  /* imported stocky parts inside the signals pages only (.sg scope): tap targets and small print */
+  .sg .sx-seg-btn { min-height: 44px; }
+  .sg .sx-tile-sub, .sg-fig-sub { font-size: 13px; line-height: 17px; }
+  .sg-more a { display: inline-flex; align-items: center; min-height: 44px; }
+  .sg-perf .sx-perf-chart { margin-top: 0; }
+
+  /* closing panel */
+  .sg-open { padding-bottom: 56px; }
+  .sg-panel { padding: 40px 20px; }
+  .sg-open-cta { margin-top: 28px; height: 52px; }
+  .sg-note { margin-top: 16px; font-size: 14px; line-height: 20px; }
+  .sg-kicker { font-size: 13px; }
+
+  /* pricing page */
+  .sg-pricing { margin-top: 24px; }
+  .sg-pricing-h { font-size: 34px; line-height: 40px; margin-bottom: 12px; }
+  .sg-pricing .sg-sub { margin-bottom: 24px; }
+  .sg-tiers { gap: 12px; }
+  .sg-tier { padding: 20px; }
+  .sg-tier-desc { font-size: 15px; line-height: 21px; }
+  .sg-tier-was { margin-top: 16px; }
+  .sg-tier-num { font-size: 44px; line-height: 48px; }
+  .sg-tier-billed { font-size: 14px; }
+  .sg-tier-deal { margin: 10px 0 20px; }
+  .sg-tier-inc { margin-bottom: 20px; }
+  .sg-tier-inc li { padding: 8px 0; }
+  .sg-tier-inc-note { font-size: 14px; line-height: 19px; }
+  .sg-tier-note { font-size: 14px; }
+  .sg-cmp-note { font-size: 14px; line-height: 20px; }
+  .sg .sx-calc-chip { min-height: 44px; }
+
+  /* performance page */
+  .sg-perfsec { margin-top: 24px; }
+  .sg-ptabs { margin-bottom: 16px; }
+  .sg-ptab { padding: 0 14px; }
+  .sg-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sg-fig { padding: 12px; }
+  .sg-fig dd { font-size: 20px; line-height: 24px; }
+  .sg-h3 { margin-top: 16px; font-size: 20px; line-height: 26px; }
+  /* month grid scrolls sideways: the year column stays put */
+  .sg-perfpage .sx-grid :is(thead th:first-child, tbody th) { position: sticky; left: 0; z-index: 1; background: var(--sg-ground); }
+  .sg-log-sort { min-height: 44px; text-align: left; }
+  .sg-log-bar { margin-bottom: 8px; }
+}
+
+/* past trades on phones: each row is a two- or three-line card (date and result, instrument, then side, entry and exit) */
+@media (max-width: 639px) {
+  .sg-log tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 12px; margin-bottom: 8px; padding: 10px 14px; }
+  .sg-log td { display: block; padding: 0; text-align: left; }
+  .sg-log td::before { display: block; font-size: 12px; line-height: 16px; }
+  .sg-log td[data-label="Date"] { grid-column: 1 / 3; grid-row: 1; font-family: var(--sg-mono); color: var(--sg-nav); }
+  .sg-log td[data-label="Date"]::before, .sg-log td[data-label="Instrument"]::before { display: none; }
+  .sg-log tr > td:last-child { grid-column: 3; grid-row: 1; text-align: right; font-weight: 600; }
+  .sg-log tr > td:last-child::before { display: none; }
+  .sg-log td[data-label="Instrument"] { grid-column: 1 / -1; grid-row: 2; margin-top: 2px; font-weight: 500; }
+  .sg-log td[data-label="Side"], .sg-log td[data-label="Entry"], .sg-log td[data-label="Exit"] { grid-row: 3; margin-top: 8px; }
+  .sg-log td[data-label="Entry"], .sg-log td[data-label="Exit"] { text-align: left; }
+}
+
+@keyframes sg-rail-y { from { background-position: 0 -10px; } to { background-position: 0 0; } }
+@keyframes sg-rail-x { from { background-position: -10px 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sg-fc-opt::before, .sg-fc-opt::after { animation: none; }
+}
