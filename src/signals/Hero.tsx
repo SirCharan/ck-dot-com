@@ -1,6 +1,5 @@
 import Flow from "./Flow";
 import Header from "./Header";
-import Phone from "./Phone";
 
 export { Mark } from "./Mark";
 
@@ -40,8 +39,6 @@ export default function Hero({ children }: { children?: React.ReactNode }) {
         <div className="sg-cta-wrap">
           <a href="/stocky-signals#reserve" className="sg-btn sg-cta">Reserve your spot</a>
         </div>
-
-        <Phone />
         </section>
         {children}
       </main>

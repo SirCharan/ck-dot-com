@@ -232,47 +232,15 @@ test("brokers: duplicate set is hidden under reduced motion", async ({ page }) =
   await expect.poll(() => ao.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
 });
 
-test("phone mock: right of the flow at 1440, full conversation under reduced motion; no overflow at 390", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/signals", { waitUntil: "networkidle" });
-  const phone = page.locator("section.sg-hero figure.sg-phone-wrap");
-  await expect(phone).toBeVisible();
-  await expect(phone).toHaveAttribute("aria-label", /Claude bot/);
-  await expect(phone).toHaveAttribute("data-step", "final");
-  for (const t of [
-    "New trade", "BUY", "NIFTY 26000 CE", "118", "190",
-    "Put writers are holding 25,900, so dips are getting bought.",
-    "Price just broke this morning's range high on rising volume.",
-    "How many lots?", "2 lots", "Remind me to exit at day end", "Reminder set",
-  ]) await expect(phone).toContainText(t);
-  await expect(phone.locator(".sg-reason")).toHaveClass(/is-open/);
-  await expect(phone.getByRole("heading")).toHaveCount(0);
-  expect(await phone.locator("button, a, [tabindex]").count()).toBe(0);
-  const p = (await phone.boundingBox())!;
-  const flow = (await page.locator(".sg-flow").boundingBox())!;
-  expect(p.x).toBeGreaterThan(flow.x + flow.width);
-  expect(p.y + p.height).toBeLessThanOrEqual(900);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/signals", { waitUntil: "networkidle" });
-  await expect(phone).toBeVisible();
-  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-  expect(fits).toBe(true);
-});
-
-test("phone mock animates: first message appears, reason hidden, then revealed", async ({ page }) => {
-  test.setTimeout(90_000);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/signals", { waitUntil: "networkidle" });
-  const phone = page.locator("section.sg-hero figure.sg-phone-wrap");
-  await expect(phone.locator(".sg-newtrade")).toBeVisible({ timeout: 10_000 });
-  await expect(phone.locator(".sg-reason")).not.toHaveClass(/is-open/);
-  await expect(phone.locator(".sg-reason")).toHaveClass(/is-open/, { timeout: 25_000 });
-  await expect(phone.locator(".sg-why").first()).toBeVisible();
-  const h = (await phone.boundingBox())!.height;
-  await expect(phone.locator(".sg-remind")).toBeVisible({ timeout: 25_000 });
-  expect((await phone.boundingBox())!.height).toBe(h);
+test("hero has no phone: one centred column at 1440 and 390", async ({ page }) => {
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto("/signals", { waitUntil: "networkidle" });
+    await expect(page.locator("section.sg-hero .sg-phone-wrap")).toHaveCount(0);
+    const hero = (await page.locator("section.sg-hero").boundingBox())!;
+    const h1 = (await page.locator("section.sg-hero h1").boundingBox())!;
+    expect(Math.abs(h1.x + h1.width / 2 - (hero.x + hero.width / 2))).toBeLessThan(4);
+  }
 });
 
 test("stocks and swing are gone from the plans flowchart, performance tabs and FAQ", async ({ page }) => {
@@ -310,21 +278,18 @@ test("how it works: four steps beside the animated phone, the acted-out step lit
   expect(p.x).toBeGreaterThan(steps.x + steps.width);
 });
 
-test("three phones keep their own state; only the one in view plays", async ({ page }) => {
+test("two phones keep their own state; only the one in view plays", async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/signals", { waitUntil: "networkidle" });
-  const hero = page.locator("section.sg-hero figure.sg-phone-wrap");
   const how = page.locator("#how figure.sg-phone-wrap");
   const against = page.locator("#against figure.sg-phone-wrap");
-  await expect(page.locator("figure.sg-phone-wrap")).toHaveCount(3);
+  await expect(page.locator("figure.sg-phone-wrap")).toHaveCount(2);
   await expect(how).toHaveAttribute("data-step", "0"); // off-screen: waiting at the start
   await how.scrollIntoViewIfNeeded();
   await expect.poll(async () => Number(await how.getAttribute("data-step")), { timeout: 15_000 }).toBeGreaterThan(3);
-  const heroStep = await hero.getAttribute("data-step"); // hero and against are off-screen now, so they must hold still
-  const agStep = await against.getAttribute("data-step");
+  const agStep = await against.getAttribute("data-step"); // against is off-screen now, so it must hold still
   await page.waitForTimeout(3000);
-  expect(await hero.getAttribute("data-step")).toBe(heroStep);
   expect(await against.getAttribute("data-step")).toBe(agStep);
 });
 
