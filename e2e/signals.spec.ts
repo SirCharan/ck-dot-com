@@ -145,7 +145,7 @@ test("sections in order, flowchart options link to pricing, dark ground", async 
   await page.goto("/signals", { waitUntil: "networkidle" });
   expect(await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id))).toEqual(["reviews", "against", "plans", "performance", "how", "faq", "opening-soon"]);
   await expect(page.locator("header nav a[href='#plans']")).toHaveCount(1);
-  await expect(page.locator("header nav a[href='#performance']")).toHaveCount(1);
+  await expect(page.locator("header nav a[href='/signals/performance']")).toHaveCount(1);
   await expect(page.locator("#sg-plans-h")).toHaveText("Which one fits you?");
   await expect(page.locator("#plans .sg-fc-start")).toHaveText("What do you want to trade?");
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(30, 36, 37)");

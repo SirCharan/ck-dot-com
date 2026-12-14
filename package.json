@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "build:trades": "vite-node scripts/build-stratzy-trades.ts",
     "resume:pdf": "node scripts/build-resume.mjs",
     "resume:docx": "node scripts/build-resume-docx.mjs",
     "resume:vc:pdf": "RESUME_VARIANT=vc node scripts/build-resume.mjs",
