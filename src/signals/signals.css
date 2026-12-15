@@ -239,8 +239,15 @@ html body:has(.sg) { background: var(--sg-ground); }
 .sg-fc-title { font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: -0.5px; }
 .sg-fc-line { font-size: 14px; line-height: 20px; color: var(--sg-nav); }
 .sg-fc-price { margin-top: auto; text-wrap: balance; padding-top: 8px; font-family: var(--sg-mono); font-size: 13px; line-height: 18px; color: var(--sg-lime-text); }
-.sg-fc-go { font-size: 14px; line-height: 20px; color: var(--sg-nav); text-decoration: underline; text-decoration-color: var(--sg-nav-rule); text-underline-offset: 4px; transition: color 150ms ease; }
-.sg-fc-node:hover .sg-fc-go, .sg-fc-node:focus-visible .sg-fc-go { color: var(--sg-lime-text); }
+.sg-fc-go {
+  display: flex; align-items: center; justify-content: center; align-self: stretch;
+  min-height: 48px; margin-top: 16px; padding: 0 20px; border-radius: 12px;
+  background: var(--sg-lime-btn); border: 1px solid var(--sg-lime-border); color: var(--sg-on-lime);
+  font-size: 16px; line-height: 24px; font-weight: 500;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+.sg-fc-node:hover .sg-fc-go, .sg-fc-node:focus-visible .sg-fc-go { background: var(--sg-lime-hover); }
+.sg-fc-node:active .sg-fc-go { transform: translateY(1px); }
 .sg-fc-opt-wide .sg-fc-node { background: color-mix(in srgb, var(--sg-lime-text) 6%, var(--sg-card)); border-color: color-mix(in srgb, var(--sg-lime-text) 45%, transparent); padding-block: 24px 20px; }
 .sg-fc-opt-wide .sg-fc-title { font-size: 24px; line-height: 28px; }
 .sg-fc-inc { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; padding: 0; list-style: none; }
@@ -923,7 +930,7 @@ html body:has(.sg) { background: var(--sg-ground); }
   .sg-fc-node { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; padding: 14px 16px; }
   .sg-fc-node > * { grid-column: 1 / -1; }
   .sg-fc-title { grid-column: 1; font-size: 17px; line-height: 24px; }
-  .sg-fc-go { grid-column: 2; grid-row: 1; align-self: center; }
+  .sg-fc-go { min-height: 44px; margin-top: 10px; font-size: 15px; }
   .sg-fc-opt-wide .sg-fc-node { padding-block: 14px; }
   .sg-fc-opt-wide .sg-fc-title { font-size: 19px; line-height: 24px; }
   .sg-fc-inc { gap: 6px; margin: 6px 0 2px; }

@@ -40,7 +40,7 @@ export default function Plans() {
                   </ul>
                 )}
                 <FromLine className="sg-fc-price" tier={price(o.slug)} />
-                <span className="sg-fc-go">See pricing</span>
+                <span className="sg-fc-go">Get this plan</span>
               </a>
             </li>
           ))}
