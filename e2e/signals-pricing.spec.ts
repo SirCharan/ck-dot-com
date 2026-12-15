@@ -27,7 +27,7 @@ test("three tiers at the asked monthly prices, noindex, one h1", async ({ page }
 
 test("launch offer is already applied: banner on top, no code to enter", async ({ page }) => {
   await page.goto("/signals/pricing", { waitUntil: "networkidle" });
-  await expect(page.locator("main > .sg-offer-line")).toHaveText("EARLY50 launch offer: 50% off every plan, already applied.");
+  await expect(page.locator("main > .sg-offer-line")).toHaveText("EARLY50 launch offer: 50% off every plan.");
   await expect(page.locator(".sg-tier-use")).toHaveText(Array(3).fill("Already applied. No code needed."));
   const text = await page.locator("main").innerText();
   expect(text).not.toMatch(/at checkout|copy code|\.50\b/i);

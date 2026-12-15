@@ -347,7 +347,7 @@ test("390px: /signals and /signals/pricing do not scroll sideways", async ({ pag
 
 test("home: launch banner at the top links to pricing; closing note shows the struck price", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
-  await expect(page.locator("main > .sg-offer-line")).toContainText("EARLY50 launch offer: 50% off every plan, already applied.");
+  await expect(page.locator("main > .sg-offer-line")).toContainText("EARLY50 launch offer: 50% off every plan.");
   await expect(page.locator("main > .sg-offer-line a")).toHaveAttribute("href", "/signals/pricing");
   await expect(page.locator(".sg-note s")).toHaveText("₹999");
   await expect(page.locator(".sg-note")).toContainText("₹499 a month");

@@ -37,12 +37,12 @@ export function LaunchBanner({ seePricing = false }: { seePricing?: boolean }) {
   return (
     <>
       <p className="sg-offer-line">
-        {OFFER.name} launch offer: 50% off every plan, already applied.
+        {OFFER.name} launch offer: 50% off every plan.
         {seePricing && <> <a href="/signals/pricing">See pricing</a></>}
       </p>
       <p className="sg-offer-strip">
         <span className="sg-offer-code">{OFFER.name}</span>
-        <span className="sg-offer-txt">50% off, already applied</span>
+        <span className="sg-offer-txt">50% off every plan</span>
         {seePricing && (
           <a href="/signals/pricing" className="sg-offer-go" aria-label="See pricing">
             <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
