@@ -487,3 +487,21 @@ test("phone: no sideways scroll on the three signals pages at 360, 390 and 430",
     }
   }
 });
+
+test("share metadata: each signals page has its own card, not the personal site's", async ({ page, request }) => {
+  for (const path of ["/signals", "/signals/pricing", "/signals/performance"]) {
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    const og = (p: string) => page.locator(`meta[property="${p}"]`).getAttribute("content");
+    expect(await og("og:title"), path).toContain("Stocky Signals");
+    expect(await og("og:site_name"), path).toBe("Stocky Signals");
+    expect(await og("og:url"), path).toMatch(new RegExp(`${path}$`));
+    const img = (await og("og:image"))!;
+    expect(new URL(img).pathname, path).toMatch(/^\/(images\/)?signals\//);
+    expect(await page.locator('meta[name="twitter:card"]').getAttribute("content")).toBe("summary_large_image");
+    const desc = (await og("og:description"))!;
+    expect(desc, path).not.toMatch(/verified|\blive\b|Charandeep/i);
+    const res = await request.get(new URL(img).pathname);
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("image/png");
+  }
+});

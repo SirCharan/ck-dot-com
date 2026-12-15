@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { sxMono, sxSans } from "@/stocky/fonts";
 import Header from "@/signals/Header";
+import { signalsMeta } from "@/signals/meta";
 import PerfDetail from "@/signals/PerfDetail";
 import { buildPerfPlans } from "@/signals/perfPlans";
 import "@/paper/pages/track-record/track-record.css";
@@ -12,12 +13,7 @@ import "@/signals/signals.css";
 const title = "Performance · Stocky Signals";
 const description = "Full stats and every past trade for each plan: My portfolio, Nifty option buying, Nifty option selling and Crypto. Past results do not predict future results.";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/signals/performance" },
-  title: { absolute: title },
-  description,
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = signalsMeta({ path: "/signals/performance", title, description });
 
 export default async function SignalsPerformancePage({ searchParams }: { searchParams: Promise<{ plan?: string | string[] }> }) {
   const { plan: raw } = await searchParams;

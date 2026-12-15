@@ -3,6 +3,7 @@ import { sxMono, sxSans } from "@/stocky/fonts";
 import Calculator from "@/signals/Calculator";
 import Compare from "@/signals/Compare";
 import Header from "@/signals/Header";
+import { signalsMeta } from "@/signals/meta";
 import Opening from "@/signals/Opening";
 import PricingTiers from "@/signals/PricingTiers";
 import Sec from "@/signals/Sec";
@@ -17,12 +18,7 @@ import "@/signals/signals.css";
 const title = "Pricing · Stocky Signals";
 const description = `Three plans: Nifty option buying, Nifty option selling, or Copy my portfolio. Plans start from ${offerText(FROM_TIER)}.`;
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/signals/pricing" },
-  title: { absolute: title },
-  description,
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = signalsMeta({ path: "/signals/pricing", title, description });
 
 export default function SignalsPricingPage() {
   return (

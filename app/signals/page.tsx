@@ -7,6 +7,7 @@ import Plans from "@/signals/Plans";
 import Opening from "@/signals/Opening";
 import Reviews from "@/signals/Reviews";
 import Against from "@/signals/Against";
+import { signalsMeta } from "@/signals/meta";
 import Phone from "@/signals/Phone";
 import Sec from "@/signals/Sec";
 import { SIGNALS_FAQ } from "@/signals/faq";
@@ -17,14 +18,9 @@ import "@/stocky/sx.css";
 import "@/signals/signals.css";
 
 const title = "Stocky Signals: trade smarter with signals from the best AI agents";
-const description = "News, research, option data and analysis flow into Claude, which sends you a buy or sell signal.";
+const description = "Trade signals from AI agents, sent to Telegram. You place every trade yourself.";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/signals" },
-  title: { absolute: title },
-  description,
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = signalsMeta({ path: "/signals", title, description });
 
 export default function SignalsPage() {
   return (
