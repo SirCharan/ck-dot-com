@@ -759,8 +759,7 @@ html body:has(.sg) { background: var(--sg-ground); }
 /* ---------- phones ----------
    Everything below sits under max-width queries, so 1024px and up is untouched. Default (wide) rules for the
    phone-only parts come first: the header menu, the row wires in the hero flow and the phone before the reviews. */
-.sg-menu, .sg-hwire, .sg-elbow, .sg-mphone { display: none; }
-.sg-out { display: contents; }
+.sg-menu, .sg-mphone, .sg-offer-strip, .sg-fm, .sg-strip-b, .sg-more-in, .sg .sx-tile-short { display: none; }
 
 /* The token block sets --sg-gap on .sg itself, so the old :root override never reached the page. Set it on .sg. */
 @media (max-width: 800px) { .sg { --sg-gap: 80px; } }
@@ -769,6 +768,7 @@ html body:has(.sg) { background: var(--sg-ground); }
   /* header: brand, plan button, menu. The menu holds the nav links that are hidden at this width. */
   .sg-header { position: relative; z-index: 20; gap: 8px; }
   .sg-header-cta { margin-left: auto; }
+  .sg-nb { white-space: nowrap; }
   .sg-menu { display: block; position: relative; flex: none; }
   .sg-menu-btn {
     display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; list-style: none; cursor: pointer;
@@ -802,52 +802,95 @@ html body:has(.sg) { background: var(--sg-ground); }
   .sg-sub { margin: -10px 0 20px; font-size: 15px; line-height: 22px; }
   .sg-offer-line { margin-top: 0; padding: 8px 0; font-size: 14px; line-height: 20px; }
 
-  /* hero: header to button in one phone screen. The headline keeps its size; the diagram shrinks. */
-  .sg-hero { padding: 16px 16px 0; }
-  .sg-line:nth-child(2) { margin-top: 0.4em; }
-  .sg-lead { margin-top: 12px; font-size: 15px; line-height: 22px; }
-  .sg-flow { --chip: 26px; margin-top: 16px; }
-  .sg-tiles { max-width: none; gap: 10px 4px; }
-  .sg-tile { gap: 4px; padding-inline: 0; }
-  .sg-chip { border-width: 1.5px; }
-  .sg-tile-label { min-height: 0; max-width: none; font-size: 12px; line-height: 15px; }
-  .sg-flow-in > .sg-wire-in { display: none; }
-  /* fixed widths in the row put the hub's centre 112px left of the middle, where the elbow lands */
-  .sg-elbow { display: block; flex: none; margin-top: 4px; overflow: visible; translate: -56px 0; }
-  .sg-out { display: flex; align-items: center; justify-content: center; }
-  .sg-out .sg-pill { width: 104px; text-align: center; }
-  .sg-you { width: 72px; }
-  .sg-out > .sg-wire { display: none; }
-  .sg-hwire { display: block; flex: none; width: 24px; height: 2px; overflow: visible; }
-  .sg-hub { width: 48px; height: 48px; border-radius: 14px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--sg-lime-text) 12%, transparent), 0 0 20px color-mix(in srgb, var(--sg-lime-text) 18%, transparent); }
-  .sg-hub img { width: 26px; height: 26px; }
-  .sg-out .sg-pill { padding: 4px 10px; font-size: 12px; line-height: 16px; }
-  .sg-you { flex-direction: row; gap: 6px; }
-  .sg-you-ico { width: 36px; height: 36px; }
-  .sg-you-ico svg { width: 18px; height: 18px; }
-  .sg-you-label { font-size: 14px; line-height: 18px; color: var(--sg-ink); }
-  .sg-cta-wrap { margin-top: 18px; }
-  .sg-cta { height: 48px; padding: 0 28px; font-size: 15px; }
+  /* offer: one compact strip instead of two lines of monospace */
+  .sg-offer-line { display: none; }
+  .sg-offer-strip {
+    display: flex; align-items: center; gap: 10px; width: var(--sg-w); min-height: 44px; margin: 0 auto; padding: 0 0 0 6px;
+    border-radius: 9999px; background: color-mix(in srgb, var(--sg-lime-text) 7%, var(--sg-card));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sg-lime-text) 28%, transparent);
+    font-size: 14px; line-height: 20px; color: var(--sg-ink);
+  }
+  .sg-offer-code {
+    flex: none; padding: 4px 9px; border-radius: 9999px; background: var(--sg-lime-btn); color: var(--sg-on-lime);
+    font-family: var(--sg-mono); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em;
+  }
+  .sg-offer-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sg-offer-go { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9999px; color: var(--sg-lime-text); }
+  .sg-offer-go svg { transition: translate 150ms ease; }
+  .sg-offer-go:hover svg { translate: 2px 0; }
+
+  /* hero: headline, subline, diagram, button. The paragraph stays for screen readers only. */
+  .sg-hero { padding: 28px 16px 0; }
+  .sg-line:nth-child(2) { margin-top: 0.45em; }
+  .sg-lead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sg-flow { margin-top: 28px; }
+  .sg-flow-in { display: none; }
+  .sg-cta-wrap { margin-top: 28px; }
+  .sg-cta { height: 52px; padding: 0 32px; font-size: 16px; }
+
+  /* the phone diagram: three sources each side wired into Claude, then the signal and you */
+  .sg-fm { display: flex; flex-direction: column; align-items: center; }
+  .sg-fm-top { display: grid; grid-template-columns: minmax(0, 1fr) 22px 64px 22px minmax(0, 1fr); align-items: center; width: calc(100% + 16px); max-width: 400px; margin-inline: -8px; }
+  .sg-fm-col { display: grid; grid-template-rows: repeat(3, 40px); row-gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .sg-fm-src { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .sg-fm-src-l { flex-direction: row-reverse; }
+  .sg-fm-chip {
+    flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--sg-chip);
+    box-shadow: 0 0 0 1px var(--sg-card-line), 0 6px 14px -8px var(--sg-panel);
+  }
+  .sg-fm-chip img { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; display: block; }
+  .sg-fm-label { min-width: 0; font-size: clamp(12px, 3.3vw, 14px); line-height: 16px; font-weight: 500; letter-spacing: -0.01em; color: var(--sg-ink); white-space: nowrap; }
+  .sg-fm-src-l .sg-fm-label { text-align: right; }
+  .sg-fm-wires { display: block; width: 22px; height: 128px; overflow: visible; }
+  .sg-fm-wires-r { transform: scaleX(-1); }
+  .sg-fm-hub {
+    display: grid; place-items: center; width: 64px; height: 64px; border-radius: 19px; background: var(--sg-chip); border: 1.5px solid var(--sg-lime-text);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--sg-lime-text) 12%, transparent), 0 0 32px color-mix(in srgb, var(--sg-lime-text) 22%, transparent);
+  }
+  .sg-fm-hub img { width: 36px; height: 36px; display: block; }
+  .sg-fm-stem { display: block; height: 16px; }
+  .sg-fm-out { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; width: 100%; }
+  .sg-fm-sig {
+    grid-column: 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 9999px;
+    background: var(--sg-panel); border: 1px solid var(--sg-card-inner);
+    font-family: var(--sg-mono); font-size: 13px; line-height: 18px; font-weight: 600;
+  }
+  .sg-fm-slash { color: var(--sg-mute); font-weight: 400; }
+  .sg-fm-to { grid-column: 3; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .sg-fm-link { display: block; flex: none; width: 24px; height: 2px; overflow: visible; }
+  .sg-fm-to .sg-you-ico { width: 34px; height: 34px; flex: none; }
+  .sg-fm-you { font-size: 14px; line-height: 18px; color: var(--sg-ink); }
 
   /* the chat mock, moved up from "What won't you find here?" to sit before the reviews */
-  .sg-mphone { display: flex; flex-direction: column; align-items: center; gap: 12px; width: var(--sg-w); margin: var(--sg-gap) auto 0; }
+  .sg-mphone { display: flex; justify-content: center; width: var(--sg-w); margin: var(--sg-gap) auto 0; }
   .sg-mphone .sg-phone-wrap { margin: 0; width: min(272px, 100%); }
-  .sg-mphone .sg-screen, .sg-how-phone .sg-screen { height: 480px; }
-  .sg-how-phone .sg-phone-wrap { width: min(272px, 100%); }
+  .sg-mphone .sg-screen { height: 480px; }
+  /* the same mock already plays above the reviews; a second one here only adds a screen of scrolling. Steps stay at full strength. */
+  .sg-how-phone { display: none; }
+  .sg-how.is-live .sg-step:not([data-active]) :is(.sg-step-n, .sg-step-h, .sg-step-s) { opacity: 1; }
+  .sg-how.is-live .sg-step[data-active]::before { transform: scaleX(0); }
   .sg-ag-phone { display: none; }
-  .sg-how-cap { font-size: 14px; line-height: 20px; }
 
-  /* reviews: the marquee becomes a still stack of compact cards, all five, two or more per screen */
-  .sg-strip { width: var(--sg-w); margin-inline: auto; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
-  .sg-reviews .sg-track { display: block; width: auto; animation: none; will-change: auto; }
-  .sg-reviews .sg-dup { display: none; }
-  .sg-reviews .sg-set { flex-direction: column; gap: 10px; padding: 0; }
-  .sg-review { flex: none; }
-  .sg-rcard { min-height: 0; padding: 14px 16px 12px; border-radius: 14px; }
-  .sg-quote { margin: 0 0 12px; font-size: 15px; line-height: 22px; }
-  .sg-rfoot { gap: 10px; padding-top: 10px; }
-  .sg-rphoto, .sg-initials { width: 32px; height: 32px; }
-  .sg-role { font-size: 13px; line-height: 17px; }
+  /* reviews: two rows of narrow cards, scrolled sideways by script in opposite directions, swipeable by hand.
+     Card width is half the screen less the gutters, so each row always holds one whole card. */
+  .sg-reviews { --sg-rgap: 10px; --sg-rw: calc((100vw - 42px) / 2); }
+  .sg-strip, .sg-strip-b {
+    display: block; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, var(--sg-ground) 16px, var(--sg-ground) calc(100% - 16px), transparent);
+    mask-image: linear-gradient(90deg, transparent, var(--sg-ground) 16px, var(--sg-ground) calc(100% - 16px), transparent);
+  }
+  .sg-strip::-webkit-scrollbar { display: none; }
+  .sg-strip-b { margin-top: 10px; }
+  .sg-reviews .sg-track { animation: none; will-change: auto; padding-left: 16px; }
+  .sg-rcard { min-height: 0; padding: 14px 14px 12px; border-radius: 14px; }
+  .sg-quote { margin: 0 0 12px; font-size: 14px; line-height: 20px; letter-spacing: -0.1px; }
+  .sg-rfoot { flex-wrap: wrap; gap: 8px 8px; padding-top: 10px; }
+  .sg-rphoto, .sg-initials { width: 28px; height: 28px; }
+  .sg-initials { font-size: 12px; }
+  .sg-rname { font-size: 14px; line-height: 18px; }
+  .sg-role { font-size: 12px; line-height: 15px; }
+  .sg-who { flex: 1 1 calc(100% - 40px); }
+  .sg-plan { margin-left: 0; font-size: 11px; }
 
   /* what won't you find here: eight small tiles, two by four */
   .sg-ag .sg-ag-sub { margin-bottom: 20px; }
@@ -958,4 +1001,52 @@ html body:has(.sg) { background: var(--sg-ground); }
 @keyframes sg-rail-x { from { background-position: -10px 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
   .sg-fc-opt::before, .sg-fc-opt::after { animation: none; }
+}
+
+/* phones with reduced motion: nothing moves; one row stays a manual swipe strip, the repeat row and duplicates go */
+@media (max-width: 599px) and (prefers-reduced-motion: reduce) {
+  .sg-strip-b, .sg-reviews .sg-dup { display: none; }
+  .sg-reviews .sg-track { display: flex; width: max-content; }
+  .sg-reviews .sg-set { flex: none; flex-wrap: nowrap; justify-content: flex-start; padding: 0 16px 0 0; }
+  .sg-review { flex: 0 0 var(--sg-rw); }
+}
+
+/* "Example" tag in the phone mock's chat header, on every instance and every width: the mock call is made up */
+.sg-ex-tag {
+  margin-left: auto; padding: 1px 7px; border-radius: 5px; font-family: var(--sg-mono); font-size: 10px; line-height: 14px; font-weight: 600;
+  color: var(--sg-lime-text); background: color-mix(in srgb, var(--sg-lime-text) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sg-lime-text) 35%, transparent);
+}
+
+/* performance on phones (/signals summary and /signals/performance): one scrolling row of tabs, chart first and
+   chart-led, the return large with the range switch small in its corner, then a tight 2 x 2 of stats */
+@media (max-width: 599px) {
+  .sg .sx-perf .sx-chips, .sg-ptabs {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px; gap: 6px;
+    scroll-padding-inline: 16px;
+  }
+  .sg .sx-perf .sx-chips::-webkit-scrollbar, .sg-ptabs::-webkit-scrollbar { display: none; }
+  .sg .sx-perf .sx-chips { margin-bottom: 12px; }
+  .sg .sx-chip, .sg-ptab { flex: none; white-space: nowrap; padding: 0 14px; font-size: 14px; border-radius: 9999px; }
+  .sg .sx-perf-panel { gap: 10px; }
+  .sg .sx-perf .sx-tiles { order: 0; }
+  .sg .sx-perf-chart { padding: 14px 14px 12px; }
+  .sg .sx-rangecurve { position: relative; }
+  .sg .sx-ranges { position: absolute; top: 0; right: 0; z-index: 2; margin: 0; padding: 2px; }
+  .sg .sx-ranges .sx-seg-btn { position: relative; min-height: 30px; padding: 0 9px; font-size: 12px; }
+  .sg .sx-ranges .sx-seg-btn::after { content: ""; position: absolute; inset: -7px 0; }
+  .sg .sx-rangecurve .tr-readout { min-height: 0; margin-bottom: 8px; padding-right: 128px; flex-direction: column; align-items: flex-start; gap: 0; }
+  .sg .sx-rangecurve .tr-readout-day { order: 1; font-size: 12px; }
+  .sg .sx-rangecurve .tr-readout-pct { order: 0; font-size: 30px; line-height: 34px; font-weight: 600; letter-spacing: -0.03em; }
+  .sg .sx-rangecurve .tr-plotwrap { height: 168px; }
+  .sg .sx-tile { padding: 10px 12px; gap: 2px; }
+  .sg .sx-tile dt { font-size: 12px; }
+  .sg .sx-tile dd { font-size: 20px; gap: 2px; }
+  .sg .sx-tile-long { display: none; }
+  .sg .sx-tile-short { display: block; }
+  .sg .sx-perf > .sg-more { display: none; }
+  .sg .sg-more-in { display: block; margin: 0; }
+  .sg-mynote { margin-top: 10px; padding-top: 10px; }
+  .sg-perfpage .sx-tiles { margin-top: 0; }
+  .sg-perfpage > .sg-perf-chart { order: -1; }
 }

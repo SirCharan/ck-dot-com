@@ -54,7 +54,7 @@ export default async function PerfDetail({ plan, note, data }: { plan: SignalsPl
 
       {s ? (
         <>
-          <Tiles stats={plan.stats} start={plan.start} />
+          <Tiles stats={plan.stats} start={plan.start} short />
           <h2 className="sg-h3">More detail</h2>
           <dl className="sg-figs" data-testid="more-stats">
             <Fig label="Start date" value={formatWindowStart(s.start) ?? s.start} sub={`${s.days} trading days to ${formatWindowStart(s.end) ?? s.end}`} />

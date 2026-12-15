@@ -21,13 +21,16 @@ export default function Hero({ children }: { children?: React.ReactNode }) {
             <span className="sg-line">
               <span className="sg-line-in">
                 With signals from the best{" "}
-                <span className="sg-slot" aria-hidden="true">
-                  {LOGOS.map((n) => (
-                    <span key={n} className={`sg-logo sg-logo-${n}`} />
-                  ))}
+                {/* kept together, so a narrow screen breaks before the logo and never leaves "Agents." alone */}
+                <span className="sg-nb">
+                  <span className="sg-slot" aria-hidden="true">
+                    {LOGOS.map((n) => (
+                      <span key={n} className={`sg-logo sg-logo-${n}`} />
+                    ))}
+                  </span>
+                  <span className="sg-vh">Claude, ChatGPT, Grok, Gemini</span>{" "}
+                  AI Agents.
                 </span>
-                <span className="sg-vh">Claude, ChatGPT, Grok, Gemini</span>{" "}
-                AI Agents.
               </span>
             </span>
           </h1>

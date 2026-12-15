@@ -15,7 +15,8 @@ export interface PerfPlan {
 }
 
 /** Plan chip-tabs over one large chart and the selected plan's four tiles. Server HTML shows the first plan in full. */
-export default function Performance({ plans, captionId, notes, moreHref }: { plans: PerfPlan[]; captionId: string; notes?: Record<string, ReactNode>; moreHref?: string }) {
+/** `compact` (signals pages): terser tile helpers, and a second copy of the more link right under the chart for a host page to show on phones. Off by default. */
+export default function Performance({ plans, captionId, notes, moreHref, compact = false }: { plans: PerfPlan[]; captionId: string; notes?: Record<string, ReactNode>; moreHref?: string; compact?: boolean }) {
   const [sel, setSel] = useState(0);
   const [touched, setTouched] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -73,7 +74,12 @@ export default function Performance({ plans, captionId, notes, moreHref }: { pla
           />
           {notes?.[p.slug]}
         </div>
-        <Tiles stats={p.stats} start={p.start} />
+        {compact && moreHref && (
+          <p className="sg-more sg-more-in">
+            <a href={`${moreHref}${p.slug}`}>See full stats and every past trade</a>
+          </p>
+        )}
+        <Tiles stats={p.stats} start={p.start} short={compact} />
       </div>
       {moreHref && (
         <p className="sg-more">

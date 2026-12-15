@@ -32,7 +32,6 @@ export default function SignalsPage() {
       <Hero>
         {/* Phones only: the chat mock from "What won't you find here?" moves up to sit just before the reviews. Hidden from 600px. */}
         <div className="sg-mphone">
-          <p className="sg-how-cap"><strong>Illustrative example.</strong> Not a real trade or a recommendation.</p>
           <Phone />
         </div>
         <Reviews />

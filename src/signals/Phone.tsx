@@ -5,7 +5,7 @@ import { BatteryFull, BellRing, SendHorizontal, Signal, Wifi } from "lucide-reac
 
 // Decorative chat mock beside the hero flow. One aria-label carries the conversation; the inner text is hidden from AT.
 const LABEL =
-  "Illustration of a chat with the Claude bot on a phone. The bot says new trade and sends a signal: buy NIFTY 26000 CE at 142, stop loss 118, target 190, with a small price chart. Tapping show reason reveals two lines: put writers are holding 25,900, so dips are getting bought, and price just broke this morning's range high on rising volume. You ask how many lots; the bot replies that with ₹1L capital you should take 2 lots and keep the stop loss at 118. You ask to be reminded to exit at day end; the bot confirms a reminder set for 3:15 PM.";
+  "Example only, not a real trade or a recommendation. Illustration of a chat with the Claude bot on a phone. The bot says new trade and sends a signal: buy NIFTY 26000 CE at 142, stop loss 118, target 190, with a small price chart. Tapping show reason reveals two lines: put writers are holding 25,900, so dips are getting bought, and price just broke this morning's range high on rising volume. You ask how many lots; the bot replies that with ₹1L capital you should take 2 lots and keep the stop loss at 118. You ask to be reminded to exit at day end; the bot confirms a reminder set for 3:15 PM.";
 
 // Price chart: premium 110..200 mapped onto a 240x80 box.
 const Y = (p: number) => +(80 - ((p - 110) * 80) / 90).toFixed(1);
@@ -136,6 +136,7 @@ export default function Phone({ onPhase }: { onPhase?: (p: Phase) => void } = {}
             <span className="sg-avatar"><img src="/images/signals/claude-color.svg" width={18} height={18} alt="" /></span>
             <span className="sg-chat-name">Claude</span>
             <span className="sg-bot-tag">bot</span>
+            <span className="sg-ex-tag">Example</span>
           </div>
 
           <div className={`sg-thread${p.out ? " is-out" : ""}`}>

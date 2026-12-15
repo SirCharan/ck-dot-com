@@ -23,7 +23,10 @@ describe("launch offer", () => {
 
   it("banner is a plain statement", () => {
     const { container } = render(<LaunchBanner seePricing />);
-    expect(container.textContent).toBe("EARLY50 launch offer: 50% off every plan, already applied. See pricing");
+    expect(container.querySelector(".sg-offer-line")?.textContent).toBe("EARLY50 launch offer: 50% off every plan, already applied. See pricing");
+    // the phone strip keeps the same facts, shorter
+    expect(container.querySelector(".sg-offer-strip")?.textContent).toBe("EARLY50" + "50% off, already applied");
+    expect(container.querySelector(".sg-offer-strip a")?.getAttribute("href")).toBe("/signals/pricing");
   });
 
   it("offerText for metadata", () => {

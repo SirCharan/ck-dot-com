@@ -43,9 +43,6 @@ export default function How() {
           <p className="sg-how-exec">{EXECUTION_LINE}</p>
         </div>
         <div className="sg-how-phone">
-          <p className="sg-how-cap">
-            <strong>Illustrative example.</strong> Not a real trade or a recommendation.
-          </p>
           <Phone onPhase={onPhase} />
         </div>
       </div>

@@ -78,7 +78,8 @@ test("reviews marquee: five visible-to-AT cards in order, duplicate hidden under
   await page.goto("/signals", { waitUntil: "networkidle" });
   await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-review")).toHaveCount(5);
   await expect(page.locator("#reviews .sg-set:not([aria-hidden]) .sg-rname")).toHaveText(["Nikhil", "Anshul", "Aman", "Jyot Singh", "Nikhil"]);
-  await expect(page.locator("#reviews .sg-dup")).toBeHidden();
+  for (const dup of await page.locator("#reviews .sg-dup").all()) await expect(dup).toBeHidden();
+  await expect(page.locator("#reviews .sg-strip-b")).toBeHidden(); // the phone-only second row
 });
 
 const REVIEW_NAMES = ["Nikhil", "Anshul", "Aman", "Jyot Singh", "Nikhil"];
@@ -297,7 +298,8 @@ test("how it works: four steps beside the animated phone, the acted-out step lit
     "Place it yourself, with any broker.",
   ]);
   await expect(how).toContainText("One-tap execution on Dhan is coming.");
-  await expect(how.locator(".sg-how-cap")).toHaveText("Illustrative example. Not a real trade or a recommendation.");
+  await expect(how.locator(".sg-how-cap")).toHaveCount(0); // the boxed caption is gone; the mock carries an Example tag instead
+  await expect(how.locator(".sg-chat-head .sg-ex-tag")).toHaveText("Example");
   const phone = how.locator("figure.sg-phone-wrap");
   await expect(phone).toBeVisible();
   await expect(how.locator(".sg-step[data-active]")).toHaveCount(1);
@@ -326,13 +328,12 @@ test("two phones keep their own state; only the one in view plays", async ({ pag
   expect(await against.getAttribute("data-step")).toBe(agStep);
 });
 
-test("how it works at 390: phone sits below the steps, nothing scrolls sideways", async ({ page }) => {
+test("how it works at 390: steps only (the mock already plays above the reviews), nothing scrolls sideways", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/signals", { waitUntil: "networkidle" });
-  const how = page.locator("#how");
-  const phone = (await how.locator("figure.sg-phone-wrap").boundingBox())!;
-  const steps = (await how.locator(".sg-steps").boundingBox())!;
-  expect(phone.y).toBeGreaterThan(steps.y + steps.height);
+  await expect(page.locator("#how .sg-steps")).toBeVisible();
+  await expect(page.locator("#how figure.sg-phone-wrap")).toBeHidden();
+  await expect(page.locator("figure.sg-phone-wrap:visible")).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
@@ -391,17 +392,28 @@ test("reviews: role line is fully visible at 1440", async ({ page }) => {
 
 // Phone layout (390 unless stated): hero in one screen, compact reviews, struck prices, menu, no sideways scroll.
 test("phone: the whole hero, primary button included, fits the first screen at 390x844 and 360x740", async ({ page }) => {
-  for (const [w, h] of [[390, 844], [360, 740]]) {
+  for (const [w, h, limit] of [[390, 844, 640], [360, 740, 660]]) {
     await page.setViewportSize({ width: w, height: h });
     await page.goto("/signals", { waitUntil: "networkidle" });
     const cta = (await page.locator("main a.sg-cta").boundingBox())!;
-    expect(cta.y + cta.height, `${w}x${h}`).toBeLessThanOrEqual(h);
-    const you = (await page.locator(".sg-flow .sg-you").boundingBox())!;
-    expect(you.y + you.height).toBeLessThan(cta.y);
+    expect(cta.y + cta.height, `${w}x${h}`).toBeLessThanOrEqual(limit);
+    // the phone diagram shows six sources, Claude, the signal and you, all above the button and inside the screen
+    const fm = page.locator(".sg-fm");
+    await expect(fm.locator(".sg-fm-label")).toHaveText(["News", "Fundamentals", "Options", "Quant", "Research", "Charts"]);
+    await expect(page.locator(".sg-flow-in")).toBeHidden();
+    const box = (await fm.boundingBox())!;
+    expect(box.y + box.height).toBeLessThan(cta.y);
+    const sticks = await fm.locator(".sg-fm-label").evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; }).length);
+    expect(sticks, `${w}`).toBe(0);
+    await expect(page.locator(".sg-lead")).toHaveCSS("position", "absolute"); // paragraph kept for screen readers only
+    await expect(page.locator(".sg-offer-strip")).toBeVisible();
+    await expect(page.locator("main > .sg-offer-line")).toBeHidden();
+    const strip = (await page.locator(".sg-offer-strip").boundingBox())!;
+    expect(strip.height).toBeLessThanOrEqual(48); // one line
   }
 });
 
-test("phone: at least two review cards fully in view at once, all five reachable", async ({ page }) => {
+test("phone: reviews are a two-row auto-scrolling carousel; two or more cards fully in view at once", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/signals", { waitUntil: "networkidle" });
   await page.locator("#sg-reviews-h").evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY - 16, behavior: "instant" }));
@@ -412,7 +424,27 @@ test("phone: at least two review cards fully in view at once, all five reachable
     els.filter((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; }).length,
   );
   expect(inView).toBeGreaterThanOrEqual(2);
-  for (let i = 0; i < 5; i++) await expect(cards.nth(i)).toBeVisible();
+  for (let i = 0; i < 5; i++) await expect(cards.nth(i)).toBeAttached();
+  // it moves by itself, and both rows are horizontal scrollers a finger can drag
+  const strip = page.getByRole("group", { name: "Trader reviews" });
+  await expect(page.locator("#reviews .sg-strip-b")).toBeVisible();
+  const x0 = await strip.evaluate((e) => e.scrollLeft);
+  await expect.poll(() => strip.evaluate((e) => e.scrollLeft), { timeout: 5000 }).not.toBe(x0);
+  expect(await strip.evaluate((e) => getComputedStyle(e).overflowX)).toBe("auto");
+});
+
+test("phone mock: an Example tag in the chat header of every instance, no boxed caption anywhere", async ({ page }) => {
+  for (const [w, h] of [[390, 844], [1440, 900]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto("/signals", { waitUntil: "networkidle" });
+    const phones = page.locator("figure.sg-phone-wrap");
+    const n = await phones.count();
+    expect(n).toBe(3);
+    await expect(phones.locator(".sg-chat-head .sg-ex-tag")).toHaveCount(3);
+    await expect(page.locator(".sg-how-cap")).toHaveCount(0);
+    await expect(page.getByText("Illustrative example.")).toHaveCount(0);
+    for (const ph of await phones.all()) if (await ph.isVisible()) await expect(ph.locator(".sg-ex-tag")).toBeVisible();
+  }
 });
 
 test("phone: plans show the struck list price and the launch price", async ({ page }) => {
@@ -446,7 +478,7 @@ test("phone: no sideways scroll on the three signals pages at 360, 390 and 430",
       // nothing in the page sticks out past the right edge, apart from the clipped marquees and the closing panel's mark
       const out = await page.evaluate(() =>
         [...document.querySelectorAll(".sg main *")].filter((e) => {
-          if (e.closest(".sg-strip, .sg-brokers, .sg-panel, .tr-scroll")) return false;
+          if (e.closest(".sg-strip, .sg-brokers, .sg-panel, .tr-scroll, .sx-chips, .sg-ptabs")) return false; // sideways scrollers and clipped marquees
           const r = e.getBoundingClientRect();
           return r.width > 0 && r.right > innerWidth + 1;
         }).length,

@@ -27,7 +27,7 @@ export default async function Perf() {
     <section id="performance" className="sg-sec" aria-labelledby="sx-perf-h">
       <h2 id="sx-perf-h" className="sg-h2">How has each plan done?</h2>
       <div className="sx tr-root sg-perf">
-        <Performance plans={perf} captionId="sx-perf-h" notes={notes || undefined} moreHref="/signals/performance?plan=" />
+        <Performance plans={perf} captionId="sx-perf-h" notes={notes || undefined} moreHref="/signals/performance?plan=" compact />
       </div>
     </section>
   );
