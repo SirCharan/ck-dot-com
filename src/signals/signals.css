@@ -436,7 +436,6 @@ html body:has(.sg) { background: var(--sg-ground); }
 .sg-step-n, .sg-step-h, .sg-step-s { transition: opacity 300ms ease; }
 .sg-how.is-live .sg-step:not([data-active]) :is(.sg-step-n, .sg-step-h, .sg-step-s) { opacity: 0.45; }
 .sg-how.is-live .sg-step[data-active]::before { transform: scaleX(1); }
-.sg-how-exec { margin-top: 20px; color: var(--sg-nav); font-size: 15px; line-height: 22px; }
 .sg-how-phone { display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .sg-how-phone .sg-phone-wrap { margin: 0; }
 .sg-how-cap {
@@ -449,6 +448,63 @@ html body:has(.sg) { background: var(--sg-ground); }
 }
 @media (prefers-reduced-motion: reduce) { .sg-step::before, .sg-step-n, .sg-step-h, .sg-step-s { transition: none; } }
 
+/* how-it-works phone (HowPhone.tsx): the four moments of the real flow on the shared phone shell, one scene per step */
+.sg-hp-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-hp-avatar { color: var(--sg-on-lime); }
+.sg-hp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 16px 14px 12px; overflow: hidden; }
+.sg-hp.is-live .sg-hp-body { animation: sg-pop 360ms var(--sg-ease) both; }
+.sg-hp-sheet { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px 14px 14px; border-radius: 20px; background: var(--sg-card); border: 1px solid var(--sg-card-line); }
+.sg-hp-title { font-size: 15px; line-height: 20px; font-weight: 600; }
+.sg-hp-label { font-family: var(--sg-mono); font-size: 10.5px; line-height: 14px; color: var(--sg-mute); text-transform: uppercase; letter-spacing: 0.04em; }
+.sg-hp-text { font-size: 12.5px; line-height: 17px; color: var(--sg-nav); }
+.sg-hp-plans { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 4px; padding: 0; list-style: none; }
+.sg-hp-plan {
+  display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 10px; background: var(--sg-panel); border: 1px solid var(--sg-card-line);
+  font-size: 12.5px; line-height: 16px; transition: border-color 250ms ease, background-color 250ms ease;
+}
+.sg-hp-plan[data-on] { border-color: var(--sg-lime-border); background: color-mix(in srgb, var(--sg-lime-text) 8%, var(--sg-panel)); }
+.sg-hp-radio { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--sg-card-inner); transition: border-width 200ms ease, border-color 200ms ease; }
+.sg-hp-plan[data-on] .sg-hp-radio { border: 4px solid var(--sg-lime-text); }
+.sg-hp-plan-name { flex: 1; min-width: 0; }
+.sg-hp-plan-price { font-family: var(--sg-mono); font-size: 11.5px; color: var(--sg-nav); font-variant-numeric: tabular-nums; }
+.sg-hp-btn {
+  display: flex; align-items: center; justify-content: center; height: 38px; margin-top: 4px; border-radius: 9999px;
+  background: var(--sg-lime-btn); color: var(--sg-on-lime); font-size: 12.5px; font-weight: 600;
+  transition: transform 140ms ease-out, opacity 200ms ease;
+}
+.sg-hp-btn[data-off] { opacity: 0.4; }
+.sg-hp-btn.is-tap { transform: scale(0.96); }
+.sg-hp-done { display: flex; align-items: center; justify-content: center; gap: 6px; height: 38px; margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--sg-gain); }
+.sg-hp-joined { align-items: center; text-align: center; padding-block: 24px 22px; }
+.sg-hp-tick { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-bottom: 4px; border-radius: 50%; color: var(--sg-on-lime); background: var(--sg-gain); }
+.sg-hp-joined .sg-hp-title { text-wrap: balance; }
+.sg-hp-feed { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+.sg-hp-pill {
+  align-self: center; padding: 4px 10px; border-radius: 9999px; background: var(--sg-panel); border: 1px solid var(--sg-card-line);
+  font-size: 11px; line-height: 14px; color: var(--sg-nav); text-align: center;
+}
+.sg-hp-sig { max-width: 92%; display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; }
+.sg-hp.is-live .sg-hp-sig { animation: sg-pop 320ms var(--sg-ease) both; }
+.sg-hp-from { margin-bottom: 4px; font-size: 11.5px; line-height: 15px; font-weight: 600; color: var(--sg-lime-text); }
+.sg-hp-kind { font-weight: 600; }
+.sg-hp-inst, .sg-hp-mono { font-family: var(--sg-mono); font-variant-numeric: tabular-nums; }
+.sg-hp-inst { font-size: 12px; }
+.sg-hp-time { color: var(--sg-nav); }
+.sg-hp-fine { margin-top: 6px; font-size: 11px; line-height: 15px; color: var(--sg-mute); }
+.sg-hp-field {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 36px; padding: 0 10px; border-radius: 10px;
+  background: var(--sg-panel); border: 1px solid var(--sg-card-line); font-size: 11.5px; color: var(--sg-mute); transition: border-color 250ms ease;
+}
+.sg-hp-field .sg-hp-mono { color: var(--sg-ink); font-size: 11.5px; white-space: nowrap; }
+.sg-hp-field[data-on] { border-color: var(--sg-card-inner); }
+.sg-hp-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sg-hp-sides span {
+  display: flex; align-items: center; justify-content: center; height: 32px; border-radius: 10px; border: 1px solid var(--sg-card-line);
+  font-size: 12px; font-weight: 600; color: var(--sg-mute); transition: background-color 250ms ease, color 250ms ease;
+}
+.sg-hp-sides span[data-on] { background: var(--sg-loss); border-color: var(--sg-loss); color: var(--sg-on-lime); }
+@media (prefers-reduced-motion: reduce) { .sg-hp-plan, .sg-hp-radio, .sg-hp-btn, .sg-hp-field, .sg-hp-sides span { transition: none; } }
+
 /* FAQ: heading left, questions right */
 @media (min-width: 900px) {
   .sg-split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 48px; align-items: start; }
@@ -456,7 +512,7 @@ html body:has(.sg) { background: var(--sg-ground); }
   .sg-split > .sg-sx { grid-column: 2; grid-row: 1 / span 2; }
 }
 
-/* phone mock (Phone.tsx): Claude bot chat, used in "How does it work?" and "What won't you find here?". */
+/* phone mock (Phone.tsx): Claude bot chat, used above the reviews on phones and in "What won't you find here?". Its shell is shared with HowPhone.tsx. */
 .sg-phone-wrap {
   margin: 64px 0 0; width: min(300px, 100%);
   transform: translateY(16px); opacity: 0; animation: sg-rise 500ms var(--sg-ease) 600ms forwards;
@@ -979,7 +1035,6 @@ html body:has(.sg) { background: var(--sg-ground); }
   .sg-how { gap: 28px; }
   .sg-step { padding: 16px 0; grid-template-columns: 2.25rem minmax(0, 1fr); }
   .sg-step-h { font-size: 18px; line-height: 24px; }
-  .sg-how-exec { margin-top: 14px; }
 
   /* imported stocky parts inside the signals pages only (.sg scope): tap targets and small print */
   .sg .sx-seg-btn { min-height: 44px; }

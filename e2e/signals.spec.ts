@@ -287,33 +287,39 @@ test("stocks and swing are gone from the plans flowchart, performance tabs and F
   expect(await page.locator("main").innerText()).not.toMatch(/five strategies|four plans|all four/i);
 });
 
-test("how it works: four steps beside the animated phone, the acted-out step lit, notice shown", async ({ page }) => {
+test("how it works: the four Topmate steps beside the animated phone, each scene lights its step", async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/signals", { waitUntil: "networkidle" });
   const how = page.locator("#how");
   await how.scrollIntoViewIfNeeded();
   await expect(how.locator(".sg-step-h")).toHaveText([
-    "Pick a plan and join its channel.",
-    "Get each trade as one message.",
-    "Ask the bot about it.",
+    "Pick a plan and pay on Topmate.",
+    "Link your Telegram once.",
+    "Get every trade as one message.",
     "Place it yourself, with any broker.",
   ]);
-  await expect(how).toContainText("One-tap execution on Dhan is coming.");
-  await expect(how.locator(".sg-how-cap")).toHaveCount(0); // the boxed caption is gone; the mock carries an Example tag instead
+  const text = await how.innerText();
+  expect(text).not.toMatch(/stop loss|target|ask the bot|show reason|one-tap/i);
+  await expect(how.locator(".sg-how-cap")).toHaveCount(0);
   await expect(how.locator(".sg-chat-head .sg-ex-tag")).toHaveText("Example");
   const phone = how.locator("figure.sg-phone-wrap");
   await expect(phone).toBeVisible();
+  await expect(phone).toHaveAttribute("aria-label", /Stocky Bot/);
+  await expect(phone).not.toHaveAttribute("aria-label", /Claude|stop loss|target/i);
   await expect(how.locator(".sg-step[data-active]")).toHaveCount(1);
-  // the signal card lights step 2, the lots question lights step 3
-  await expect(phone.locator(".sg-signal")).toBeVisible({ timeout: 10_000 });
-  await expect(how.locator(".sg-step").nth(1)).toHaveAttribute("data-active", "true");
-  await expect(how.locator(".sg-step").nth(2)).toHaveAttribute("data-active", "true", { timeout: 20_000 });
+  for (const n of [1, 2, 3]) {
+    await expect(phone).toHaveAttribute("data-scene", String(n), { timeout: 15_000 });
+    await expect(how.locator(".sg-step").nth(n)).toHaveAttribute("data-active", "true");
+    if (n === 2) {
+      await expect(phone.locator(".sg-hp-from")).toHaveText("Stocky Bot");
+      await expect(phone.locator(".sg-hp-sig")).toContainText("NIFTY 15 Dec 26000 CE");
+    }
+  }
   const p = (await phone.boundingBox())!;
   const steps = (await how.locator(".sg-steps").boundingBox())!;
   expect(p.x).toBeGreaterThan(steps.x + steps.width);
 });
-
 test("two phones keep their own state; only the one in view plays", async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1440, height: 900 });
