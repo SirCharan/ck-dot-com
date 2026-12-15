@@ -1,6 +1,7 @@
 import { fmtMonth, signedPct } from "@/paper/pages/track-record/chartMath";
 import { PLANS, type PlanSlug } from "@/stocky/config";
-import { getCurve } from "@/stocky/curves";
+import Spark from "@/stocky/components/Spark";
+import { getCurve, sample } from "@/stocky/curves";
 import { formatINR } from "@/stocky/pricing";
 import { PriceNow } from "./Offer";
 import { TIERS, type TierSlug } from "./pricing";
@@ -30,6 +31,7 @@ export default function Compare() {
         <>
           <span className={c.stats.totalReturn >= 0 ? "sx-pos" : "sx-neg"}>{signedPct(c.stats.totalReturn)}</span>
           <span className="sx-cmp-since">since {fmtMonth(c.window.start)}</span>
+          <span className="sx-cmp-spark"><Spark points={sample(c.series, 64)} /></span>
         </>
       ),
     },
