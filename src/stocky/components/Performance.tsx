@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import type { Pt } from "@/paper/pages/track-record/chartMath";
 import type { Stats } from "../curves";
 import RangeCurve from "./RangeCurve";
@@ -15,8 +15,7 @@ export interface PerfPlan {
 }
 
 /** Plan chip-tabs over one large chart and the selected plan's four tiles. Server HTML shows the first plan in full. */
-/** `compact` (signals pages): terser tile helpers, and a second copy of the more link right under the chart for a host page to show on phones. Off by default. */
-export default function Performance({ plans, captionId, notes, moreHref, compact = false }: { plans: PerfPlan[]; captionId: string; notes?: Record<string, ReactNode>; moreHref?: string; compact?: boolean }) {
+export default function Performance({ plans, captionId }: { plans: PerfPlan[]; captionId: string }) {
   const [sel, setSel] = useState(0);
   const [touched, setTouched] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -72,20 +71,9 @@ export default function Performance({ plans, captionId, notes, moreHref, compact
             captionId={captionId}
             label={`${p.name}, cumulative return in percent of the capital base`}
           />
-          {notes?.[p.slug]}
         </div>
-        {compact && moreHref && (
-          <p className="sg-more sg-more-in">
-            <a href={`${moreHref}${p.slug}`}>See full stats and every past trade</a>
-          </p>
-        )}
-        <Tiles stats={p.stats} start={p.start} short={compact} />
+        <Tiles stats={p.stats} start={p.start} />
       </div>
-      {moreHref && (
-        <p className="sg-more">
-          <a href={`${moreHref}${p.slug}`}>See full stats and every past trade</a>
-        </p>
-      )}
     </div>
   );
 }

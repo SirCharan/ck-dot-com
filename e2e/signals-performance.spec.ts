@@ -84,13 +84,13 @@ test("390px: no sideways scroll on any tab, trade rows become cards", async ({ p
   expect(await page.locator(".sg-log tbody tr").first().evaluate((e) => getComputedStyle(e).display)).toBe("grid"); // a compact card: date and result, instrument, then side, entry, exit
 });
 
-test("home: summary stays, link under it follows the selected tab", async ({ page }) => {
+test("home: four plan cards open their tab; the chart and tabs live here, not on /signals", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/signals", { waitUntil: "networkidle" });
-  const link = page.getByRole("link", { name: "See full stats and every past trade" });
-  await expect(link).toHaveAttribute("href", "/signals/performance?plan=my-portfolio");
-  await page.locator("#performance [role=tab]", { hasText: "Option selling" }).click();
-  await expect(link).toHaveAttribute("href", "/signals/performance?plan=option-selling");
-  await link.click();
+  await page.locator("#performance a.sg-pcard", { hasText: "Option selling" }).click();
   await expect(page).toHaveURL(/\/signals\/performance\?plan=option-selling$/);
+  await expect(page.locator(".sg-ptab[aria-current=page]")).toHaveText("Option selling");
+  await expect(page.locator(".sg-perfpage svg").first()).toBeVisible();
+  await page.goto("/signals/performance", { waitUntil: "networkidle" });
+  await expect(page.getByTestId("myport-note")).toBeVisible();
 });

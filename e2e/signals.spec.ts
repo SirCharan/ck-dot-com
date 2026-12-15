@@ -217,22 +217,24 @@ test("imported sections: headings visible", async ({ page }) => {
   }
 });
 
-test("performance: heading, four tabs, tab switch, crypto tab", async ({ page }) => {
+test("performance: heading, four plan cards linking to their tab, no chart or tabs on the landing page", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
   const sec = page.locator("#performance");
   await expect(sec.getByRole("heading", { level: 2 })).toHaveText("How has each plan done?");
-  const tabs = sec.getByRole("tab");
-  await expect(tabs).toHaveText(["My portfolio", "Option buying", "Option selling", "Crypto"]);
-  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
-  await tabs.nth(1).click();
-  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "false");
-  await tabs.nth(2).click();
-  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
-  await tabs.nth(3).click();
-  await expect(tabs.nth(3)).toHaveAttribute("aria-selected", "true");
+  const cards = sec.locator("a.sg-pcard");
+  await expect(cards.locator(".sg-pcard-name")).toHaveText(["My portfolio", "Option buying", "Option selling", "Crypto"]);
+  const hrefs = await cards.evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+  expect(hrefs).toEqual(["my-portfolio", "option-buying", "option-selling", "crypto"].map((s) => `/signals/performance?plan=${s}`));
+  for (const c of await cards.all()) {
+    await expect(c.locator(".sg-pcard-num")).toHaveText(/^([+−]\d+\.\d%|0\.0%)$/);
+    await expect(c.locator(".sg-pcard-since")).toHaveText(/^since [A-Z][a-z]{2} \d{4}$/);
+    await expect(c.locator(".sg-spark svg path")).toHaveCount(1);
+  }
+  await expect(sec.getByRole("tab")).toHaveCount(0);
+  await expect(sec.locator(".sx-perf, .sx-tiles, .sx-rangecurve")).toHaveCount(0);
+  await expect(sec).toContainText("Option buying and Option selling: Published results of the underlying strategies at full allocation, before brokerage and slippage. Not customer returns.");
+  expect(await sec.innerText()).not.toMatch(/\b(live|verified)\b/i);
 });
-
 test("subtitle stays on one line at 801px and up", async ({ page }) => {
   for (const w of [801, 900, 1024, 1440]) {
     await page.setViewportSize({ width: w, height: 900 });
@@ -278,7 +280,7 @@ test("hero has no phone: one centred column at 1440 and 390", async ({ page }) =
 
 test("stocks and swing are gone from the plans flowchart, performance tabs and FAQ", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
-  for (const sel of ["#performance [role=tablist]", "#faq"]) {
+  for (const sel of ["#performance", "#faq"]) {
     expect(await page.locator(sel).innerText(), sel).not.toMatch(/stocks?\b|swing/i);
   }
   await expect(page.locator("#plans [data-plan='stocks'], #plans [data-plan='swing']")).toHaveCount(0);
@@ -365,21 +367,15 @@ test("guard: /stocky-signals still renders Stocks and Swing and its old sections
   await expect(page.locator("figure.sg-phone-wrap")).toHaveCount(0);
 });
 
-test("performance: My portfolio tab first, selected, note with count and record link", async ({ page }) => {
+test("performance: My portfolio card first, with the left-out trades line from the data", async ({ page }) => {
   await page.goto("/signals", { waitUntil: "networkidle" });
-  const tabs = page.locator("#performance [role=tab]");
-  await expect(tabs.first()).toHaveText("My portfolio");
-  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator("#sx-perf-panel svg").first()).toBeVisible();
-  const note = page.getByTestId("myport-note");
-  await expect(note).toBeVisible();
-  await expect(note).toContainText(/3 trades are left out/);
-  await expect(note).not.toContainText(/\b(live|verified)\b/i);
-  await expect(note.getByRole("link", { name: "See the full record" })).toHaveAttribute("href", "/track-record");
-  await page.getByRole("tab", { name: "Option buying" }).click();
-  await expect(page.getByTestId("myport-note")).toHaveCount(0);
+  const first = page.locator("#performance a.sg-pcard").first();
+  await expect(first.locator(".sg-pcard-name")).toHaveText("My portfolio");
+  const note = first.getByTestId("myport-cardnote");
+  await expect(note).toHaveText(/^3 trades left out( · [+−]\d+\.\d% with all)?$/);
+  await expect(page.getByTestId("myport-cardnote")).toHaveCount(1);
+  await expect(page.getByTestId("myport-note")).toHaveCount(0); // the full note lives on /signals/performance
 });
-
 test("reviews: role line is fully visible at 1440", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/signals", { waitUntil: "networkidle" });

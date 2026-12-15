@@ -292,6 +292,44 @@ html body:has(.sg) { background: var(--sg-ground); }
 .sg-mynote a { color: var(--sg-lime-text); text-decoration: underline; text-underline-offset: 3px; }
 .sg-mynote a:hover { color: var(--sg-lime-hover); }
 
+/* performance cards (Perf.tsx): one quiet card per plan, the return large, a sparkline at the foot; the whole card opens that plan */
+.sg-pcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.sg-pcards > li { display: flex; min-width: 0; }
+.sg-pcard {
+  flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 20px 20px 16px; border-radius: 16px;
+  background: var(--sg-card); border: 1px solid var(--sg-card-line); color: inherit; text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.sg-pcard:hover { border-color: var(--sg-card-inner); background: color-mix(in srgb, var(--sg-ink) 3%, var(--sg-card)); }
+.sg-pcard-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sg-pcard-name { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--sg-nav); }
+.sg-pcard-go { flex: none; color: var(--sg-mute); transition: transform 150ms ease, color 150ms ease; }
+.sg-pcard:hover .sg-pcard-go { color: var(--sg-ink); transform: translateX(2px); }
+.sg-pcard-ret { display: flex; flex-direction: column; gap: 2px; margin-top: 20px; }
+.sg-pcard-num { font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.sg-pcard-since { font-size: 13px; line-height: 18px; color: var(--sg-mute); }
+.sg-nowrap { white-space: nowrap; }
+.sg-pcard-note { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--sg-nav); }
+.sg-spark { display: block; height: 36px; margin-top: auto; padding-top: 20px; box-sizing: content-box; }
+.sg-spark .sx-spark path { stroke: currentColor; }
+.sg-spark .sx-spark-zero { stroke: var(--sg-card-inner); }
+.sg-up { color: var(--sg-gain); }
+.sg-down { color: var(--sg-loss); }
+.sg-flat { color: var(--sg-ink); }
+.sg-spark.sg-flat { color: var(--sg-mute); }
+.sg-pcards-basis { margin: 16px 0 0; max-width: 44rem; font-size: 13px; line-height: 20px; color: var(--sg-mute); }
+@media (max-width: 999px) { .sg-pcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599px) {
+  .sg-pcards { gap: 10px; }
+  .sg-pcard { padding: 14px 14px 12px; border-radius: 14px; }
+  .sg-pcard-name { font-size: 14px; line-height: 18px; }
+  .sg-pcard-ret { margin-top: 12px; }
+  .sg-pcard-num { font-size: 26px; line-height: 30px; }
+  .sg-pcard-since, .sg-pcard-note { font-size: 12px; line-height: 16px; }
+  .sg-spark { height: 28px; padding-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .sg-pcard, .sg-pcard-go { transition: none; } }
+
 @keyframes sg-flow { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
 @keyframes sg-marquee { to { transform: translateX(-50%); } }
 @keyframes sg-reveal { to { transform: translateY(0); } }
@@ -747,8 +785,6 @@ html body:has(.sg) { background: var(--sg-ground); }
 .sg-log-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; font-size: 14px; color: var(--sg-nav); }
 .sg-log-foot p { margin: 0; }
 .sg-log-more { height: 44px; padding: 0 20px; }
-.sg-more { margin: 16px 0 0; font-size: 15px; }
-.sg-more a { color: var(--sg-lime-text); text-decoration: underline; text-underline-offset: 4px; }
 .sg-risk { margin: 40px 0 0; padding-top: 16px; border-top: 1px solid var(--sg-card-line); font-size: 14px; line-height: 21px; color: var(--sg-nav); }
 @media (max-width: 639px) {
   .sg-log thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -766,7 +802,7 @@ html body:has(.sg) { background: var(--sg-ground); }
 /* ---------- phones ----------
    Everything below sits under max-width queries, so 1024px and up is untouched. Default (wide) rules for the
    phone-only parts come first: the header menu, the row wires in the hero flow and the phone before the reviews. */
-.sg-menu, .sg-mphone, .sg-offer-strip, .sg-fm, .sg-strip-b, .sg-more-in, .sg .sx-tile-short { display: none; }
+.sg-menu, .sg-mphone, .sg-offer-strip, .sg-fm, .sg-strip-b, .sg .sx-tile-short { display: none; }
 
 /* The token block sets --sg-gap on .sg itself, so the old :root override never reached the page. Set it on .sg. */
 @media (max-width: 800px) { .sg { --sg-gap: 80px; } }
@@ -948,7 +984,6 @@ html body:has(.sg) { background: var(--sg-ground); }
   /* imported stocky parts inside the signals pages only (.sg scope): tap targets and small print */
   .sg .sx-seg-btn { min-height: 44px; }
   .sg .sx-tile-sub, .sg-fig-sub { font-size: 13px; line-height: 17px; }
-  .sg-more a { display: inline-flex; align-items: center; min-height: 44px; }
   .sg-perf .sx-perf-chart { margin-top: 0; }
 
   /* closing panel */
@@ -1051,8 +1086,6 @@ html body:has(.sg) { background: var(--sg-ground); }
   .sg .sx-tile dd { font-size: 20px; gap: 2px; }
   .sg .sx-tile-long { display: none; }
   .sg .sx-tile-short { display: block; }
-  .sg .sx-perf > .sg-more { display: none; }
-  .sg .sg-more-in { display: block; margin: 0; }
   .sg-mynote { margin-top: 10px; padding-top: 10px; }
   .sg-perfpage .sx-tiles { margin-top: 0; }
   .sg-perfpage > .sg-perf-chart { order: -1; }
