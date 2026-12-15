@@ -28,9 +28,7 @@ export default function SignalsPricingPage() {
         <LaunchBanner />
         <section id="pricing" className="sg-sec sg-pricing" aria-labelledby="sg-pricing-h">
           <h1 id="sg-pricing-h" className="sg-pricing-h">What does it cost?</h1>
-          <p className="sg-sub">
-            Pick one NIFTY strategy, or take every call we send. Calls arrive on Telegram and you place each trade yourself, with your own broker.{YEARLY_ENABLED && ` Pay yearly and it costs ${YEARLY_PCT}% less.`}
-          </p>
+          {YEARLY_ENABLED && <p className="sg-sub">Pay yearly and it costs {YEARLY_PCT}% less.</p>}
           <PricingTiers />
         </section>
         <Sec id="compare" hid="sg-compare-h" title="How do the plans differ?" sub="Returns and drawdowns are percentages of each plan's capital base.">

@@ -113,3 +113,19 @@ test("calculator: on pricing after the table, three rows, grammatical summary, n
   await page.goto("/signals", { waitUntil: "networkidle" });
   await expect(page.locator("#calculator")).toHaveCount(0);
 });
+
+test("trimmed cards: no intro line, only Copy my portfolio has a line, prices and buttons level at 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/signals/pricing", { waitUntil: "networkidle" });
+  const sec = page.locator("#pricing");
+  await expect(sec).not.toContainText("Pick one NIFTY strategy");
+  await expect(sec).not.toContainText(/intraday calls a week|credit spread calls a week|Every call I take/);
+  await expect(sec.locator(".sg-tier-desc:not(:empty)")).toHaveText(["You copy every trade that happens on my own account."]);
+  await expect(page.locator("[data-tier='copy-my-portfolio'] .sg-tier-desc")).toHaveText("You copy every trade that happens on my own account.");
+  for (const sel of [".sg-tier-name", ".sg-tier-num"]) {
+    const ys = await sec.locator(sel).evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(Math.max(...ys) - Math.min(...ys), sel).toBeLessThanOrEqual(1);
+  }
+  const bs = await sec.locator(".sg-tier-cta").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().bottom)));
+  expect(Math.max(...bs) - Math.min(...bs)).toBeLessThanOrEqual(1);
+});

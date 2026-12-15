@@ -17,6 +17,9 @@ export const TOPMATE_LIVE = false;
 // Placeholder: the per-tier topmateUrl values replace this once the owner publishes the Topmate membership page (still a draft).
 export const TOPMATE_MEMBERSHIP_URL = "https://topmate.io/charandeep_kapoor";
 
+/** Copy my portfolio in one line, on its pricing card and its flowchart card. */
+export const COPY_LINE = "You copy every trade that happens on my own account.";
+
 export type TierSlug = "nifty-option-buying" | "nifty-option-selling" | "copy-my-portfolio";
 
 export interface Tier {
@@ -26,7 +29,8 @@ export interface Tier {
   listPrice: number;
   /** What Topmate charges a month while the launch offer is on, in whole rupees. */
   launchPrice: number;
-  desc: string;
+  /** One line under the name; only Copy my portfolio has one. */
+  desc?: string;
   /** Topmate checkout for this tier (monthly billing only). */
   topmateUrl: string;
   /** What the tier bundles; only Copy my portfolio has this. */
@@ -39,7 +43,6 @@ export const TIERS: Tier[] = [
     name: "Nifty option buying",
     listPrice: 999,
     launchPrice: 499,
-    desc: "About 12 intraday calls a week on NIFTY options, all closed the same day. Works from ₹10,000.",
     topmateUrl: TOPMATE_MEMBERSHIP_URL,
   },
   {
@@ -47,7 +50,6 @@ export const TIERS: Tier[] = [
     name: "Nifty option selling",
     listPrice: 1499,
     launchPrice: 749,
-    desc: "About 16 NIFTY credit spread calls a week, some held to weekly expiry. Works from ₹50,000.",
     topmateUrl: TOPMATE_MEMBERSHIP_URL,
   },
   {
@@ -55,7 +57,7 @@ export const TIERS: Tier[] = [
     name: "Copy my portfolio",
     listPrice: 2499,
     launchPrice: 1249,
-    desc: "Every call I take, sent to you.",
+    desc: COPY_LINE,
     topmateUrl: TOPMATE_MEMBERSHIP_URL,
     includes: [
       { name: "Nifty option buying", note: "Intraday NIFTY options" },

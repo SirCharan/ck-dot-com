@@ -30,7 +30,8 @@ export default function PricingTiers({ live = TOPMATE_LIVE, yearlyEnabled = YEAR
           return (
             <li key={t.slug} className={featured ? "sg-tier sg-tier-full" : "sg-tier"} data-tier={t.slug}>
               <h2 className="sg-tier-name">{t.name}</h2>
-              <p className="sg-tier-desc">{t.desc}</p>
+              {/* only Copy my portfolio has a line; the others keep an empty slot so prices line up across the row */}
+              {t.desc ? <p className="sg-tier-desc">{t.desc}</p> : <p className="sg-tier-desc" aria-hidden="true" />}
 
               {yearlyEnabled ? (
                 <>

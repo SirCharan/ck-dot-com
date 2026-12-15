@@ -171,7 +171,7 @@ test("flowchart: three options with prices from pricing.ts, five inclusions, eve
     await expect(o.locator("a.sg-fc-node")).toHaveAttribute("href", "/signals/pricing");
     await expect(o.locator(".sg-fc-go")).toHaveText("Get this plan");
   }
-  await expect(opts.nth(2).locator(".sg-fc-line")).toHaveText("Every call I take, sent to you");
+  await expect(opts.nth(2).locator(".sg-fc-line")).toHaveText("You copy every trade that happens on my own account.");
   await expect(page.locator("#plans .sg-fc-inc > li")).toHaveText(["Nifty option buying", "Nifty option selling", "Sensex", "Commodities", "Stock options"]);
   await expect(opts.nth(2).locator("a.sg-fc-node ul.sg-fc-inc")).toHaveCount(1); // chips sit inside the card
   await expect(page.locator("#plans .sg-fc-drop")).toHaveCount(0);

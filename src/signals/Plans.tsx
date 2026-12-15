@@ -1,4 +1,4 @@
-import { TIERS, type TierSlug } from "./pricing";
+import { COPY_LINE, TIERS, type TierSlug } from "./pricing";
 import { FromLine } from "./Offer";
 import Brokers from "./Brokers";
 
@@ -8,7 +8,7 @@ const price = (slug: TierSlug) => TIERS.find((t) => t.slug === slug)!;
 const OPTIONS: { slug: TierSlug; title: string; line: string; branch: "first" | "mid" | "last" }[] = [
   { slug: "nifty-option-buying", title: "Nifty option buying", line: "Intraday NIFTY options", branch: "first" },
   { slug: "nifty-option-selling", title: "Nifty option selling", line: "NIFTY credit spreads", branch: "mid" },
-  { slug: "copy-my-portfolio", title: "Copy my portfolio", line: "Every call I take, sent to you", branch: "last" },
+  { slug: "copy-my-portfolio", title: "Copy my portfolio", line: COPY_LINE, branch: "last" },
 ];
 
 // Bar segment per branch: the first starts at its centre, the last ends at its centre, so the bar spans centre to centre.

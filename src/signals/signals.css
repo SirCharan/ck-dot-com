@@ -585,6 +585,7 @@ html body:has(.sg) { background: var(--sg-ground); }
 .sg-pricing { margin-top: 48px; }
 .sg-pricing-h { margin: 0 0 16px; font-size: clamp(40px, 5vw, 56px); line-height: 1.05; font-weight: 500; letter-spacing: -0.03em; }
 .sg-pricing .sg-sub { margin: 0 0 40px; }
+.sg-pricing-h + .sg-tiers { margin-top: 32px; }
 .sg-nav a[aria-current="page"] { color: var(--sg-ink); }
 
 .sg-bill { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 32px; border: 1px solid var(--sg-card-line); border-radius: 9999px; background: var(--sg-panel); }
@@ -610,7 +611,7 @@ html body:has(.sg) { background: var(--sg-ground); }
 }
 .sg-tier-name { margin: 0; font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: -0.5px; }
 .sg-tier-full .sg-tier-name { color: var(--sg-lime-text); }
-.sg-tier-desc { margin-top: 8px; min-height: 60px; font-size: 15px; line-height: 20px; color: var(--sg-nav); }
+.sg-tier-desc { margin-top: 8px; min-height: 40px; font-size: 15px; line-height: 20px; color: var(--sg-nav); }
 .sg-tier-price { margin-top: 24px; display: flex; align-items: baseline; gap: 6px; }
 .sg-tier-num { font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .sg-tier-per { font-size: 15px; color: var(--sg-nav); }
@@ -634,11 +635,13 @@ html body:has(.sg) { background: var(--sg-ground); }
 @media (min-width: 1100px) {
   .sg-tiers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.45fr); }
   .sg-tier-inc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .sg-tier-desc { min-height: 20px; }
 }
 @media (max-width: 899px) {
   .sg-tiers { grid-template-columns: minmax(0, 1fr); }
   .sg-tier-full { order: -1; }
   .sg-tier-desc { min-height: 0; }
+  .sg-tier-desc:empty { display: none; }
 }
 
 
@@ -1052,6 +1055,7 @@ html body:has(.sg) { background: var(--sg-ground); }
   .sg-pricing { margin-top: 24px; }
   .sg-pricing-h { font-size: 34px; line-height: 40px; margin-bottom: 12px; }
   .sg-pricing .sg-sub { margin-bottom: 24px; }
+  .sg-pricing-h + .sg-tiers { margin-top: 20px; }
   .sg-tiers { gap: 12px; }
   .sg-tier { padding: 20px; }
   .sg-tier-desc { font-size: 15px; line-height: 21px; }
